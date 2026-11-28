@@ -1,27 +1,18 @@
-name: Set up KernelSU-Next
-description: download and set up KSUN into the kernel source
+nname: Set up BakaSU
+description: download and set up BakaSU into the kernel source
 inputs:
  susfs:
   description: 'susfs'
   required: true
 
-
 runs:
   using: composite
   steps:
-    - name: Setup KSUN with no susfs
-      if: inputs.susfs == 'false'
+    - name: Setup BakaSU
       shell: bash
       run: |
         cd "$COMMON"
-        curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s dev
-
-    - name: Setup pershoot KSUN with susfs
-      if: inputs.susfs == 'true'
-      shell: bash
-      run: |
-        cd "$COMMON"
-        curl -LSs "https://raw.githubusercontent.com/pershoot/KernelSU-Next/dev-susfs/kernel/setup.sh" | bash -s dev-susfs
+        curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
 
     - name: enable in defconfig
       shell: bash
@@ -34,28 +25,27 @@ runs:
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_DEFEX
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
          fi
-      
+
     - name: Extract KSU Version Info and inject into Kbuild
       shell: bash
       run: |
-        cd "$COMMON/KernelSU-Next"
+        KSU_DIR=$(find "$COMMON" -maxdepth 1 -type d \( -name "BakaSU" -o -name "KernelSU*" \) | head -n 1)
+        cd "$KSU_DIR"
 
-        # Fetch dev branch for version info (tags, commits, etc.)
-        git fetch origin dev 2>/dev/null || true
-        
-        # Extract and export KSU version info from dev branch
-        KSU_GIT_VERSION=$(git rev-list --count refs/remotes/origin/dev 2>/dev/null)
-        KSU_GIT_TAG=$(git describe --tags --abbrev=0 refs/remotes/origin/dev 2>/dev/null || echo "")
-        KSU_COMMIT=$(git rev-parse --short refs/remotes/origin/dev 2>/dev/null)
+        git fetch origin main 2>/dev/null || true
+        KSU_GIT_VERSION=$(git rev-list --count refs/remotes/origin/main 2>/dev/null || echo "1")
+        KSU_GIT_TAG=$(git describe --tags --abbrev=0 refs/remotes/origin/main 2>/dev/null || echo "v0.0.1")
+        KSU_COMMIT=$(git rev-parse --short refs/remotes/origin/main 2>/dev/null || echo "unknown")
         KSU_VERSION=$((30000 + KSU_GIT_VERSION))
 
         cd kernel
-        sed -i "s/^KSU_VERSION_FALLBACK := 1$/KSU_VERSION_FALLBACK := ${KSU_VERSION}/" Kbuild
-        sed -i "s/^KSU_VERSION_TAG_FALLBACK := v0.0.1$/KSU_VERSION_TAG_FALLBACK := ${KSU_GIT_TAG}/" Kbuild
-        
+        sed -i "s/^KSU_VERSION_FALLBACK := .*/KSU_VERSION_FALLBACK := ${KSU_VERSION}/" Kbuild || true
+        sed -i "s/^KSU_VERSION_TAG_FALLBACK := .*/KSU_VERSION_TAG_FALLBACK := ${KSU_GIT_TAG}/" Kbuild || true
+
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> $GITHUB_ENV
         echo "KSU_VERSION=$KSU_VERSION" >> $GITHUB_ENV
         echo "KSU_COMMIT=$KSU_COMMIT" >> $GITHUB_ENV
+
 
 #    - name: 'Fix KernelSU-Next'
 #      if: inputs.susfs == 'true'
