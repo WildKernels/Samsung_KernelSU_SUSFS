@@ -20,7 +20,7 @@ jobs:
       - name: Check latest BakaSU commit
         id: check
         run: |
-          LATEST_SHA=$(git ls-remote https://github.com HEAD | awk '{print $1}')
+          LATEST_SHA=$(git ls-remote https://github.com/Baka-SU/BakaSU.git HEAD | awk '{print $1}')
           echo "Latest SHA: $LATEST_SHA"
           LAST_SHA=""
           if [ -f .last_bakasu_sha ]; then
@@ -30,7 +30,7 @@ jobs:
             echo "updated=true" >> $GITHUB_OUTPUT
             echo "$LATEST_SHA" > .last_bakasu_sha
             git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@://github.com"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
             git add .last_bakasu_sha
             git commit -m "chore: update BakaSU SHA to $LATEST_SHA"
             git push
