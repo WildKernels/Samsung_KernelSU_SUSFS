@@ -12,7 +12,8 @@ runs:
       shell: bash
       run: |
         cd "$COMMON"
-        curl -LSs "https://githubusercontent.com" | bash -s main
+        curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
+
 
     - name: enable in defconfig
       shell: bash
