@@ -80,7 +80,7 @@ runs:
      # Remove check_defconfig
      sed -i 's/check_defconfig//' ./build.config.gki
 
-  - name: gaming optimizations (300Hz, MGLRU, ZSTD, FQ_CODEL, eBPF)
+  - name: gaming optimizations (300Hz, MGLRU, lz4, FQ_CODEL, eBPF)
     shell: bash
     run: |
      # 300Hz kernel timer: snappier touch without extra heat under Yumi FAS
@@ -96,13 +96,13 @@ runs:
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_UPROBE_EVENTS
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_FTRACE
 
-     # Multi-Gen LRU & ZSTD ZRAM for heavy games (ZZZ / Lumeshift)
+     # Multi-Gen LRU & lz4 ZRAM for heavy games
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_LRU_GEN
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_LRU_GEN_ENABLED
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ZRAM_DEF_COMP_ZSTD
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_CRYPTO_ZSTD
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ZRAM_DEF_COMP_LZ4
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_CRYPTO_LZ4
 
-     # Low-latency network queue for online games (MLBB)
+     # Low-latency network queue for online games
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NET_SCH_FQ_CODEL
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_DEFAULT_FQ_CODEL
 
