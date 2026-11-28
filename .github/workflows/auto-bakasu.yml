@@ -20,12 +20,13 @@ jobs:
       - name: Check latest BakaSU commit
         id: check
         run: |
-          LATEST_SHA=$(curl -s https://github.com | jq -r '.sha')
+          LATEST_SHA=$(git ls-remote https://github.com HEAD | awk '{print $1}')
+          echo "Latest SHA: $LATEST_SHA"
           LAST_SHA=""
           if [ -f .last_bakasu_sha ]; then
             LAST_SHA=$(cat .last_bakasu_sha)
           fi
-          if [ "$LATEST_SHA" != "$LAST_SHA" ] && [ "$LATEST_SHA" != "null" ] && [ -n "$LATEST_SHA" ]; then
+          if [ "$LATEST_SHA" != "$LAST_SHA" ] && [ -n "$LATEST_SHA" ]; then
             echo "updated=true" >> $GITHUB_OUTPUT
             echo "$LATEST_SHA" > .last_bakasu_sha
             git config user.name "github-actions[bot]"
