@@ -1,4 +1,4 @@
-nname: Set up BakaSU
+name: Set up BakaSU
 description: download and set up BakaSU into the kernel source
 inputs:
  susfs:
