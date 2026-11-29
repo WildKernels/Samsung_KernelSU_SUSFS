@@ -1,81 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2140" role="img" aria-labelledby="title desc">
-<title id="title">Samsung S25 BakaSU SUSFS — Material 3 Expressive monochrome</title>
-<desc id="desc">A monochrome expressive composition of oversized rounded cards, pill shapes, organic blobs and bold typography.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2500" role="img" aria-labelledby="title desc">
+<title id="title">BakaSU SUSFS — Samsung Galaxy S25 kernel overview</title>
+<desc id="desc">A monochrome Material 3 Expressive-inspired editorial interface with oversized typography, contrasting rounded containers, asymmetric shape accents, chips and grouped feature rows.</desc>
 <defs>
  <style>
- .f{font-family:Roboto,Arial,sans-serif}.k{fill:#151515}.w{fill:#fafafa}.g{fill:#d8d8d8}.m{fill:#777}
- .display{font-size:112px;font-weight:900;letter-spacing:-5px}.headline{font-size:42px;font-weight:800;letter-spacing:-1px}
- .title{font-size:25px;font-weight:800}.body{font-size:20px;font-weight:500}.label{font-size:15px;font-weight:800;letter-spacing:2px}
- .small{font-size:17px;font-weight:500}
+ .f{font-family:Roboto,"Arial",sans-serif}
+ .ink{fill:#171717}.paper{fill:#f4f3f0}.white{fill:#fff}.mid{fill:#d9d8d5}.soft{fill:#e9e8e5}.muted{fill:#777}
+ .display{font-size:132px;font-weight:900;letter-spacing:-7px}.hero2{font-size:108px;font-weight:900;letter-spacing:-5px}
+ .h1{font-size:48px;font-weight:850;letter-spacing:-1.8px}.h2{font-size:30px;font-weight:800;letter-spacing:-.6px}
+ .body{font-size:22px;font-weight:500}.small{font-size:18px;font-weight:500}.label{font-size:15px;font-weight:800;letter-spacing:2.1px}
  </style>
 </defs>
-<rect width="1440" height="2140" fill="#efefef"/>
-<!-- Hero: oversized rounded slab + overlapping oval -->
-<path d="M56 65Q56 24 110 24H1322Q1384 24 1384 88V490Q1384 548 1320 548H120Q56 548 56 484Z" class="k"/>
-<circle cx="1285" cy="70" r="205" fill="#303030"/>
-<path d="M56 396C240 285 355 480 530 395S835 330 990 430s285 35 394-60v178H56Z" fill="#292929"/>
-<ellipse cx="176" cy="123" rx="60" ry="33" transform="rotate(-32 176 123)" class="w"/>
-<rect x="1010" y="425" width="290" height="66" rx="33" class="w"/>
-<text x="1050" y="467" class="f k" font-size="21" font-weight="800">ANDROID 16  /  ONE UI 8</text>
-<text x="118" y="125" class="f w label">SAMSUNG GALAXY S25  ·  SM-S931B</text>
-<text x="108" y="280" class="f w display">BAKASU</text>
-<text x="108" y="390" class="f w display">SUSFS</text>
-<text x="118" y="468" class="f w body">CUSTOM KERNEL  /  LINUX 6.6.77  /  BAZEL</text>
-<!-- small floating shape chips -->
-<path d="M1180 600q0-34 34-34h104q34 0 34 34t-34 34h-104q-34 0-34-34Z" class="k"/>
-<text x="1200" y="607" class="f w" font-size="16" font-weight="800">SM-S931B</text>
-<path d="M78 615Q78 580 120 580H780Q830 580 830 630V960Q830 1010 780 1010H130Q78 1010 78 960Z" class="w"/>
-<text x="130" y="660" class="f k label">01  /  ROOT &amp; INTEGRATION</text>
-<text x="128" y="735" class="f k headline">CORE FEATURES</text>
-<!-- expressive icon shapes -->
-<path d="M135 795q0-42 42-42h84q42 0 42 42t-42 42h-84q-42 0-42-42Z" class="k"/>
-<text x="177" y="803" class="f w title">SU</text>
-<text x="145" y="885" class="f k title">BakaSU</text><text x="145" y="914" class="f m small">Root integration</text>
-<path d="M365 755q35-25 70 0l38 40q22 28-2 53l-37 38q-27 26-55 0l-38-38q-25-25-1-53Z" class="k"/>
-<text x="392" y="820" class="f w title">SF</text>
-<text x="365" y="885" class="f k title">SUSFS</text><text x="365" y="914" class="f m small">Filesystem patches</text>
-<path d="M590 770q0-35 35-35h92q35 0 35 35v52q0 35-35 35h-92q-35 0-35-35Z" class="k"/>
-<text x="625" y="803" class="f w title">NM</text>
-<text x="590" y="885" class="f k title">NoMount</text><text x="590" y="914" class="f m small">Optional workflow</text>
-<!-- overlapping feature mini pill row -->
-<rect x="128" y="950" width="165" height="42" rx="21" fill="#d5d5d5"/><text x="155" y="978" class="f k" font-size="16" font-weight="800">BBG</text>
-<rect x="310" y="950" width="215" height="42" rx="21" fill="#d5d5d5"/><text x="337" y="978" class="f k" font-size="16" font-weight="800">UNICODE FIX</text>
-<rect x="542" y="950" width="145" height="42" rx="21" fill="#d5d5d5"/><text x="570" y="978" class="f k" font-size="16" font-weight="800">KPM</text>
-<!-- HZ feature as giant black circle with text inside -->
-<circle cx="1115" cy="790" r="245" class="k"/>
-<circle cx="1115" cy="790" r="202" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 12"/>
-<text x="1115" y="700" class="f w label" text-anchor="middle">02 / TIMER</text>
-<text x="1115" y="800" class="f w" font-size="94" font-weight="900" text-anchor="middle">300</text>
-<text x="1115" y="850" class="f w title" text-anchor="middle">CONFIG_HZ</text>
-<text x="1115" y="900" class="f" fill="#cfcfcf" font-size="17" text-anchor="middle">3.33 ms per tick</text>
-<!-- memory and system performance -->
-<path d="M80 1100Q80 1055 130 1055H1310Q1360 1055 1360 1110V1435Q1360 1490 1300 1490H135Q80 1490 80 1435Z" fill="#dcdcdc"/>
-<text x="135" y="1130" class="f k label">03  /  SYSTEM TUNING</text>
-<text x="130" y="1200" class="f k headline">MEMORY, CPU &amp; STORAGE</text>
-<!-- four asymmetrical tiles -->
-<path d="M135 1250Q135 1225 170 1225H420Q455 1225 455 1260V1380Q455 1415 420 1415H170Q135 1415 135 1380Z" class="k"/>
-<text x="175" y="1310" class="f w title">MGLRU</text><text x="175" y="1355" class="f w small">Memory reclaim</text>
-<path d="M485 1260q0-35 35-35h250q35 0 35 35v120q0 35-35 35H520q-35 0-35-35Z" class="w"/>
-<text x="535" y="1310" class="f k title">LZ4 ZRAM</text><text x="535" y="1355" class="f m small">Compression option</text>
-<path d="M850 1255l38-30h230l38 30v135l-38 25H888l-38-25Z" class="k"/>
-<text x="910" y="1310" class="f w title">CPU</text><text x="910" y="1355" class="f w small">Frequency options</text>
-<path d="M1190 1260q0-35 35-35h70q35 0 35 35v120q0 35-35 35h-70q-35 0-35-35Z" class="w"/>
-<text x="1220" y="1310" class="f k title">FS</text><text x="1210" y="1355" class="f m small">F2FS / ext4</text>
-<!-- networking: pill / wave composition -->
-<path d="M55 1580Q55 1535 110 1535H1320Q1385 1535 1385 1595V1815Q1385 1870 1320 1870H120Q55 1870 55 1815Z" class="k"/>
-<path d="M55 1740Q245 1655 415 1740T780 1740t360 0 245 0v130H55Z" fill="#282828"/>
-<text x="115" y="1615" class="f w label">04  /  NETWORK</text>
-<text x="112" y="1685" class="f w headline">CONNECTIVITY</text>
-<g class="f k" font-size="19" font-weight="800">
- <rect x="115" y="1720" width="200" height="64" rx="32" class="w"/><text x="155" y="1760">BBRv3</text>
- <rect x="335" y="1720" width="260" height="64" rx="32" class="w"/><text x="375" y="1760">FQ-CoDel / CAKE</text>
- <rect x="615" y="1720" width="250" height="64" rx="32" class="w"/><text x="655" y="1760">IPv6 NAT / IP Set</text>
- <rect x="885" y="1720" width="245" height="64" rx="32" class="w"/><text x="925" y="1760">TTL / Hop Limit</text>
+<rect width="1440" height="2500" class="paper"/>
+<!-- App-like top bar -->
+<rect x="64" y="42" width="1312" height="82" rx="41" class="white"/>
+<circle cx="112" cy="83" r="20" class="ink"/>
+<path d="M104 83h16M112 75v16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="155" y="91" class="f ink" font-size="21" font-weight="800">KERNEL PROJECT</text>
+<rect x="1112" y="57" width="238" height="52" rx="26" class="soft"/>
+<text x="1231" y="90" class="f ink label" text-anchor="middle">GALAXY S25</text>
+<!-- Hero block: oversized typographic hierarchy -->
+<rect x="64" y="160" width="1312" height="610" rx="64" class="ink"/>
+<path d="M1015 160h297q64 0 64 64v260c-108-7-190-46-238-116-54-78-84-132-123-208Z" fill="#303030"/>
+<path d="M1092 160c28 123 119 190 284 205v-141q0-64-64-64Z" fill="#4a4a4a"/>
+<circle cx="1195" cy="590" r="122" fill="#2b2b2b"/>
+<path d="M1120 590c0-42 34-76 76-76s76 34 76 76-34 76-76 76-76-34-76-76Z" fill="#f4f3f0"/>
+<path d="M1159 590h74M1196 553v74" stroke="#171717" stroke-width="9" stroke-linecap="round"/>
+<text x="122" y="242" class="f" fill="#c9c9c9" font-size="17" font-weight="800" letter-spacing="3">SAMSUNG SM-S931B  /  ONE UI 8</text>
+<text x="112" y="405" class="f white display">BAKA</text>
+<text x="112" y="535" class="f white display">SU<span fill="#a5a5a5">.</span></text>
+<text x="112" y="645" class="f white hero2">SUSFS</text>
+<text x="122" y="706" class="f" fill="#d0d0d0" font-size="22" font-weight="500">Custom kernel · Android 16 · Linux 6.6.77</text>
+<rect x="108" y="730" width="260" height="58" rx="29" class="white"/>
+<text x="238" y="767" class="f ink" font-size="18" font-weight="850" text-anchor="middle">BASED ON BAZEL</text>
+<!-- Section heading -->
+<text x="88" y="875" class="f ink label">01  /  CORE LAYER</text>
+<text x="84" y="944" class="f ink h1">ROOT, FILESYSTEM</text>
+<text x="84" y="1000" class="f ink h1">AND INTEGRATION</text>
+<!-- asymmetric paired cards, like expressive component surfaces -->
+<rect x="64" y="1040" width="628" height="330" rx="52" class="white"/>
+<rect x="92" y="1070" width="92" height="92" rx="32" class="ink"/>
+<text x="138" y="1129" class="f white h2" text-anchor="middle">SU</text>
+<text x="98" y="1230" class="f ink h2">BakaSU</text>
+<text x="98" y="1273" class="f muted body">Root integration</text>
+<rect x="98" y="1310" width="210" height="38" rx="19" class="soft"/>
+<text x="203" y="1336" class="f ink" font-size="15" font-weight="800" text-anchor="middle">CORE COMPONENT</text>
+<rect x="720" y="1040" width="656" height="330" rx="52" class="mid"/>
+<path d="M758 1110q0-40 40-40h40q40 0 40 40v40q0 40-40 40h-40q-40 0-40-40Z" class="ink"/>
+<text x="838" y="1137" class="f white h2" text-anchor="middle">SF</text>
+<text x="758" y="1230" class="f ink h2">SUSFS</text>
+<text x="758" y="1273" class="f muted body">Filesystem patches</text>
+<rect x="758" y="1310" width="230" height="38" rx="19" class="white"/>
+<text x="873" y="1336" class="f ink" font-size="15" font-weight="800" text-anchor="middle">KERNEL PATCHES</text>
+<!-- horizontal optional chips -->
+<rect x="64" y="1400" width="1312" height="130" rx="48" class="soft"/>
+<text x="104" y="1450" class="f ink label">OPTIONAL TOOLING</text>
+<rect x="103" y="1470" width="132" height="42" rx="21" class="ink"/><text x="169" y="1498" class="f white" font-size="16" font-weight="800" text-anchor="middle">NoMount</text>
+<rect x="250" y="1470" width="112" height="42" rx="21" class="white"/><text x="306" y="1498" class="f ink" font-size="16" font-weight="800" text-anchor="middle">BBG</text>
+<rect x="377" y="1470" width="196" height="42" rx="21" class="white"/><text x="475" y="1498" class="f ink" font-size="16" font-weight="800" text-anchor="middle">UNICODE FIX</text>
+<rect x="588" y="1470" width="112" height="42" rx="21" class="white"/><text x="644" y="1498" class="f ink" font-size="16" font-weight="800" text-anchor="middle">KPM</text>
+<text x="760" y="1498" class="f muted small">Availability depends on build options</text>
+<!-- HZ hero component -->
+<text x="88" y="1640" class="f ink label">02  /  KERNEL CONFIGURATION</text>
+<rect x="64" y="1680" width="1312" height="330" rx="56" class="ink"/>
+<rect x="96" y="1712" width="360" height="266" rx="44" fill="#2b2b2b"/>
+<circle cx="276" cy="1845" r="105" fill="none" stroke="#666" stroke-width="3"/>
+<path d="M276 1740a105 105 0 0 1 105 105" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+<text x="276" y="1873" class="f white" font-size="88" font-weight="900" text-anchor="middle">300</text>
+<text x="510" y="1788" class="f" fill="#c8c8c8" label>HZ TIMER</text>
+<text x="505" y="1870" class="f white h1">3.33 ms</text>
+<text x="510" y="1920" class="f" fill="#d0d0d0" body>Per tick interval</text>
+<rect x="1070" y="1830" width="240" height="76" rx="38" class="white"/>
+<text x="1190" y="1878" class="f ink" font-size="19" font-weight="850" text-anchor="middle">CONFIG_HZ</text>
+<!-- Tuning list: clear grouped rows, no decorative clutter -->
+<text x="88" y="2160" class="f ink label">03  /  SYSTEM TUNING</text>
+<text x="84" y="2220" class="f ink h1">UNDER THE HOOD</text>
+<rect x="64" y="2260" width="1312" height="300" rx="52" class="white"/>
+<g class="f ink">
+ <text x="112" y="2320" font-size="25" font-weight="850">MGLRU</text><text x="112" y="2356" class="muted small">Memory reclaim</text>
+ <rect x="840" y="2290" width="470" height="72" rx="36" class="soft"/>
+ <text x="880" y="2336" font-size="21" font-weight="800">LZ4 ZRAM</text><text x="1245" y="2336" font-size="16" font-weight="700" text-anchor="end">OPTION</text>
+ <path d="M108 2385h1224" stroke="#dededb" stroke-width="2"/>
+ <text x="112" y="2440" font-size="25" font-weight="850">CPU</text><text x="112" y="2480" class="muted small">Frequency options · F2FS / ext4</text>
 </g>
-<text x="118" y="1830" class="f" fill="#ddd" font-size="17">Optional features; exact availability depends on build switches.</text>
-<!-- bottom system capsule -->
-<path d="M85 1950Q85 1905 135 1905H1305Q1355 1905 1355 1955V2055Q1355 2100 1305 2100H135Q85 2100 85 2055Z" fill="#fff"/>
-<text x="140" y="1975" class="f k label">05  /  BUILD ENVIRONMENT</text>
-<text x="140" y="2035" class="f k title">Droidspaces  ·  NTSync  ·  eBPF / BPF JIT  ·  FTRACE  ·  LTO</text>
-<text x="140" y="2075" class="f m small">Samsung source branch SM-S931B-Oneui8  /  Bazel build</text>
 </svg>
