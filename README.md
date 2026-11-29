@@ -1,22 +1,24 @@
-<p align="center">
-  <img src="assets/hero.svg" width="100%" alt="BakaSU Samsung Kernel">
-</p>
+<div align="center">
 
-<p align="center">
-  <b>A custom Samsung kernel build for the Galaxy S25 series</b><br>
-  BakaSU integration · SUSFS · NoMount · additional kernel features
-</p>
+<img src="./assets/hero.svg" alt="Samsung S25 BakaSU kernel" width="100%">
 
-<p align="center">
-  <a href="https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS">
-    <img src="https://img.shields.io/badge/PROJECT-SAMSUNG%20S25-222222?style=flat-square&labelColor=111111" alt="Project">
-  </a>
-  <img src="https://img.shields.io/badge/BUILD-BAZEL-555555?style=flat-square&labelColor=111111" alt="Build system">
-  <img src="https://img.shields.io/badge/ANDROID-ONE%20UI%208-777777?style=flat-square&labelColor=111111" alt="One UI 8">
-  <img src="https://img.shields.io/badge/STYLE-MONOCHROME-999999?style=flat-square&labelColor=111111" alt="Monochrome">
-</p>
+# SamsungS25BakaSu_SUSFS
+
+**A custom Samsung Galaxy S25 kernel build**
+
+BakaSU integration · SUSFS · NoMount · additional kernel features
+
+</div>
 
 ---
+
+<div align="center">
+
+| PROJECT | DEVICE | BUILD | ANDROID |
+|:---:|:---:|:---:|:---:|
+| **BAKASU** | **GALAXY S25** | **BAZEL** | **ONE UI 8** |
+
+</div>
 
 ## Overview
 
@@ -28,153 +30,78 @@ The repository keeps the upstream WildKernels GitHub Actions while replacing the
 
 ## Feature set
 
-The following integrations are enabled by default in the manual build workflow and in the automatic BakaSU-triggered build.
+<img src="./assets/feature-grid.svg" alt="Kernel feature overview" width="100%">
 
-| Component | Description |
+The available integrations are controlled by workflow inputs. Not every feature is necessarily enabled in every build.
+
+| Feature | Description |
 |---|---|
-| **BakaSU** | KernelSU integration installed from the Baka-SU upstream setup script. |
-| **SUSFS** | SUSFS kernel patches and integration, including the SUSFS-related inline-hook feature described by the upstream release configuration. |
-| **NoMount** | NoMount integration. |
-| **BBG** | Baseband-guard integration. |
-| **Unicode Fix** | Helps prevent path traversal and related detections using non-printable Unicode code points, as described in the upstream release configuration. |
-| **Droidspaces** | Droidspaces support. |
-| **NTSync** | High-performance, low-latency synchronization primitives compatible with the Windows NT kernel API. |
-| **TCP BBRv3** | BBRv3 TCP congestion-control support. |
-| **CAKE / PIE qdisc** | Additional network scheduler support listed with the BBRv3 feature set in the upstream release configuration. |
-| **IP Set / IPv6 NAT** | IP set and IPv6 NAT support for additional networking and firewall capabilities. |
-| **TTL Target** | TTL target support for network packet handling. |
-| **Optimization patches** | General memory, I/O, CPU scheduler, network and other tuning patches from the WildKernels common patch collection. |
+| **BakaSU** | Root solution integration |
+| **SUSFS** | SUSFS integration |
+| **NoMount** | NoMount patch integration |
+| **BBG** | BBG integration |
+| **Unicode Fix** | Unicode-related fix integration |
+| **Droidspaces** | Droidspaces integration |
+| **NTSync** | NTSync integration |
+| **BBRv3** | BBRv3 congestion-control integration |
+| **IPv6 NAT / IP Set** | Network-related integration |
+| **TTL** | TTL-related option |
+| **Optimization** | Optional optimization patches |
+| **LTO** | Link-time optimization selection |
 
-### Build configuration
+## Build flow
 
-- **Target branch:** `SM-S931B-Oneui8`
-- **Build type:** `Bazel`
-- **LTO:** `default` in the automatic build; manual builds can select `default`, `thin` or `full`.
-- **Kernel 6.6:** the workflow forces LTO to `default`.
-- **Optimization patches:** applied unless the selected branch starts with `SM-S711`.
-- **AnyKernel3:** prepared and uploaded as a build artifact.
+<img src="./assets/build-flow.svg" alt="Build workflow diagram" width="100%">
 
-## Automatic BakaSU update builds
+The automated workflow checks for a new BakaSU revision. When a new revision is detected, it triggers the configured kernel build workflow. The build then prepares the kernel source, applies the selected integrations, compiles the kernel and packages the output as an AnyKernel3 artifact.
 
-The repository includes an `auto-bakasu.yml` workflow that checks the latest commit on the `Baka-SU/BakaSU` repository.
+## Device and build target
 
-An external scheduler (cron-job.org, configured outside this repository) can call this workflow on a 30-minute interval.
+| Item | Value |
+|---|---|
+| Device target | `SM-S931B` |
+| Branch | `SM-S931B-Oneui8` |
+| Build system | Bazel |
+| Android skin | One UI 8 |
+| Output | AnyKernel3 flashable package |
 
-```text
-cron-job.org
-     │
-     │ every 30 minutes
-     ▼
-auto-bakasu.yml
-     │
-     ▼
-Compare latest BakaSU HEAD with .last_bakasu_sha
-     │
-     ├── No new commit ──► Stop
-     │
-     └── New commit
-             │
-             ▼
-       Save new BakaSU SHA
-             │
-             ▼
-       Run Samsung kernel build
-             │
-             ▼
-       Set up BakaSU + apply enabled integrations
-             │
-             ▼
-       Build kernel with Bazel
-             │
-             ▼
-       Prepare and upload AnyKernel3 artifact
-```
+## Building
 
-The BakaSU commit is the **trigger** for the automated rebuild. The workflow does not independently poll every integration for updates. Instead, when a new BakaSU commit is detected, the full build runs again and the WildKernels actions execute their configured download and patch steps.
+Builds can be started using the repository's GitHub Actions workflows.
 
-The external cron schedule is not defined in this repository's YAML; it must be configured separately in cron-job.org.
+1. Open the **Actions** tab.
+2. Select the manual build workflow.
+3. Choose the target branch and build options.
+4. Start the workflow and wait for the build to finish.
+5. Download the generated artifact from the workflow run.
 
-## Build pipeline
-
-The reusable build workflow performs these stages:
-
-1. Checks out this repository and resolves the selected Samsung kernel branch.
-2. Detects kernel information and configures the build environment.
-3. Frees runner disk space and creates additional swap space for memory-intensive builds.
-4. Installs build dependencies and downloads the kernel source.
-5. Extracts source archives.
-6. Sets up BakaSU and applies the enabled kernel integrations.
-7. Applies kernel configuration, naming and ABI export steps.
-8. Configures LTO and builds the kernel with the selected build type.
-9. Prepares AnyKernel3 and uploads the resulting artifact.
-10. Collects `.rej` patch-reject files and creates a build summary for diagnostics.
-
-## Manual builds
-
-Manual builds can be started from the **Actions → Build Kernels → Run workflow** page.
-
-The workflow exposes toggles for:
-
-- BakaSU integration (`ksun`)
-- SUSFS
-- NoMount
-- BBG
-- Unicode Fix
-- Droidspaces
-- NTSync
-- BBRv3
-- IP Set / IPv6 NAT
-- Optimization patches
-- TTL support
-
-It also exposes the LTO selection:
-
-- `default`
-- `thin`
-- `full`
-
-The default values in the workflow enable the listed integrations.
-
-## Build outputs
-
-The build workflow uploads:
-
-- **AnyKernel3** — the prepared flashable package.
-- **Misc artifacts** — available kernel images or boot images, depending on which files are produced.
-- **Rejected Patches** — collected `.rej` files and their corresponding original files when present.
-- **Build Summary** — a report of build artifacts and diagnostic information.
-
-A successful workflow run does not by itself prove that every patch applied cleanly. Check the build log and the **Rejected Patches** artifact for `.rej` files.
+The automatic BakaSU workflow checks upstream for a new BakaSU commit and starts a build when it detects an update.
 
 ## Installation
 
-1. Read the device-specific instructions and release notes before flashing.
-2. Download the AnyKernel3 artifact from the corresponding GitHub Actions run or release.
-3. Keep a backup of important data and a known-good boot image.
-4. Flash only if the package is intended for your exact device and firmware.
-5. Reboot and verify that the device starts normally.
+1. Read the device-specific installation and recovery instructions before proceeding.
+2. Verify that the package is built for your exact device model and firmware.
+3. Keep a copy of your original boot image and a reliable recovery method.
+4. Flash only if you understand the risks and have confirmed the package is suitable for your device.
 
-**Do not flash a kernel built for a different device or firmware target.** If you are unsure whether a build matches your device, do not install it.
+**Do not flash a build intended for a different device or firmware.**
 
 ## Disclaimer
 
-This project is provided for testing, development and educational purposes. Flashing a custom kernel can cause boot failures, data loss or other device issues. You are responsible for verifying device compatibility and maintaining backups. The maintainers are not responsible for damage caused by use of this software.
+This project is provided **as is**, without warranty. Kernel modification and flashing can cause boot loops, data loss, device malfunction or other damage. You are responsible for verifying compatibility and understanding the recovery procedure before installing.
 
 ## Credits
 
-- **[WildKernels](https://github.com/WildKernels/Samsung_KernelSU_SUSFS)** — original Samsung kernel workflow and integrations used as the project foundation.
-- **[Baka-SU](https://github.com/Baka-SU/BakaSU)** — BakaSU kernel integration.
-- **[SUSFS4KSU](https://gitlab.com/simonpunk/susfs4ksu)** — SUSFS.
-- **[NoMount](https://github.com/maxsteeel/nomount)** — NoMount integration.
-- **[Baseband-guard](https://github.com/vc-teahouse/Baseband-guard)** — BBG.
-- **[Droidspaces](https://github.com/ravindu644/Droidspaces-OSS)** — Droidspaces support.
-- **[WildKernels kernel_patches](https://github.com/WildKernels/kernel_patches/tree/main/common)** — common optimization patches.
-- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — upstream project lineage referenced by the inherited workflow.
-
-Additional thanks to the maintainers of the individual patches and tools integrated into the build.
+- [WildKernels](https://github.com/WildKernels/Samsung_KernelSU_SUSFS) — upstream project and workflow foundation
+- [BakaSU](https://github.com/Baka-SU/BakaSU) — BakaSU integration
+- The respective upstream projects and maintainers of the included kernel integrations
 
 ---
 
-<p align="center">
-  <sub>Built with a focus on a clean kernel tree, reproducible automation and a minimal monochrome design.</sub>
-</p>
+<div align="center">
+
+**SamsungS25BakaSu_SUSFS**
+
+*Built for experimentation. Flash responsibly.*
+
+</div>
