@@ -1,103 +1,65 @@
 <div align="center">
 
-# 🔥 Wild Kernels for Samsung
+<img src="https://capsule-render.vercel.app/api?type=soft&color=0:1A1B26,100:2E3C6E&height=180&section=header&text=Galaxy%20S25%20Custom%20Kernel&fontSize=38&fontColor=D0BCFF&fontAlignY=45&desc=BakaSU%20%E2%80%A2%20SUSFS%20%E2%80%A2%20300Hz%20%E2%80%A2%20MGLRU%20%E2%80%A2%20BBRv3&descSize=16&descColor=CCC2DC&descAlignY=70" width="100%" />
 
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Third-Party Notices](https://img.shields.io/badge/notices-THIRD__PARTY_NOTICES-lightgrey.svg)](https://github.com/WildKernels/GKI_KernelSU_SUSFS/blob/main/THIRD_PARTY_NOTICES.md)
-[![KernelSU](https://img.shields.io/badge/KernelSU-Supported-green)](https://kernelsu.org/)
-[![SUSFS](https://img.shields.io/badge/SUSFS-Integrated-orange)](https://gitlab.com/simonpunk/susfs4ksu)
+<br/>
+
+[![Device](https://img.shields.io/badge/Device-Galaxy%20S25%20(SM--S931B)-D0BCFF?style=for-the-badge&logo=samsung&logoColor=1D192B&labelColor=332D41)](https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS)
+[![OS](https://img.shields.io/badge/OneUI-8.0%20(Android%2016)-CCC2DC?style=for-the-badge&logo=android&logoColor=1D192B&labelColor=332D41)](https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS)
+[![Root](https://img.shields.io/badge/Root-BakaSU%20%2B%20SUSFS-EFB8C8?style=for-the-badge&logo=linux&logoColor=1D192B&labelColor=332D41)](https://github.com/Baka-SU/BakaSU)
+[![License](https://img.shields.io/badge/License-GPL--3.0-E8DEF8?style=for-the-badge&labelColor=332D41)](LICENSE)
 
 </div>
+
+---
 
 > [!CAUTION]
-> Wild Kernels is not responsible for bricked devices or damage. By flashing, you assume all risk. Back up your data and understand the risks before flashing.
+> **Disclaimer:** Flashing a custom kernel voids your warranty and carries inherent risks. Always back up your `boot.img` before flashing. You assume full responsibility for any modifications made to your device.
 
 ---
 
-## About
+### 📱 Device & Architecture
 
-Samsung kernels built on Samsung's open sources from [opensource.samsung.com/main](https://opensource.samsung.com/main), mirrored at [WildKernels/Samsung_Kernels](https://github.com/WildKernels/Samsung_Kernels), with KernelSU and SUSFS for root hiding and detection evasion — per-model branches (OneUI) built from Samsung manifests. Now with multiple root-implementation flavors.
-
----
-
-## Features
-
-- **KernelSU / KernelSU-Next / ReSukiSU** — root implementations
-- **susfs4ksu** — root hiding (incl. Ptrace Leak Fix, Unicode Fix)
-- **NoMount / Mountify** — mount metamodules
-- **Baseband Guard** — partition protection
-- **Networking** — BBR, IPSet
-- **TMPFS** — xattr / POSIX ACLs
-- **Performance** — incl. NTSync
-- **DroidSpaces** — container runtime
-
-> [!TIP]
-> Full documentation: [docs/features.md](https://github.com/WildKernels/GKI_KernelSU_SUSFS/blob/main/docs/features.md)
+| Parameter | Specification |
+| :--- | :--- |
+| **Model** | Samsung Galaxy S25 (`SM-S931B`) |
+| **SoC** | Qualcomm Snapdragon 8 Elite |
+| **Kernel Base** | GKI `6.6.x` (`SM-S931B-Oneui8`) |
+| **Toolchain** | Samsung Official Bazel (`kleaf`) |
+| **Auto-Sync** | Automated upstream tracking for **BakaSU** & **WildKernels** patches |
 
 ---
 
-## Installation
+### ⚡ Kernel Highlights & Gaming Tuning
 
-See **[Installation Guide](https://github.com/WildKernels/GKI_KernelSU_SUSFS/blob/main/docs/installation.md)**.
-
----
-
-## Supported Devices
-
-Samsung branches are per model + OneUI version (e.g. `SM-S938B-Oneui8.5`, `SM-S928B-Oneui7`). See the matrix in [`.github/workflows/kernel-samsung.yml`](.github/workflows/kernel-samsung.yml) for the full list.
+* **Root & Stealth Stack:** Built-in **BakaSU** (latest upstream) paired with **SUSFS**, **NoMount**, **UnicodeFix**, and **Baseband Guard (BBG)** for clean kernel-level root hiding.
+* **300Hz Kernel Timer (`CONFIG_HZ_300=y`):** Balanced tick rate tuned for smooth frame pacing and low input latency without extra idle battery drain.
+* **Memory Management (`MGLRU` + `LZ4`):** Multi-Gen LRU (`CONFIG_LRU_GEN=y`) combined with native `LZ4` ZRAM compression (`CONFIG_ZRAM_DEF_COMP_LZ4=y`) for fast asset streaming and zero stutters.
+* **Network & Latency (`BBRv3` + `TTL`):** Google **BBRv3** congestion control, `IPv6 NAT`, and `TTL` target modifications for lower ping and stable packets in competitive games.
+* **System & Runtime:** **NTSync** synchronization primitives, **DroidSpaces** container support, and kernel-wide `optimization` tweaks.
 
 ---
 
-## Our Projects
+### 📦 Download & Flashing
 
-| Device | Repository | Description |
-|--------|------------|-------------|
-| **Multi** | [GKI_KernelSU_SUSFS](https://github.com/WildKernels/GKI_KernelSU_SUSFS) | Google GKI sources — built to be generic and work across many devices |
-| **Pixel** | [Sultan_KernelSU_SUSFS](https://github.com/WildKernels/Sultan_KernelSU_SUSFS) | Custom kernels for specific Pixel devices — built from Sultan sources |
-| **Samsung** | [Samsung_KernelSU_SUSFS](https://github.com/WildKernels/Samsung_KernelSU_SUSFS) | Built from Samsung sources and manifest |
-| **OnePlus** | [OnePlus_KernelSU_SUSFS](https://github.com/WildKernels/OnePlus_KernelSU_SUSFS) | Built from OnePlus sources and manifest |
+1. Open the **[Actions](https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS/actions)** tab (or **[Releases](https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS/releases)**) and download the latest `AnyKernel3` archive.
+2. Flash the `.zip` archive directly via **BakaSU Manager** (or a compatible kernel flasher such as Horizon / Franco Kernel Manager).
+3. Reboot and verify the active build in terminal (`uname -r`).
 
 ---
 
-## Special Thanks
+### 🙏 Credits & Upstream Sources
 
-**These amazing people and projects make this possible:**
-- **KernelSU** — [tiann](https://github.com/tiann/KernelSU)
-- **KernelSU-Next** — [rifsxd](https://github.com/KernelSU-Next/KernelSU-Next)
-- **KernelSU-Next SUSFS Fork** — [pershoot](https://github.com/pershoot/KernelSU-Next)
-- **SUSFS** — [simonpunk](https://gitlab.com/simonpunk/susfs4ksu)
-- **NoMount** — [maxsteeel](https://github.com/maxsteeel/nomount)
-- **DroidSpaces-OSS** — [ravindu644](https://github.com/ravindu644/Droidspaces-OSS)
-- **Baseband-guard (BBG)** — [vc-teahouse](https://github.com/vc-teahouse/Baseband-guard)
-- **Kernel Patches** — [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches)
-- **AnyKernel3** — [osm0sis](https://github.com/osm0sis/AnyKernel3)
-
-**Contributors to this repository:**
-[![Contributors](https://contrib.rocks/image?repo=WildKernels/Samsung_KernelSU_SUSFS)](https://github.com/WildKernels/Samsung_KernelSU_SUSFS/graphs/contributors)
-Have an idea or improvement in mind? Contributions are always welcome — feel free to open a pull request or share your thoughts!
-
----
-
-## Community
+* **BakaSU** — [Baka-SU](https://github.com/Baka-SU/BakaSU)
+* **SUSFS** — [simonpunk](https://gitlab.com/simonpunk/susfs4ksu)
+* **KernelSU / Next** — [tiann](https://github.com/tiann/KernelSU) & [rifsxd](https://github.com/KernelSU-Next/KernelSU-Next)
+* **Baseband Guard (BBG)** — [vc-teahouse](https://github.com/vc-teahouse/Baseband-guard)
+* **NoMount** — [maxsteeel](https://github.com/maxsteeel/nomount)
+* **DroidSpaces-OSS** — [ravindu644](https://github.com/ravindu644/Droidspaces-OSS)
+* **Build System & Patches** — [WildKernels](https://github.com/WildKernels)
+* **AnyKernel3** — [osm0sis](https://github.com/osm0sis/AnyKernel3)
 
 <div align="center">
-
-[![Telegram Group](https://img.shields.io/badge/Telegram-%40WildKernelsTG-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/WildKernelsTG)
-[![Telegram DM](https://img.shields.io/badge/Telegram-%40Jimsterino98-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Jimsterino98)
-
+<br/>
+<sub>Built automatically for <b>Zilibobka228/SamsungS25BakaSu_SUSFS</b></sub>
 </div>
-
-Need help? Open an issue in this repository or reach out on Telegram. Please ask in the [WildKernelsTG group](https://t.me/WildKernelsTG) first for general issues.
-
----
-
-## Donations
-
-> [!IMPORTANT]
-> **Kind note:** A donation is truly just a gift — not a payment for support, features, or priority. It doesn't unlock anything extra on our side and doesn't change how we help you; everyone gets the same community support whether you donate or not. Think of it as a kind “thank you” to help keep development going — not a transaction. If you do choose to give, we're genuinely grateful, but please never feel obligated.
-
-- PayPal: [paypal.me/NgadhnjimHoxha](paypal.me/NgadhnjimHoxha)
-- Wise: [wise.com/pay/me/ngadhnjimh](wise.com/pay/me/ngadhnjimh)
-- Ko-fi: [https://ko-fi.com/jimsterino98](https://ko-fi.com/jimsterino98)
-- Buy me a coffee: [buymeacoffee.com/jimsterino98](buymeacoffee.com/jimsterino98)
-- Crypto: DM on Telegram for crypto donations!
