@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
-<rect width="1200" height="300" rx="34" fill="#17191e"/>
-<g font-family="Arial,sans-serif" text-anchor="middle">
- <g transform="translate(35 70)"><rect width="220" height="150" rx="28" fill="#f0f0f0"/><circle cx="110" cy="48" r="23" fill="none" stroke="#22252a" stroke-width="4"/><text x="110" y="105" font-size="20" font-weight="700" fill="#17191e">Check BakaSU</text><text x="110" y="130" font-size="14" fill="#55585f">New upstream SHA</text></g>
- <path d="M270 145h48m-12-12 12 12-12 12" fill="none" stroke="#ddd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
- <g transform="translate(335 70)"><rect width="220" height="150" rx="28" fill="#343840"/><circle cx="110" cy="48" r="23" fill="none" stroke="#fff" stroke-width="4"/><path d="M98 48h24M110 36v24" stroke="#fff" stroke-width="3"/><text x="110" y="105" font-size="20" font-weight="700" fill="#fff">Prepare source</text><text x="110" y="130" font-size="14" fill="#c4c7cc">Kernel + integrations</text></g>
- <path d="M570 145h48m-12-12 12 12-12 12" fill="none" stroke="#ddd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
- <g transform="translate(635 70)"><rect width="220" height="150" rx="28" fill="#e1e2e4"/><path d="M91 33h38v34H91zM99 43h22M99 53h22" fill="none" stroke="#25272c" stroke-width="3"/><text x="110" y="105" font-size="20" font-weight="700" fill="#17191e">Build kernel</text><text x="110" y="130" font-size="14" fill="#55585f">Bazel compilation</text></g>
- <path d="M870 145h48m-12-12 12 12-12 12" fill="none" stroke="#ddd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
- <g transform="translate(935 70)"><rect width="230" height="150" rx="28" fill="#f0f0f0"/><path d="M99 32h32v39H99zM106 42h18M106 52h18" fill="none" stroke="#25272c" stroke-width="3"/><text x="115" y="105" font-size="20" font-weight="700" fill="#17191e">Package</text><text x="115" y="130" font-size="14" fill="#55585f">AnyKernel3 artifact</text></g>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300">
+<rect width="1200" height="300" rx="34" fill="#171717"/>
+<g fill="#252525" stroke="#aaa" stroke-opacity=".55" stroke-width="2">
+<rect x="28" y="55" width="235" height="190" rx="32"/><rect x="326" y="55" width="235" height="190" rx="32"/><rect x="624" y="55" width="235" height="190" rx="32"/><rect x="922" y="55" width="250" height="190" rx="32"/>
+</g>
+<g fill="none" stroke="#eee" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="145" cy="145" r="38"/><path d="M125 145h40M145 125v40"/>
+<path d="M443 105l36 14v28q0 30-36 45-36-15-36-45v-28z"/>
+<circle cx="742" cy="145" r="38"/><path d="M722 145l14 14 27-30"/>
+<path d="M1000 112h92v66h-92zM1018 95h56M1020 196h52"/>
+</g>
+<g fill="#eee"><path d="M278 139h25l-9-9 5-5 18 18-18 18-5-5 9-9h-25z"/><path d="M576 139h25l-9-9 5-5 18 18-18 18-5-5 9-9h-25z"/><path d="M874 139h25l-9-9 5-5 18 18-18 18-5-5 9-9h-25z"/></g>
+</svg>
