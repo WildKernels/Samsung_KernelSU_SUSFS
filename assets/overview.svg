@@ -1,56 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2380" role="img" aria-labelledby="t d">
-<title id="t">BakaSU SUSFS — Galaxy S25 kernel</title>
-<desc id="d">Monochrome editorial project graphic with expressive typography, asymmetrical rounded containers, a prominent kernel version display and grouped feature surfaces.</desc>
-<defs><style>
-text{font-family:Roboto,"Arial",sans-serif}.ink{fill:#171717}.paper{fill:#f1f0ed}.white{fill:#fff}.mid{fill:#d8d7d3}.muted{fill:#777}
-.display{font-size:142px;font-weight:900;letter-spacing:-8px}.big{font-size:104px;font-weight:900;letter-spacing:-5px}.h1{font-size:49px;font-weight:850;letter-spacing:-1.8px}.h2{font-size:31px;font-weight:800}.body{font-size:22px;font-weight:500}.small{font-size:18px;font-weight:500}.label{font-size:15px;font-weight:800;letter-spacing:2.2px}
-</style></defs>
-<rect width="1440" height="2380" class="paper"/>
-<!-- masthead -->
-<rect x="64" y="40" width="1312" height="84" rx="42" class="white"/>
-<circle cx="112" cy="82" r="20" class="ink"/><path d="M104 82h16M112 74v16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-<text x="154" y="90" class="ink" font-size="21" font-weight="850">KERNEL PROJECT</text>
-<rect x="1112" y="56" width="238" height="52" rx="26" class="mid"/><text x="1231" y="89" class="ink label" text-anchor="middle">GALAXY S25</text>
-<!-- hero -->
-<rect x="64" y="160" width="1312" height="590" rx="64" class="ink"/>
-<path d="M1020 160h292q64 0 64 64v260c-108-8-190-46-238-116-54-78-84-132-118-208Z" fill="#303030"/>
-<circle cx="1195" cy="575" r="118" fill="#2b2b2b"/><path d="M1130 575a65 65 0 1 1 130 0a65 65 0 1 1-130 0" fill="#f1f0ed"/>
-<path d="M1161 575h68M1195 541v68" stroke="#171717" stroke-width="9" stroke-linecap="round"/>
-<text x="122" y="244" fill="#c9c9c9" class="label">SAMSUNG SM-S931B  /  ONE UI 8</text>
-<text x="112" y="405" class="white display">BAKA</text><text x="112" y="535" class="white display">SU<tspan fill="#aaa">.</tspan></text>
-<text x="112" y="646" class="white big">SUSFS</text>
-<text x="122" y="705" fill="#d0d0d0" class="body">Android 16  ·  Linux 6.6  ·  Bazel</text>
-<rect x="108" y="720" width="264" height="58" rx="29" class="white"/><text x="240" y="757" class="ink" font-size="18" font-weight="850" text-anchor="middle">DEVICE-SPECIFIC BUILD</text>
-<!-- core -->
-<text x="88" y="870" class="ink label">01  /  CORE LAYER</text><text x="84" y="936" class="ink h1">ROOT &amp; FILESYSTEM</text>
-<rect x="64" y="980" width="628" height="300" rx="52" class="white"/>
-<rect x="98" y="1014" width="92" height="92" rx="32" class="ink"/><text x="144" y="1073" class="white h2" text-anchor="middle">SU</text>
-<text x="98" y="1172" class="ink h2">BakaSU</text><text x="98" y="1215" class="muted body">Root integration</text>
-<rect x="720" y="980" width="656" height="300" rx="52" class="mid"/>
-<path d="M758 1054q0-40 40-40h40q40 0 40 40v40q0 40-40 40h-40q-40 0-40-40Z" class="ink"/><text x="838" y="1081" class="white h2" text-anchor="middle">SF</text>
-<text x="758" y="1172" class="ink h2">SUSFS</text><text x="758" y="1215" class="muted body">Filesystem patches</text>
-<!-- feature chips -->
-<rect x="64" y="1310" width="1312" height="142" rx="48" fill="#e5e4e0"/>
-<text x="104" y="1360" class="ink label">OPTIONAL INTEGRATIONS</text>
-<rect x="104" y="1380" width="146" height="46" rx="23" class="ink"/><text x="177" y="1410" class="white" font-size="16" font-weight="800" text-anchor="middle">NoMount</text>
-<rect x="266" y="1380" width="112" height="46" rx="23" class="white"/><text x="322" y="1410" class="ink" font-size="16" font-weight="800" text-anchor="middle">BBG</text>
-<rect x="394" y="1380" width="190" height="46" rx="23" class="white"/><text x="489" y="1410" class="ink" font-size="16" font-weight="800" text-anchor="middle">UNICODE FIX</text>
-<rect x="600" y="1380" width="142" height="46" rx="23" class="white"/><text x="671" y="1410" class="ink" font-size="16" font-weight="800" text-anchor="middle">DROIDSPACE</text>
-<rect x="758" y="1380" width="120" height="46" rx="23" class="white"/><text x="818" y="1410" class="ink" font-size="16" font-weight="800" text-anchor="middle">NTSYNC</text>
-<text x="916" y="1410" class="muted small">Toggle per workflow run</text>
-<!-- HZ -->
-<text x="88" y="1570" class="ink label">02  /  KERNEL CONFIGURATION</text>
-<rect x="64" y="1610" width="1312" height="310" rx="56" class="ink"/>
-<rect x="96" y="1642" width="350" height="246" rx="44" fill="#2b2b2b"/>
-<circle cx="271" cy="1765" r="96" fill="none" stroke="#666" stroke-width="3"/><path d="M271 1669a96 96 0 0 1 96 96" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
-<text x="271" y="1792" class="white" font-size="82" font-weight="900" text-anchor="middle">300</text>
-<text x="500" y="1710" fill="#c8c8c8" class="label">TIMER FREQUENCY</text><text x="496" y="1800" class="white h1">3.33 ms</text><text x="500" y="1850" fill="#d0d0d0" class="body">Per tick interval · CONFIG_HZ</text>
-<rect x="1050" y="1790" width="260" height="72" rx="36" class="white"/><text x="1180" y="1836" class="ink" font-size="18" font-weight="850" text-anchor="middle">HZ  /  TIMER</text>
-<!-- system tuning -->
-<text x="88" y="2040" class="ink label">03  /  SYSTEM &amp; NETWORK</text><text x="84" y="2100" class="ink h1">TUNED BY CONFIG</text>
-<rect x="64" y="2140" width="1312" height="190" rx="48" class="white"/>
-<rect x="96" y="2172" width="292" height="126" rx="32" class="mid"/><text x="128" y="2228" class="ink h2">MGLRU</text><text x="128" y="2268" class="muted small">Memory reclaim</text>
-<rect x="412" y="2172" width="292" height="126" rx="32" class="mid"/><text x="444" y="2228" class="ink h2">ZRAM</text><text x="444" y="2268" class="muted small">LZ4 option</text>
-<rect x="728" y="2172" width="292" height="126" rx="32" class="ink"/><text x="760" y="2228" class="white h2">BBRv3</text><text x="760" y="2268" fill="#ddd" class="small">TCP congestion</text>
-<rect x="1044" y="2172" width="292" height="126" rx="32" class="mid"/><text x="1076" y="2228" class="ink h2">IPv6 / TTL</text><text x="1076" y="2268" class="muted small">Network options</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2760" role="img" aria-labelledby="title desc">
+<title id="title">BakaSU SUSFS — Galaxy S25 kernel project</title><desc id="desc">Monochrome expressive editorial overview with organic burst, arch, clover and polygon silhouettes.</desc>
+<defs><style>text{font-family:"Roboto Flex",Roboto,Arial,sans-serif}.ink{fill:#171717}.paper{fill:#f1f0ec}.white{fill:#fff}.mid{fill:#d7d6d1}.dark{fill:#292929}.muted{fill:#777}.eyebrow{font-size:17px;font-weight:800;letter-spacing:3px}.display{font-size:174px;font-weight:900;letter-spacing:-12px}.subdisplay{font-size:112px;font-weight:900;letter-spacing:-7px}.h1{font-size:58px;font-weight:850;letter-spacing:-2px}.h2{font-size:34px;font-weight:850;letter-spacing:-.8px}.body{font-size:25px;font-weight:500}.small{font-size:19px;font-weight:600}</style></defs>
+<rect width="1440" height="2760" class="paper"/>
+<rect x="64" y="44" width="1312" height="92" rx="46" class="ink"/><path d="M111 67c-17 0-29 12-29 29s12 29 29 29 29-12 29-29-12-29-29-29Zm0 13 16 16-16 16-16-16Z" fill="#fff"/><text x="168" y="101" class="white" font-size="22" font-weight="850" letter-spacing="1.5">S25 KERNEL LAB</text><text x="1324" y="101" fill="#c8c8c8" font-size="17" font-weight="800" text-anchor="end" letter-spacing="2">SM-S931B</text>
+<rect x="64" y="176" width="1312" height="690" rx="76" class="ink"/><path d="M1050 176h250q76 0 76 76v218c-85 12-158-12-213-72-60-66-93-139-113-222Z" fill="#343434"/><path d="M1155 255c44-46 105-46 149 0 45 45 45 105 0 150-44 45-105 45-149 0-45-45-45-105 0-150Z" fill="#f1f0ec"/><path d="M1197 295c24-24 57-24 81 0 24 24 24 57 0 81-24 24-57 24-81 0-24-24-24-57 0-81Z" fill="#171717"/><path d="M1190 336h95" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<text x="116" y="263" fill="#c7c7c7" class="eyebrow">SAMSUNG GALAXY S25 / ONE UI 8</text><text x="104" y="474" class="white display">BAKA</text><text x="104" y="638" class="white display">SU<tspan fill="#999">.</tspan></text><text x="120" y="733" fill="#d2d2d2" class="subdisplay">SUSFS</text><text x="120" y="800" fill="#c9c9c9" class="body">Android 16 · Linux 6.6 · Bazel</text>
+<path d="M1250 542l31 54 62-7-28 55 38 49-63 2-23 59-33-54-62 7 28-55-38-49 63-2Z" fill="#d7d6d1"/><circle cx="1250" cy="650" r="20" class="ink"/>
+<rect x="64" y="916" width="1312" height="174" rx="54" class="white"/><text x="110" y="978" class="eyebrow muted">BUILT FOR ONE DEVICE</text><text x="110" y="1040" class="h2 ink">SM-S931B</text><path d="M870 1003a50 50 0 1 1 100 0 50 50 0 1 1-100 0Z" fill="#d7d6d1"/><path d="M895 1003h50M920 978v50" stroke="#171717" stroke-width="7" stroke-linecap="round"/><text x="1000" y="993" class="small ink">DEVICE-SPECIFIC</text><text x="1000" y="1030" class="small muted">Not a universal Samsung kernel</text>
+<text x="92" y="1202" class="eyebrow muted">01 / ROOT &amp; FILESYSTEM</text><text x="88" y="1278" class="h1 ink">THE CORE LAYER</text>
+<path d="M64 1350v-20q0-60 60-60h520q60 0 60 60v300H64Z" fill="#d7d6d1"/><path d="M125 1518v-100a125 125 0 0 1 250 0v100Z" class="ink"/><path d="M184 1518v-76a66 66 0 0 1 132 0v76Z" fill="#f1f0ec"/><text x="424" y="1438" class="h2 ink">KernelSU-Next</text><text x="424" y="1486" class="body muted">Kernel-side root integration</text><text x="424" y="1540" class="small muted">Optional workflow toggle · KSUN</text>
+<path d="M780 1378c-42-66 16-138 84-108 30-73 123-66 136 12 78-3 116 82 59 136 30 73-36 138-107 105-48 61-139 40-139-38-77-7-103-85-33-107Z" fill="#171717"/><path d="M900 1427c-24-38 10-78 48-61 17-41 69-37 76 7 44-2 65 46 33 76 17 41-20 78-60 59-27 35-78 23-78-21-43-4-58-48-19-60Z" fill="#f1f0ec"/><text x="1088" y="1440" class="h2 ink">SUSFS</text><text x="1088" y="1486" class="body muted">Filesystem patches</text><text x="1088" y="1540" class="small muted">Inline hooks · configurable</text>
+<text x="92" y="1740" class="eyebrow muted">02 / OPTIONAL INTEGRATIONS</text><text x="88" y="1812" class="h1 ink">SELECT YOUR STACK</text><rect x="64" y="1870" width="1312" height="282" rx="64" class="ink"/><path d="M106 1942c0-27 22-49 49-49s49 22 49 49-22 49-49 49-49-22-49-49Z" fill="#f1f0ec"/><path d="M136 1942h38M155 1923v38" stroke="#171717" stroke-width="6" stroke-linecap="round"/><text x="238" y="1949" class="white h2">Workflow toggles</text><text x="238" y="1992" fill="#bcbcbc" class="small">Each component can be enabled or disabled per run.</text>
+<g font-size="19" font-weight="800" text-anchor="middle"><rect x="106" y="2040" width="166" height="64" rx="32" fill="#fff"/><text x="189" y="2081" class="ink">NoMount</text><rect x="292" y="2040" width="126" height="64" rx="32" fill="#444"/><text x="355" y="2081" fill="#fff">BBG</text><rect x="438" y="2040" width="204" height="64" rx="32" fill="#fff"/><text x="540" y="2081" class="ink">Unicode fix</text><rect x="662" y="2040" width="190" height="64" rx="32" fill="#444"/><text x="757" y="2081" fill="#fff">Droidspaces</text><rect x="872" y="2040" width="150" height="64" rx="32" fill="#fff"/><text x="947" y="2081" class="ink">NTsync</text><rect x="1042" y="2040" width="218" height="64" rx="32" fill="#444"/><text x="1151" y="2081" fill="#fff">Optimization</text></g>
+<text x="92" y="2298" class="eyebrow muted">03 / NETWORK &amp; SYSTEM</text><text x="88" y="2370" class="h1 ink">CONFIGURABLE TUNING</text><path d="M64 2430h520q72 0 72 72v172H64Z" fill="#d7d6d1"/><path d="M656 2502q0-72 72-72h576q72 0 72 72v172H656Z" class="white"/><path d="M160 2510l80-42 80 42v92l-80 42-80-42Z" class="ink"/><text x="240" y="2568" fill="#fff" font-size="38" font-weight="900" text-anchor="middle">BBR</text><text x="370" y="2520" class="h2 ink">BBRv3</text><text x="370" y="2568" class="small muted">TCP congestion control</text><text x="720" y="2518" class="h2 ink">IPv6 NAT / IP Set</text><text x="720" y="2564" class="small muted">Firewall and network support</text><text x="720" y="2610" class="small muted">TTL target · CAKE / PIE qdisc</text>
+<rect x="64" y="2688" width="1312" height="48" rx="24" class="ink"/><text x="720" y="2720" fill="#fff" font-size="16" font-weight="800" letter-spacing="2" text-anchor="middle">BUILD CONFIGURATION VARIES BY WORKFLOW RUN</text></svg>
