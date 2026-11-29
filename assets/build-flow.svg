@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300">
-<rect width="1200" height="300" rx="34" fill="#171717"/>
-<g fill="#252525" stroke="#aaa" stroke-opacity=".55" stroke-width="2">
-<rect x="28" y="55" width="235" height="190" rx="32"/><rect x="326" y="55" width="235" height="190" rx="32"/><rect x="624" y="55" width="235" height="190" rx="32"/><rect x="922" y="55" width="250" height="190" rx="32"/>
-</g>
-<g fill="none" stroke="#eee" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="145" cy="145" r="38"/><path d="M125 145h40M145 125v40"/>
-<path d="M443 105l36 14v28q0 30-36 45-36-15-36-45v-28z"/>
-<circle cx="742" cy="145" r="38"/><path d="M722 145l14 14 27-30"/>
-<path d="M1000 112h92v66h-92zM1018 95h56M1020 196h52"/>
-</g>
-<g fill="#eee"><path d="M278 139h25l-9-9 5-5 18 18-18 18-5-5 9-9h-25z"/><path d="M576 139h25l-9-9 5-5 18 18-18 18-5-5 9-9h-25z"/><path d="M874 139h25l-9-9 5-5 18 18-18 18-5-5 9-9h-25z"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 170"><rect width="1200" height="170" rx="28" fill="#f0f0f0"/><g fill="#161616"><rect x="35" y="48" width="190" height="74" rx="24"/><rect x="270" y="48" width="190" height="74" rx="24"/><rect x="505" y="48" width="190" height="74" rx="24"/><rect x="740" y="48" width="190" height="74" rx="24"/><rect x="975" y="48" width="190" height="74" rx="24"/></g><g fill="#fff" font-family="Arial" font-size="19" text-anchor="middle"><text x="130" y="92">SOURCE</text><text x="365" y="92">PATCHES</text><text x="600" y="92">CONFIG</text><text x="835" y="92">BAZEL</text><text x="1070" y="92">ARTIFACT</text></g><g stroke="#777" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M230 85h30m-10-10 10 10-10 10M465 85h30m-10-10 10 10-10 10M700 85h30m-10-10 10 10-10 10M935 85h30m-10-10 10 10-10 10"/></g></svg>
