@@ -1,121 +1,82 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Samsung S25 BakaSU SUSFS — monochrome expressive header" width="100%">
+<img src="assets/overview.svg" alt="Samsung S25 BakaSU SUSFS — monochrome expressive overview" width="100%">
 
-# Samsung S25 BakaSU SUSFS
-
-**Custom kernel build for Samsung Galaxy S25 · SM-S931B**
-
-[![Device](https://img.shields.io/badge/device-SM--S931B-111111?style=flat-square)](https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS)
-[![Kernel](https://img.shields.io/badge/kernel-6.6.77-555555?style=flat-square)](https://github.com/WildKernels/Samsung_Kernels/tree/SM-S931B-Oneui8)
-[![Android](https://img.shields.io/badge/Android-16-777777?style=flat-square)](https://www.samsung.com/)
-[![One UI](https://img.shields.io/badge/One%20UI-8-222222?style=flat-square)](https://www.samsung.com/)
-
-*A feature-oriented kernel build with KernelSU/BakaSU integration, SUSFS support and optional networking, namespace and compatibility patches.*
+**Samsung Galaxy S25 · SM-S931B · One UI 8 · Android 16 · Linux 6.6.77**
 
 </div>
 
 ---
 
-## Overview
+## Project
 
-This repository contains the build workflow and configuration for a custom Samsung Galaxy S25 kernel. The workflow targets the **SM-S931B** device and uses the Samsung kernel source branch **`SM-S931B-Oneui8`**, with a **Bazel**-based build.
-
-<img src="assets/shapes.svg" alt="Monochrome expressive geometric shapes" width="100%">
-
-## Platform
+Custom kernel build workflow for the Samsung Galaxy S25 (SM-S931B), based on the Samsung kernel source branch `SM-S931B-Oneui8` and built with Bazel.
 
 | Component | Target |
 |---|---|
 | Device | Samsung Galaxy S25 — SM-S931B |
-| One UI generation | One UI 8 |
-| Android generation | Android 16 |
-| Kernel source branch | `SM-S931B-Oneui8` |
-| Linux kernel version | 6.6.77 |
+| One UI | 8 |
+| Android | 16 |
+| Linux kernel | 6.6.77 |
+| Source branch | `SM-S931B-Oneui8` |
 | Build system | Bazel |
 
 ## Features
 
-The build workflow contains configurable feature groups. Availability in a particular image depends on the selected workflow options and the patches/configuration successfully applied for that run.
+The workflow exposes optional feature groups. Their presence in a particular image depends on the selected workflow inputs and the patches/configuration applied for that run.
 
 ### Root and kernel integration
 
-- **BakaSU / KernelSU integration** — root solution setup through the BakaSU installation script.
-- **SUSFS** — filesystem-related concealment and compatibility patch set.
-- **NoMount** — optional mount-related integration.
-- **BBG** — optional feature switch exposed by the build workflow.
-- **KPM** — kernel patch module support where enabled by the selected configuration.
+- **BakaSU / KernelSU** integration.
+- **SUSFS** patch integration.
+- **NoMount** and **BBG** workflow options.
+- **KPM** support where enabled by the selected configuration.
 
 ### Compatibility and Android features
 
-- **Unicode Fix** — compatibility patch for Unicode-related bypass handling on supported kernel versions.
-- **Droidspaces** — namespace and IPC-related configuration, including SYSVIPC, POSIX message queues and namespace options.
-- **NTSync** — optional NTSync integration.
-- **OverlayFS** — overlay filesystem support when enabled.
-- **TMPFS XATTR / POSIX ACL** — filesystem capability options exposed by the configuration.
+- **Unicode Fix** patch for supported kernel versions.
+- **Droidspaces** namespace and IPC-related configuration.
+- **NTSync** option.
+- **OverlayFS**, **TMPFS XATTR** and **POSIX ACL** options where enabled.
+
+### Performance-oriented configuration
+
+- `CONFIG_HZ=300` — 300 Hz kernel timer frequency (approximately 3.33 ms per tick; not the screen refresh rate and not a direct FPS unlock).
+- **MGLRU** memory reclaim support.
+- **LZ4 ZRAM** option.
+- **eBPF / BPF JIT**, **FTRACE** and **Uprobe Events** options.
+- Memory/string routine and prefetch-related optimizations.
+- F2FS/ext4-related tuning.
+- CPU frequency and power-management configuration.
+- Wakelock/suspend-related tuning.
 
 ### Networking
 
-- **IPv6 NAT** — IPv6 NAT and masquerading support.
-- **IP Set** — IP set framework and related configuration options.
-- **TTL / HL targets** — IPv4 TTL and IPv6 Hop Limit netfilter targets.
-- **BBRv3** — optional TCP congestion-control integration.
-- **FQ-CoDel** — fair-queueing and active queue management support.
-- **CAKE / PIE** — queue-management options where present in the selected kernel configuration.
-
-These options are not all enabled in every build. Network behavior also depends on the active kernel config, userspace tools, carrier/network and device environment.
-
-## Performance-oriented configuration
-
-<img src="assets/feature-grid.svg" alt="Monochrome feature overview" width="100%">
-
-The workflow includes a set of general-purpose kernel configuration and patch options:
-
-- **`CONFIG_HZ=300`** — 300 Hz timer frequency (a tick interval of approximately 3.33 ms); this is not the display refresh rate and does not directly raise FPS.
-- **MGLRU** — Multi-Gen LRU memory reclaim support.
-- **LZ4 ZRAM** — LZ4 compression option for ZRAM.
-- **eBPF / BPF JIT** — programmable BPF support and JIT compilation options.
-- **FTRACE / Uprobe Events** — tracing and instrumentation facilities.
-- **Memory and string routines** — optimization patches/options affecting memory operations, prefetching and `memcmp`.
-- **Filesystem tuning** — F2FS/ext4-related tuning options.
-- **CPU frequency support** — cpufreq-related configuration and helpers.
-- **Power-management options** — wakelock/suspend-related tuning.
-- **Other low-level options** — page alignment, integer square-root and socket-memory-related changes where included by the workflow.
-
-These are kernel-level configuration choices, not a promise of higher benchmark scores or sustained gaming FPS. Actual results depend on thermal limits, scheduler behavior, firmware, workload and the exact build configuration.
+- **BBRv3** option.
+- **FQ-CoDel** and other queue-management options where present.
+- **IPv6 NAT** and **IP Set**.
+- IPv4 **TTL** and IPv6 **Hop Limit** netfilter targets.
 
 ## Build workflow
 
-<img src="assets/build-flow.svg" alt="Build workflow diagram" width="100%">
+The repository automates source selection, selected root/SUSFS integration, optional patch application, kernel configuration, Bazel compilation and artifact packaging.
 
-The repository automates the following high-level steps:
-
-1. Select the Samsung kernel source branch for the target device.
-2. Apply the selected KernelSU/BakaSU and SUSFS integration.
-3. Apply optional feature patches (for example IPv6 NAT, TTL, Droidspaces and Unicode Fix).
-4. Configure the kernel options selected for the workflow run.
-5. Build the kernel with the Bazel-based build action.
-6. Package the output artifact with a name reflecting enabled feature switches.
-
-### Workflow options
-
-The workflow exposes switches for feature groups such as:
+Workflow switches include feature groups such as:
 
 `SUSFS` · `BBG` · `UnicodeFix` · `NoMount` · `BakaSU/KSUN` · `Droidspaces` · `NTSync` · `BBRv3` · `IPv6_NAT` · `Optimization` · `TTL` · `LTO`
 
-Not every switch represents a standalone performance optimization. Some add compatibility, root, filesystem, namespace or network functionality.
+Not every option is enabled in every artifact. Check the Actions run inputs and artifact name to determine the exact feature set of a build.
 
 ## Important notes
 
-- The target is **Samsung Galaxy S25 SM-S931B**. Do not flash builds intended for another model.
-- Kernel configuration and optional patches can change between workflow runs. Check the build artifact name and workflow inputs for the exact feature set.
-- A feature listed here may be optional and is not necessarily active in every published image.
-- Root/kernel modifications can cause instability, data loss, boot failure or loss of access to device services. Keep a known-good backup and understand the recovery procedure before flashing.
-- This project is provided as-is. You are responsible for testing and using builds safely.
+- This build targets **SM-S931B only**. Do not flash it on another model.
+- `CONFIG_HZ=300` is a timer-frequency setting, not a direct FPS increase.
+- Kernel options and patches do not guarantee higher gaming FPS. Sustained performance depends on thermal limits, scheduler behavior, firmware and workload.
+- Flashing custom kernels carries risks including boot failure, instability and data loss. Keep a backup and a recovery path.
 
 ## Credits
 
-> Add project, patch and tool authors here.
+_Add contributors, patch authors and upstream projects here._
 
 - 
 - 
@@ -125,8 +86,6 @@ Not every switch represents a standalone performance optimization. Some add comp
 
 <div align="center">
 
-<img src="assets/footer.svg" alt="Monochrome abstract footer" width="100%">
-
-**Samsung S25 BakaSU SUSFS** · SM-S931B
+**Samsung S25 BakaSU SUSFS** · Monochrome Expressive Edition
 
 </div>
