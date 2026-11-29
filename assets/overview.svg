@@ -1,31 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1550">
-<defs><style>
-.t{font-family:Arial,Helvetica,sans-serif}.white{fill:#f4f4f4}.black{fill:#111}.ey{font-size:17px;font-weight:700;letter-spacing:3px}.hero{font-size:78px;font-weight:800;letter-spacing:-2px}.head{font-size:29px;font-weight:800}.body{font-size:19px}.small{font-size:16px}
-</style></defs>
-<rect width="1200" height="1550" fill="#f1f1f1"/>
-<!-- header text is part of the black organic panel -->
-<path d="M25 25Q25 5 80 5H1120Q1175 5 1175 65V310Q1175 375 1110 375H95Q25 375 25 305Z" fill="#111"/>
-<circle cx="1090" cy="50" r="155" fill="#303030"/><ellipse cx="115" cy="88" rx="50" ry="27" transform="rotate(-35 115 88)" fill="#eee"/>
-<path d="M25 275Q150 215 240 315T490 315H25Z" fill="#333"/>
-<text x="85" y="65" class="t white ey">GALAXY S25 · SM-S931B</text><text x="82" y="170" class="t white hero">BAKASU</text><text x="82" y="250" class="t white hero">SUSFS</text><text x="88" y="315" class="t white body">CUSTOM KERNEL · ONE UI 8 · ANDROID 16</text>
-<!-- feature block -->
-<path d="M35 425Q35 400 85 400H565Q635 400 635 465V820Q635 875 570 875H95Q35 875 35 815Z" fill="#111"/>
-<text x="85" y="475" class="t white head">CORE FEATURES</text>
-<g fill="#292929"><rect x="78" y="515" width="145" height="105" rx="48"/><rect x="245" y="515" width="145" height="105" rx="48"/><rect x="412" y="515" width="175" height="105" rx="48"/><rect x="78" y="650" width="145" height="105" rx="48"/><rect x="245" y="650" width="145" height="105" rx="48"/><rect x="412" y="650" width="175" height="105" rx="48"/></g>
-<g class="t white" text-anchor="middle"><g font-size="21" font-weight="700"><text x="150" y="575">SU</text><text x="317" y="575">FS</text><text x="500" y="575">NM</text><text x="150" y="710">BBG</text><text x="317" y="710">UNI</text><text x="500" y="710">KPM</text></g><g class="small"><text x="150" y="600">BakaSU</text><text x="317" y="600">SUSFS</text><text x="500" y="600">NoMount</text><text x="150" y="735">BBG</text><text x="317" y="735">Unicode Fix</text><text x="500" y="735">KPM</text></g></g>
-<!-- optimization block -->
-<path d="M675 425Q690 400 745 400H1110Q1165 400 1165 460V820Q1165 875 1105 875H745Q675 875 675 810Z" fill="#fff" stroke="#ddd" stroke-width="2"/>
-<text x="735" y="475" class="t black head">KEY OPTIMIZATIONS</text>
-<g class="t black body"><text x="735" y="545">✓  CONFIG_HZ=300</text><text x="735" y="600">✓  MGLRU · LZ4 ZRAM</text><text x="735" y="655">✓  CPU frequency options</text><text x="735" y="710">✓  Memory &amp; string routines</text><text x="735" y="765">✓  F2FS / ext4 tuning</text><text x="735" y="820">✓  Suspend / power options</text></g>
-<!-- network section -->
-<path d="M45 930Q45 900 100 900H1100Q1155 900 1155 960V1130Q1155 1185 1095 1185H105Q45 1185 45 1125Z" fill="#dedede"/>
-<text x="95" y="970" class="t black head">NETWORK &amp; CONNECTIVITY</text>
-<g class="t black body" font-weight="700"><rect x="90" y="1005" width="220" height="68" rx="34" fill="#fff"/><text x="125" y="1048">BBRv3</text><rect x="330" y="1005" width="245" height="68" rx="34" fill="#fff"/><text x="365" y="1048">CAKE / FQ-CoDel</text><rect x="595" y="1005" width="240" height="68" rx="34" fill="#fff"/><text x="630" y="1048">IPv6 NAT / IP Set</text><rect x="855" y="1005" width="245" height="68" rx="34" fill="#fff"/><text x="890" y="1048">TTL / Hop Limit</text></g>
-<text x="95" y="1135" class="t black small">Optional components; exact availability depends on build options.</text>
-<!-- build block -->
-<path d="M35 1230Q35 1205 90 1205H730Q790 1205 790 1265V1480Q790 1530 730 1530H95Q35 1530 35 1470Z" fill="#111"/>
-<text x="90" y="1275" class="t white head">KERNEL &amp; BUILD</text>
-<g class="t white body"><text x="95" y="1340">eBPF · BPF JIT · FTRACE · Uprobe Events</text><text x="95" y="1395">Droidspaces · NTSync · OverlayFS</text><text x="95" y="1450">Linux 6.6.77 · Bazel · LTO option</text><text x="95" y="1500" class="small">Samsung source branch: SM-S931B-Oneui8</text></g>
-<path d="M835 1230Q835 1205 885 1205H1110Q1165 1205 1165 1260V1470Q1165 1530 1105 1530H885Q835 1530 835 1470Z" fill="#fff" stroke="#ddd" stroke-width="2"/>
-<text x="890" y="1280" class="t black head">CREDITS</text><text x="890" y="1340" class="t black body">Add authors here</text><path d="M890 1400H1105" stroke="#111" stroke-width="3" stroke-dasharray="9 8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2140" role="img" aria-labelledby="title desc">
+<title id="title">Samsung S25 BakaSU SUSFS — Material 3 Expressive monochrome</title>
+<desc id="desc">A monochrome expressive composition of oversized rounded cards, pill shapes, organic blobs and bold typography.</desc>
+<defs>
+ <style>
+ .f{font-family:Roboto,Arial,sans-serif}.k{fill:#151515}.w{fill:#fafafa}.g{fill:#d8d8d8}.m{fill:#777}
+ .display{font-size:112px;font-weight:900;letter-spacing:-5px}.headline{font-size:42px;font-weight:800;letter-spacing:-1px}
+ .title{font-size:25px;font-weight:800}.body{font-size:20px;font-weight:500}.label{font-size:15px;font-weight:800;letter-spacing:2px}
+ .small{font-size:17px;font-weight:500}
+ </style>
+</defs>
+<rect width="1440" height="2140" fill="#efefef"/>
+<!-- Hero: oversized rounded slab + overlapping oval -->
+<path d="M56 65Q56 24 110 24H1322Q1384 24 1384 88V490Q1384 548 1320 548H120Q56 548 56 484Z" class="k"/>
+<circle cx="1285" cy="70" r="205" fill="#303030"/>
+<path d="M56 396C240 285 355 480 530 395S835 330 990 430s285 35 394-60v178H56Z" fill="#292929"/>
+<ellipse cx="176" cy="123" rx="60" ry="33" transform="rotate(-32 176 123)" class="w"/>
+<rect x="1010" y="425" width="290" height="66" rx="33" class="w"/>
+<text x="1050" y="467" class="f k" font-size="21" font-weight="800">ANDROID 16  /  ONE UI 8</text>
+<text x="118" y="125" class="f w label">SAMSUNG GALAXY S25  ·  SM-S931B</text>
+<text x="108" y="280" class="f w display">BAKASU</text>
+<text x="108" y="390" class="f w display">SUSFS</text>
+<text x="118" y="468" class="f w body">CUSTOM KERNEL  /  LINUX 6.6.77  /  BAZEL</text>
+<!-- small floating shape chips -->
+<path d="M1180 600q0-34 34-34h104q34 0 34 34t-34 34h-104q-34 0-34-34Z" class="k"/>
+<text x="1200" y="607" class="f w" font-size="16" font-weight="800">SM-S931B</text>
+<path d="M78 615Q78 580 120 580H780Q830 580 830 630V960Q830 1010 780 1010H130Q78 1010 78 960Z" class="w"/>
+<text x="130" y="660" class="f k label">01  /  ROOT &amp; INTEGRATION</text>
+<text x="128" y="735" class="f k headline">CORE FEATURES</text>
+<!-- expressive icon shapes -->
+<path d="M135 795q0-42 42-42h84q42 0 42 42t-42 42h-84q-42 0-42-42Z" class="k"/>
+<text x="177" y="803" class="f w title">SU</text>
+<text x="145" y="885" class="f k title">BakaSU</text><text x="145" y="914" class="f m small">Root integration</text>
+<path d="M365 755q35-25 70 0l38 40q22 28-2 53l-37 38q-27 26-55 0l-38-38q-25-25-1-53Z" class="k"/>
+<text x="392" y="820" class="f w title">SF</text>
+<text x="365" y="885" class="f k title">SUSFS</text><text x="365" y="914" class="f m small">Filesystem patches</text>
+<path d="M590 770q0-35 35-35h92q35 0 35 35v52q0 35-35 35h-92q-35 0-35-35Z" class="k"/>
+<text x="625" y="803" class="f w title">NM</text>
+<text x="590" y="885" class="f k title">NoMount</text><text x="590" y="914" class="f m small">Optional workflow</text>
+<!-- overlapping feature mini pill row -->
+<rect x="128" y="950" width="165" height="42" rx="21" fill="#d5d5d5"/><text x="155" y="978" class="f k" font-size="16" font-weight="800">BBG</text>
+<rect x="310" y="950" width="215" height="42" rx="21" fill="#d5d5d5"/><text x="337" y="978" class="f k" font-size="16" font-weight="800">UNICODE FIX</text>
+<rect x="542" y="950" width="145" height="42" rx="21" fill="#d5d5d5"/><text x="570" y="978" class="f k" font-size="16" font-weight="800">KPM</text>
+<!-- HZ feature as giant black circle with text inside -->
+<circle cx="1115" cy="790" r="245" class="k"/>
+<circle cx="1115" cy="790" r="202" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 12"/>
+<text x="1115" y="700" class="f w label" text-anchor="middle">02 / TIMER</text>
+<text x="1115" y="800" class="f w" font-size="94" font-weight="900" text-anchor="middle">300</text>
+<text x="1115" y="850" class="f w title" text-anchor="middle">CONFIG_HZ</text>
+<text x="1115" y="900" class="f" fill="#cfcfcf" font-size="17" text-anchor="middle">3.33 ms per tick</text>
+<!-- memory and system performance -->
+<path d="M80 1100Q80 1055 130 1055H1310Q1360 1055 1360 1110V1435Q1360 1490 1300 1490H135Q80 1490 80 1435Z" fill="#dcdcdc"/>
+<text x="135" y="1130" class="f k label">03  /  SYSTEM TUNING</text>
+<text x="130" y="1200" class="f k headline">MEMORY, CPU &amp; STORAGE</text>
+<!-- four asymmetrical tiles -->
+<path d="M135 1250Q135 1225 170 1225H420Q455 1225 455 1260V1380Q455 1415 420 1415H170Q135 1415 135 1380Z" class="k"/>
+<text x="175" y="1310" class="f w title">MGLRU</text><text x="175" y="1355" class="f w small">Memory reclaim</text>
+<path d="M485 1260q0-35 35-35h250q35 0 35 35v120q0 35-35 35H520q-35 0-35-35Z" class="w"/>
+<text x="535" y="1310" class="f k title">LZ4 ZRAM</text><text x="535" y="1355" class="f m small">Compression option</text>
+<path d="M850 1255l38-30h230l38 30v135l-38 25H888l-38-25Z" class="k"/>
+<text x="910" y="1310" class="f w title">CPU</text><text x="910" y="1355" class="f w small">Frequency options</text>
+<path d="M1190 1260q0-35 35-35h70q35 0 35 35v120q0 35-35 35h-70q-35 0-35-35Z" class="w"/>
+<text x="1220" y="1310" class="f k title">FS</text><text x="1210" y="1355" class="f m small">F2FS / ext4</text>
+<!-- networking: pill / wave composition -->
+<path d="M55 1580Q55 1535 110 1535H1320Q1385 1535 1385 1595V1815Q1385 1870 1320 1870H120Q55 1870 55 1815Z" class="k"/>
+<path d="M55 1740Q245 1655 415 1740T780 1740t360 0 245 0v130H55Z" fill="#282828"/>
+<text x="115" y="1615" class="f w label">04  /  NETWORK</text>
+<text x="112" y="1685" class="f w headline">CONNECTIVITY</text>
+<g class="f k" font-size="19" font-weight="800">
+ <rect x="115" y="1720" width="200" height="64" rx="32" class="w"/><text x="155" y="1760">BBRv3</text>
+ <rect x="335" y="1720" width="260" height="64" rx="32" class="w"/><text x="375" y="1760">FQ-CoDel / CAKE</text>
+ <rect x="615" y="1720" width="250" height="64" rx="32" class="w"/><text x="655" y="1760">IPv6 NAT / IP Set</text>
+ <rect x="885" y="1720" width="245" height="64" rx="32" class="w"/><text x="925" y="1760">TTL / Hop Limit</text>
+</g>
+<text x="118" y="1830" class="f" fill="#ddd" font-size="17">Optional features; exact availability depends on build switches.</text>
+<!-- bottom system capsule -->
+<path d="M85 1950Q85 1905 135 1905H1305Q1355 1905 1355 1955V2055Q1355 2100 1305 2100H135Q85 2100 85 2055Z" fill="#fff"/>
+<text x="140" y="1975" class="f k label">05  /  BUILD ENVIRONMENT</text>
+<text x="140" y="2035" class="f k title">Droidspaces  ·  NTSync  ·  eBPF / BPF JIT  ·  FTRACE  ·  LTO</text>
+<text x="140" y="2075" class="f m small">Samsung source branch SM-S931B-Oneui8  /  Bazel build</text>
 </svg>
