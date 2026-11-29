@@ -2,7 +2,7 @@ name: Auto Build on BakaSU Update
 
 on:
   schedule:
-    - cron: '27 6 * * *' # Проверка каждый день в 06:00 UTC (11:00 по Екатеринбургу)
+    - cron: '5 7 * * *' # Проверка каждый день в 06:00 UTC (11:00 по Екатеринбургу)
   workflow_dispatch:
 
 permissions:
