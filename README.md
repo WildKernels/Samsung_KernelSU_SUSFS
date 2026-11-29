@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/overview.svg" alt="BakaSU SUSFS — Samsung Galaxy S25 kernel" width="100%">
+<img src="assets/overview.svg" alt="BakaSU SUSFS — expressive monochrome overview for Samsung Galaxy S25" width="100%">
 
 <p>
   <a href="https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS/actions"><img src="https://img.shields.io/github/actions/workflow/status/Zilibobka228/SamsungS25BakaSu_SUSFS/main.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=BUILD" alt="Build status"></a>
@@ -8,63 +8,65 @@
   <a href="https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS"><img src="https://img.shields.io/github/repo-size/Zilibobka228/SamsungS25BakaSu_SUSFS?style=for-the-badge&logo=github&logoColor=white&label=REPOSITORY" alt="Repository size"></a>
 </p>
 
-**A custom Samsung Galaxy S25 kernel build setup**  
+**Custom kernel build setup for Samsung Galaxy S25**  
 *SM-S931B · One UI 8 · Android 16 · Linux 6.6 · Bazel*
 
-[Builds](#build-your-kernel) · [Features](#feature-set) · [Configuration](#workflow-options) · [Safety](#important)
+[Build guide](#build-your-kernel) · [Features](#feature-set) · [Workflow inputs](#workflow-options) · [Safety](#important)
 
 </div>
 
 ---
 
-<div align="center">
-
-<img src="assets/badges.svg" alt="Project technology badges" width="100%">
-
-</div>
-
 ## Project at a glance
 
-| | |
-|:--|:--|
-| **Device target** | Samsung Galaxy S25 — **SM-S931B** |
-| **Source branch** | `SM-S931B-Oneui8` |
-| **Android base** | Android 16 / One UI 8 |
-| **Kernel line** | Linux 6.6 |
-| **Build system** | Bazel |
-| **Build automation** | GitHub Actions |
+| Property | Value |
+|---|---|
+| Target device | **Samsung Galaxy S25 — SM-S931B** |
+| Kernel source branch | `SM-S931B-Oneui8` |
+| Android base | Android 16 / One UI 8 |
+| Kernel line | Linux 6.6 |
+| Build system | Bazel |
+| Automation | GitHub Actions |
+| Main workflow | `Build Kernels` |
 
-> This repository contains the build automation and integration layer for the target device. It is not a universal Samsung kernel. Do not assume compatibility with other Galaxy models or variants.
+> **Device scope:** this repository is configured for the Galaxy S25 SM-S931B. It is not a universal Samsung kernel. Do not flash its artifacts on another model or variant.
 
 ## Feature set
 
-The workflow can selectively integrate the following components. Their presence in a release depends on the options selected for that particular run.
+The main workflow exposes independent switches for the integrations below. The exact contents of a build depend on the options selected for that workflow run.
 
 ### Root and filesystem
 
-| Component | Purpose |
-|:--|:--|
-| **KernelSU-Next (KSUN)** | Kernel-side root integration. The workflow uses the configured KernelSU-Next source. |
+| Component | What it provides |
+|---|---|
+| **KernelSU-Next (KSUN)** | Kernel-side root integration. The workflow pulls the configured KernelSU-Next fork. |
 | **SUSFS** | SUSFS kernel patches and inline-hook integration. |
 | **NoMount** | Optional NoMount integration. |
 | **BBG** | Baseband-guard integration. |
-| **Unicode fix** | Unicode-related path handling changes. |
+| **Unicode fix** | Unicode-related path-handling changes. |
 
 ### System and compatibility
 
-| Component | Purpose |
-|:--|:--|
+| Component | What it provides |
+|---|---|
 | **Droidspaces** | Droidspaces support. |
-| **NTsync** | NT-compatible synchronization primitives. |
-| **Optimization patches** | Optional kernel tuning patches; the workflow excludes the SM-S711-prefixed branch from this step. |
+| **NTsync** | Synchronization primitives compatible with the Windows NT kernel API. |
+| **Optimization patches** | Optional kernel tuning patches from the configured patch source. |
 
 ### Networking
 
-| Component | Purpose |
-|:--|:--|
+| Component | What it provides |
+|---|---|
 | **TCP BBRv3** | Alternative TCP congestion-control implementation. |
+| **CAKE / PIE qdisc** | Queueing-discipline support included with the BBRv3 feature description. |
 | **IPv6 NAT / IP Set** | Optional IPv6 NAT and IP set support. |
 | **TTL** | TTL target support. |
+
+<div align="center">
+
+<img src="assets/badges.svg" alt="Device and build platform badges" width="100%">
+
+</div>
 
 ## Build your kernel
 
@@ -72,51 +74,51 @@ Builds are started manually from GitHub Actions.
 
 <div align="center">
 
-<img src="assets/build-flow.svg" alt="Build flow: choose options, run workflow, download artifact" width="100%">
+<img src="assets/build-flow.svg" alt="Build flow: source, patches, configuration, Bazel build and artifact" width="100%">
 
 </div>
 
 1. Open the repository's [**Actions**](https://github.com/Zilibobka228/SamsungS25BakaSu_SUSFS/actions) tab.
 2. Select **Build Kernels**.
-3. Press **Run workflow**.
-4. Choose the release type, LTO mode, and optional components.
-5. Start the workflow and wait for the Samsung build job to finish.
-6. Open the completed run and download the `*-AnyKernel3` artifact.
+3. Choose **Run workflow**.
+4. Select the release type, LTO option and optional integrations.
+5. Start the workflow and wait for the Samsung build job to complete.
+6. Open the completed run and download the artifact ending in `-AnyKernel3`.
 
 ### Workflow options
 
-The manual workflow currently exposes these settings:
+The following inputs are declared by `.github/workflows/main.yml`.
 
-| Input | Default | Notes |
-|:--|:--:|:--|
-| Release type | `Actions` | `Actions`, `Pre-Release`, or `Release` |
-| LTO | `default` | `default`, `thin`, or `full`; the build workflow forces `default` for Linux 6.6 |
+| Input | Default | Available values / meaning |
+|---|:---:|---|
+| Release type | `Actions` | `Actions`, `Pre-Release`, `Release` |
+| LTO | `default` | `default`, `thin`, `full` |
 | KSUN | On | KernelSU-Next integration |
-| SUSFS | On | SUSFS patches |
+| SUSFS | On | SUSFS patches and hooks |
 | NoMount | On | NoMount integration |
 | BBG | On | Baseband-guard |
-| Unicode fix | On | Unicode fix |
+| Unicode fix | On | Unicode path fix |
 | Droidspaces | On | Droidspaces support |
-| NTsync | On | NTsync support |
-| BBRv3 | On | TCP BBRv3 |
+| NTsync | On | NT-compatible sync primitives |
+| BBRv3 | On | BBRv3 and related qdisc support |
 | IPv6 NAT | On | IPv6 NAT and IP Set |
-| Optimization | On | Optimization patches |
+| Optimization | On | Kernel optimization patches |
 | TTL | On | TTL target support |
 
-**Artifact naming:** the workflow creates an artifact ending in `-AnyKernel3`. Use the artifact from the exact run you configured; do not assume every build contains the same options.
+**Artifact naming:** the build workflow produces an artifact ending in `-AnyKernel3`. Download the artifact from the exact run you configured; do not assume every build contains the same options.
 
 ## Automated BakaSU update build
 
-The repository also includes a manually dispatched **Auto Build on BakaSU Update** workflow. It checks the upstream BakaSU HEAD against `.last_bakasu_sha`; when the SHA changes, it records the new SHA and starts the Samsung SM-S931B build with the workflow's configured feature set.
+A separate manually dispatched workflow, **Auto Build on BakaSU Update**, checks the upstream BakaSU HEAD against `.last_bakasu_sha`. When the upstream SHA changes, it records the new SHA and starts the Samsung SM-S931B build using that workflow's configured feature set.
 
 This automation is separate from the regular **Build Kernels** workflow.
 
-## Installation notes
+## Installation and compatibility notes
 
-- Confirm the exact device model before flashing. This project targets **SM-S931B**.
-- Read the release notes and verify the selected build's feature configuration.
-- Keep a complete backup and a known recovery path before modifying boot-related partitions.
-- Do not flash an artifact built for a different device, kernel branch, or configuration.
+- Confirm that the device is exactly **SM-S931B** before proceeding.
+- Read the release notes and verify the feature configuration used for the selected artifact.
+- Keep a complete backup and a tested recovery path before modifying boot-related partitions.
+- Never flash an artifact built for a different device, kernel branch or configuration.
 - Follow the installation instructions supplied with the specific release and its AnyKernel3 package.
 
 ## Important
@@ -127,13 +129,13 @@ This automation is separate from the regular **Build Kernels** workflow.
 
 </div>
 
-Kernel modification and flashing can cause bootloops, data loss, or a device that requires recovery or service. You are responsible for checking compatibility, maintaining backups, and understanding the recovery procedure before installation.
+Kernel modification and flashing can cause bootloops, data loss or a device that requires recovery or service. You are responsible for checking compatibility, maintaining backups and understanding the recovery procedure before installation.
 
-No performance, battery-life, root-hiding, or compatibility result is guaranteed. Optional components are not necessarily enabled in every artifact. Check the workflow run and release notes for the exact build configuration.
+No performance, battery-life, root-hiding or compatibility result is guaranteed. Optional components are not necessarily enabled in every artifact. Always check the workflow run and release notes for the exact build configuration.
 
 ## Credits and upstream projects
 
-This build integrates or uses work from the projects below. Please read their documentation and licenses:
+This build integrates or uses work from the projects below. Please read their documentation, licenses and upstream notices.
 
 - [BakaSU](https://github.com/Baka-SU/BakaSU)
 - [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)
@@ -141,14 +143,14 @@ This build integrates or uses work from the projects below. Please read their do
 - [Baseband-guard](https://github.com/vc-teahouse/Baseband-guard)
 - [NoMount](https://github.com/maxsteeel/nomount)
 - [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS)
-- [WildKernels kernel patches](https://github.com/WildKernels/kernel_patches)
+- [Wild Kernels kernel patches](https://github.com/WildKernels/kernel_patches)
+
+Thanks to the maintainers and contributors of the upstream projects.
 
 ---
 
 <div align="center">
 
-**SAMSUNG GALAXY S25 · SM-S931B**
-
-<sub>Built with a device-specific workflow. Feature availability is controlled per build.</sub>
+**Made for the Galaxy S25 SM-S931B.**
 
 </div>
