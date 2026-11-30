@@ -1,17 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="t d">
-<title id="t">BakaSu SUSFS — Samsung Galaxy S25</title><desc id="d">Monochrome cover with rounded organic forms and centered Google Sans Flex typography.</desc>
-<rect width="1440" height="900" fill="#f5f5f3"/>
-<style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans Flex','Google Sans',Arial,sans-serif}</style>
-<text x="100" y="76" font-size="16" font-weight="650" letter-spacing="2.4" fill="#171717">SAMSUNG GALAXY S25</text><text x="1340" y="76" text-anchor="end" font-size="14" letter-spacing="1.8" fill="#777">SM-S931B  /  CUSTOM KERNEL</text>
-<path d="M100 108H1340" stroke="#d1d1ce" stroke-width="1.5"/>
-<circle cx="720" cy="440" r="286" fill="#e4e4e1"/>
-<path d="M 50 8 C 75 8 92 22 96 44 C 100 65 88 88 66 95 C 43 103 17 92 8 70 C -2 47 8 21 29 11 C 36 8 43 8 50 8Z" transform="translate(190 205) scale(2.15)" fill="#171717"/>
-<path d="M50 0C77.6 0 100 22.4 100 50S77.6 100 50 100 0 77.6 0 50 22.4 0 50 0Z" transform="translate(1050 560) scale(2.05)" fill="#bdbdb9"/>
-<path d="M50 0C63 0 72 8 77 19C89 16 99 26 98 39C110 52 99 69 85 70C80 88 65 97 50 88C35 98 17 89 15 74C0 67 -3 48 10 38C7 22 23 10 37 17C41 7 45 0 50 0Z" transform="translate(1110 155) scale(1.25)" fill="#292929"/>
-<text x="720" y="260" text-anchor="middle" font-size="18" font-weight="650" letter-spacing="4" fill="#686866">A DIFFERENT KIND OF ANDROID</text>
-<text x="720" y="430" text-anchor="middle" font-size="150" font-weight="750" letter-spacing="-7" fill="#111">BAKASU</text>
-<text x="720" y="565" text-anchor="middle" font-size="100" font-weight="650" letter-spacing="-3" fill="#111">SUSFS KERNEL</text>
-<text x="720" y="625" text-anchor="middle" font-size="19" font-weight="550" letter-spacing="2.4" fill="#555">ANDROID 16  ·  ONE UI 8  ·  LINUX 6.6.77</text>
-<rect x="570" y="680" width="300" height="54" rx="27" fill="#171717"/><text x="720" y="714" text-anchor="middle" font-size="15" font-weight="650" letter-spacing="2" fill="#fff">BAZEL BUILD</text>
-<path d="M100 790H1340" stroke="#d1d1ce" stroke-width="1.5"/><text x="100" y="835" font-size="13" letter-spacing="1.8" fill="#777">BUILT FOR GALAXY S25</text><text x="1340" y="835" text-anchor="end" font-size="13" letter-spacing="1.8" fill="#777">BAKASU / SUSFS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+<title id="title">BakaSu SUSFS for Samsung Galaxy S25</title><desc id="desc">Soft monochrome editorial cover using rounded organic shapes and Google Sans typography.</desc>
+<defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
+<rect width="1440" height="900" fill="#f6f6f4"/>
+<text x="104" y="82" fill="#555" font-size="15" font-weight="650" letter-spacing="2.8">SAMSUNG GALAXY S25</text>
+<text x="1336" y="82" text-anchor="end" fill="#777" font-size="14" letter-spacing="2">SM-S931B  /  ONE UI 8</text>
+<path d="M104 112H1336" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
+<path d="M 1020 180 C 1128 126 1268 177 1306 280 C 1345 385 1288 479 1315 563 C 1347 666 1263 754 1155 744 C 1067 736 1010 677 934 698 C 844 722 777 655 790 565 C 803 481 864 437 845 353 C 824 262 918 188 1020 180Z" fill="#e4e4e1"/>
+<path d="M 1072 272 C 1144 228 1238 271 1255 347 C 1274 423 1216 468 1239 527 C 1262 585 1216 645 1150 636 C 1088 628 1062 579 1014 599 C 960 620 907 578 916 522 C 926 467 970 440 956 390 C 940 330 1009 283 1072 272Z" fill="#c7c7c2"/>
+<path d="M 1060 340 C 1104 315 1158 335 1175 378 C 1192 420 1166 457 1184 490 C 1202 523 1173 563 1135 558 C 1095 553 1080 527 1048 541 C 1014 556 980 530 986 494 C 993 457 1017 441 1008 409 C 998 378 1027 350 1060 340Z" fill="#171717"/>
+<text x="1088" y="438" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" letter-spacing="2">SUSFS</text>
+<text x="1088" y="466" text-anchor="middle" fill="#d5d5d2" font-size="12" letter-spacing="1.5">BUILT IN</text>
+<text x="104" y="246" fill="#777" font-size="16" font-weight="650" letter-spacing="3">A CUSTOM KERNEL PROJECT</text>
+<text x="94" y="405" fill="#111" font-size="142" font-weight="750" letter-spacing="-8">BAKASU</text>
+<text x="104" y="482" fill="#333" font-size="52" font-weight="600" letter-spacing="-1.8">S25  /  SUSFS KERNEL</text>
+<text x="104" y="552" fill="#777" font-size="18" letter-spacing="1.2">Root features, system-level patches and network enhancements.</text>
+<rect x="104" y="624" width="252" height="66" rx="33" fill="#171717"/>
+<text x="230" y="666" text-anchor="middle" fill="#fff" font-size="17" font-weight="650" letter-spacing="2">ANDROID 16</text>
+<text x="104" y="754" fill="#777" font-size="14" letter-spacing="2">LINUX 6.6.77</text>
+<circle cx="344" cy="748" r="5" fill="#aaa"/>
+<text x="370" y="754" fill="#777" font-size="14" letter-spacing="2">BAZEL BUILD</text>
+<path d="M104 808H1336" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
+<text x="104" y="850" fill="#888" font-size="12" letter-spacing="2">GOOGLE SANS  /  MATERIAL-INSPIRED SOFT SHAPES</text>
+<text x="1336" y="850" text-anchor="end" fill="#888" font-size="12" letter-spacing="2">BAKASU • SUSFS</text>
 </svg>
