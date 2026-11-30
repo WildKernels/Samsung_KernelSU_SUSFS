@@ -1,16 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
-<title id="title">Platform and build information</title><desc id="desc">Soft rounded organic badges for Android 16, One UI 8, Linux 6.6.77 and Bazel.</desc>
-<defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
-<rect width="1200" height="300" fill="#f6f6f4"/>
-<path d="M82 68C94 34 140 24 173 43C208 21 251 51 251 91C281 120 264 172 226 184C201 216 153 212 130 189C87 196 56 160 68 121C52 99 61 78 82 68Z" fill="#171717"/>
-<text x="164" y="112" text-anchor="middle" fill="#d7d7d4" font-size="14" font-weight="650" letter-spacing="2">ANDROID</text><text x="164" y="161" text-anchor="middle" fill="#fff" font-size="49" font-weight="750">16</text>
-<path d="M354 52C389 27 443 34 463 68C492 93 481 150 450 170C420 199 365 185 350 151C321 125 326 75 354 52Z" fill="#dededb"/>
-<text x="407" y="111" text-anchor="middle" fill="#666" font-size="14" font-weight="650" letter-spacing="2">ONE UI</text><text x="407" y="160" text-anchor="middle" fill="#171717" font-size="49" font-weight="750">8</text>
-<path d="M605 49C639 22 688 35 704 68C738 90 732 143 705 166C680 198 626 190 608 160C572 141 570 91 605 49Z" fill="#858581"/>
-<text x="655" y="111" text-anchor="middle" fill="#eee" font-size="14" font-weight="650" letter-spacing="2">LINUX</text><text x="655" y="156" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">6.6.77</text>
-<path d="M860 55C891 26 944 31 965 62C1000 85 994 141 963 166C935 197 883 188 864 158C832 133 833 83 860 55Z" fill="#c5c5c0"/>
-<text x="914" y="111" text-anchor="middle" fill="#555" font-size="14" font-weight="650" letter-spacing="2">BUILD</text><text x="914" y="156" text-anchor="middle" fill="#171717" font-size="34" font-weight="750">BAZEL</text>
-<text x="1045" y="104" fill="#777" font-size="13" letter-spacing="1.8">DEVICE</text><text x="1045" y="133" fill="#222" font-size="19" font-weight="650">Galaxy S25</text><text x="1045" y="166" fill="#777" font-size="13" letter-spacing="1.8">TARGET</text><text x="1045" y="193" fill="#222" font-size="16" font-weight="600">SM-S931B</text>
-<path d="M64 250H1136" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
-<text x="64" y="280" fill="#888" font-size="11" letter-spacing="2">PLATFORM / KERNEL / BUILD</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">BakaSu platform — liquid glass cards</title><desc id="desc">Four animated translucent glass cards containing Android, One UI, Linux and Bazel version labels.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#11141a"/><stop offset="1" stop-color="#303744"/></linearGradient>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".27"/><stop offset=".55" stop-color="#dce5f4" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+ <linearGradient id="s" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="b"><feGaussianBlur stdDeviation="24"/></filter>
+ <style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}.card{fill:url(#g);stroke:#fff;stroke-opacity:.3;stroke-width:1.3}.glow{animation:glow 6s ease-in-out infinite}.drift{animation:drift 9s ease-in-out infinite}@keyframes glow{50%{opacity:.8}}@keyframes drift{50%{transform:translateY(-9px)}}</style>
+</defs>
+<rect width="1200" height="330" rx="36" fill="url(#bg)"/>
+<circle cx="200" cy="120" r="150" fill="#dce7fa" opacity=".13" filter="url(#b)"/><circle cx="960" cy="230" r="170" fill="#b8c9e8" opacity=".14" filter="url(#b)"/>
+<g class="drift">
+ <g transform="translate(46 42)"><rect width="250" height="220" rx="36" class="card"/><path d="M36 1H214Q249 1 249 36V77Q110 40 1 92V36Q1 1 36 1Z" fill="url(#s)" opacity=".35"/><text x="28" y="58" fill="#c9d3e2" font-size="13" letter-spacing="2.4">PLATFORM</text><text x="28" y="132" fill="#fff" font-size="60" font-weight="730">16</text><text x="30" y="169" fill="#f1f4fa" font-size="19" font-weight="560">ANDROID</text><text x="30" y="198" fill="#aeb9ca" font-size="12" letter-spacing="1.5">MOBILE OS</text></g>
+ <g transform="translate(338 42)" style="animation-delay:-1.5s"><rect width="250" height="220" rx="36" class="card"/><path d="M36 1H214Q249 1 249 36V77Q110 40 1 92V36Q1 1 36 1Z" fill="url(#s)" opacity=".35"/><text x="28" y="58" fill="#c9d3e2" font-size="13" letter-spacing="2.4">INTERFACE</text><text x="28" y="132" fill="#fff" font-size="60" font-weight="730">8</text><text x="30" y="169" fill="#f1f4fa" font-size="19" font-weight="560">ONE UI</text><text x="30" y="198" fill="#aeb9ca" font-size="12" letter-spacing="1.5">SAMSUNG</text></g>
+ <g transform="translate(630 42)" style="animation-delay:-3s"><rect width="250" height="220" rx="36" class="card"/><path d="M36 1H214Q249 1 249 36V77Q110 40 1 92V36Q1 1 36 1Z" fill="url(#s)" opacity=".35"/><text x="28" y="58" fill="#c9d3e2" font-size="13" letter-spacing="2.4">KERNEL</text><text x="28" y="132" fill="#fff" font-size="45" font-weight="730">6.6.77</text><text x="30" y="169" fill="#f1f4fa" font-size="19" font-weight="560">LINUX</text><text x="30" y="198" fill="#aeb9ca" font-size="12" letter-spacing="1.5">KERNEL BASE</text></g>
+ <g transform="translate(922 42)" style="animation-delay:-4.5s"><rect width="232" height="220" rx="36" class="card"/><path d="M36 1H196Q231 1 231 36V77Q110 40 1 92V36Q1 1 36 1Z" fill="url(#s)" opacity=".35"/><text x="28" y="58" fill="#c9d3e2" font-size="13" letter-spacing="2.4">TOOLCHAIN</text><text x="28" y="132" fill="#fff" font-size="43" font-weight="730">BAZEL</text><text x="30" y="169" fill="#f1f4fa" font-size="19" font-weight="560">BUILD</text><text x="30" y="198" fill="#aeb9ca" font-size="12" letter-spacing="1.5">BUILD SYSTEM</text></g>
+</g>
+<text x="600" y="304" text-anchor="middle" fill="#b5bfce" font-size="12" letter-spacing="2">GALAXY S25  •  SM-S931B  •  ONE UI 8</text>
 </svg>
