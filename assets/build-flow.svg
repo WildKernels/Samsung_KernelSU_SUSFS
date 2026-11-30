@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" role="img" aria-labelledby="t d"><title id="t">Kernel build workflow</title><desc id="d">Five stages from source and patches to configuration, Bazel build and AnyKernel3 artifact.</desc><rect width="1200" height="270" rx="56" fill="#e9e8e4"/><g font-family="Roboto Flex,Roboto,Arial,sans-serif" text-anchor="middle"><path d="M34 185V85q0-42 42-42h116q42 0 42 42v100q0 42-42 42H76q-42 0-42-42Z" fill="#171717"/><text x="134" y="105" fill="#aaa" font-size="15" font-weight="800" letter-spacing="2">01</text><text x="134" y="150" fill="#fff" font-size="25" font-weight="900">SOURCE</text><path d="M280 43h156q42 0 42 42v100q0 42-42 42H276q-42 0-42-42V85q0-42 46-42Z" fill="#fff"/><text x="358" y="105" fill="#777" font-size="15" font-weight="800" letter-spacing="2">02</text><text x="358" y="150" fill="#171717" font-size="25" font-weight="900">PATCHES</text><path d="M600 27c28 0 50 22 50 50s-22 50-50 50-50-22-50-50 22-50 50-50Zm0 116c28 0 50 22 50 50s-22 50-50 50-50-22-50-50 22-50 50-50Z" fill="#c9c8c3"/><text x="600" y="105" fill="#777" font-size="15" font-weight="800" letter-spacing="2">03</text><text x="600" y="150" fill="#171717" font-size="25" font-weight="900">CONFIG</text><path d="M764 43h156q42 0 42 42v100q0 42-42 42H760q-42 0-42-42V85q0-42 46-42Z" fill="#171717"/><text x="842" y="105" fill="#aaa" font-size="15" font-weight="800" letter-spacing="2">04</text><text x="842" y="150" fill="#fff" font-size="25" font-weight="900">BAZEL</text><path d="M1002 43h156q42 0 42 42v100q0 42-42 42H998q-42 0-42-42V85q0-42 46-42Z" fill="#fff"/><text x="1080" y="105" fill="#777" font-size="15" font-weight="800" letter-spacing="2">05</text><text x="1080" y="150" fill="#171717" font-size="23" font-weight="900">ARTIFACT</text><g fill="none" stroke="#777" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M226 135h24m-8-8 8 8-8 8M480 135h24m-8-8 8 8-8 8M720 135h24m-8-8 8 8-8 8M962 135h24m-8-8 8 8-8 8"/></g><text x="600" y="247" fill="#666" font-size="14" font-weight="800" letter-spacing="2">MANUAL GITHUB ACTIONS WORKFLOW</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
+<title id="t">Kernel build flow</title><desc id="d">Five monochrome stages in connected geometric shapes.</desc>
+<rect width="1200" height="360" fill="#fff"/>
+<g fill="#111">
+<circle cx="120" cy="150" r="90"/>
+<path d="M270 65H420Q445 65 445 90V210Q445 235 420 235H270Q245 235 245 210V90Q245 65 270 65Z"/>
+<path d="M510 65L600 65L665 150L600 235H510L445 150Z"/>
+<path d="M760 65Q850 65 850 150Q850 235 760 235Q670 235 670 150Q670 65 760 65Z"/>
+<path d="M930 65H1080L1140 150L1080 235H930L870 150Z"/>
+</g>
+<g fill="#fff" font-family="Inter,Arial,sans-serif" text-anchor="middle" font-weight="700">
+<text x="120" y="145" font-size="22">SOURCE</text><text x="120" y="177" font-size="18">01</text>
+<text x="345" y="145" font-size="22">PATCH</text><text x="345" y="177" font-size="18">02</text>
+<text x="555" y="145" font-size="22">CONFIG</text><text x="555" y="177" font-size="18">03</text>
+<text x="760" y="145" font-size="22">BUILD</text><text x="760" y="177" font-size="18">04</text>
+<text x="1005" y="145" font-size="22">FLASH</text><text x="1005" y="177" font-size="18">05</text>
+</g>
+<g stroke="#777" stroke-width="2" fill="none"><path d="M210 150H245M445 150H445M665 150H670M850 150H870"/></g>
+<text x="600" y="310" text-anchor="middle" fill="#555" font-family="Inter,Arial,sans-serif" font-size="20">SM-S931B · SM-S931B-Oneui8 · BAZEL</text>
+</svg>
