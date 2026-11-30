@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
-<title id="title">Kernel build flow</title><desc id="desc">Five gentle circular forms representing source, patches, configuration, build and flash.</desc>
-<defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
-<rect width="1200" height="330" fill="#f6f6f4"/>
-<text x="62" y="54" fill="#777" font-size="13" font-weight="650" letter-spacing="2.5">FROM SOURCE TO DEVICE</text>
-<path d="M172 146C232 115 271 115 330 146S430 177 490 146S590 115 650 146S750 177 810 146S910 115 970 146" fill="none" stroke="#d2d2ce" stroke-width="5" stroke-linecap="round"/>
-<circle cx="142" cy="146" r="64" fill="#171717"/><text x="142" y="154" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">01</text>
-<circle cx="348" cy="146" r="64" fill="#dededb"/><text x="348" y="154" text-anchor="middle" fill="#222" font-size="18" font-weight="700">02</text>
-<circle cx="554" cy="146" r="64" fill="#bdbdb8"/><text x="554" y="154" text-anchor="middle" fill="#222" font-size="18" font-weight="700">03</text>
-<circle cx="760" cy="146" r="64" fill="#858581"/><text x="760" y="154" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">04</text>
-<circle cx="966" cy="146" r="64" fill="#292929"/><text x="966" y="154" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">05</text>
-<text x="142" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">SOURCE</text>
-<text x="348" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">PATCH</text>
-<text x="554" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">CONFIG</text>
-<text x="760" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">BUILD</text>
-<text x="966" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">FLASH</text>
-<text x="600" y="294" text-anchor="middle" fill="#888" font-size="12" letter-spacing="1.8">BAZEL  ·  LINUX 6.6.77  ·  SM-S931B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">BakaSu build process — liquid glass</title><desc id="desc">Five translucent animated glass cards with the complete source, patch, configure, build and flash steps.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#11141a"/><stop offset="1" stop-color="#303744"/></linearGradient>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#dce5f4" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient>
+ <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}.card{fill:url(#g);stroke:#fff;stroke-opacity:.3;stroke-width:1.4}.up{animation:up 7s ease-in-out infinite}@keyframes up{50%{transform:translateY(-8px)}}.line{stroke:#dce6f5;stroke-opacity:.4;stroke-width:2;stroke-dasharray:7 10;animation:dash 16s linear infinite}@keyframes dash{to{stroke-dashoffset:-170}}</style>
+</defs>
+<rect width="1200" height="360" rx="36" fill="url(#bg)"/>
+<text x="62" y="56" fill="#c4cedd" font-size="13" letter-spacing="2.6">FROM SOURCE TO DEVICE</text>
+<path d="M180 170H1020" class="line" fill="none"/>
+<g class="up">
+ <g transform="translate(56 96)"><rect width="190" height="154" rx="30" class="card"/><path d="M30 1H160Q189 1 189 30V58Q95 32 1 66V30Q1 1 30 1Z" fill="url(#shine)" opacity=".35"/><text x="24" y="43" fill="#c5cfdf" font-size="12" letter-spacing="2">01 / INPUT</text><text x="24" y="94" fill="#fff" font-size="26" font-weight="680">SOURCE</text><text x="24" y="124" fill="#b7c2d2" font-size="13">Kernel tree</text></g>
+ <g transform="translate(286 96)" style="animation-delay:-1s"><rect width="190" height="154" rx="30" class="card"/><path d="M30 1H160Q189 1 189 30V58Q95 32 1 66V30Q1 1 30 1Z" fill="url(#shine)" opacity=".35"/><text x="24" y="43" fill="#c5cfdf" font-size="12" letter-spacing="2">02 / MODIFY</text><text x="24" y="94" fill="#fff" font-size="26" font-weight="680">PATCH</text><text x="24" y="124" fill="#b7c2d2" font-size="13">Features & fixes</text></g>
+ <g transform="translate(516 96)" style="animation-delay:-2s"><rect width="190" height="154" rx="30" class="card"/><path d="M30 1H160Q189 1 189 30V58Q95 32 1 66V30Q1 1 30 1Z" fill="url(#shine)" opacity=".35"/><text x="24" y="43" fill="#c5cfdf" font-size="12" letter-spacing="2">03 / SELECT</text><text x="24" y="94" fill="#fff" font-size="26" font-weight="680">CONFIG</text><text x="24" y="124" fill="#b7c2d2" font-size="13">Target & options</text></g>
+ <g transform="translate(746 96)" style="animation-delay:-3s"><rect width="190" height="154" rx="30" class="card"/><path d="M30 1H160Q189 1 189 30V58Q95 32 1 66V30Q1 1 30 1Z" fill="url(#shine)" opacity=".35"/><text x="24" y="43" fill="#c5cfdf" font-size="12" letter-spacing="2">04 / COMPILE</text><text x="24" y="94" fill="#fff" font-size="26" font-weight="680">BUILD</text><text x="24" y="124" fill="#b7c2d2" font-size="13">Bazel + LTO</text></g>
+ <g transform="translate(976 96)" style="animation-delay:-4s"><rect width="168" height="154" rx="30" class="card"/><path d="M30 1H138Q167 1 167 30V58Q84 32 1 66V30Q1 1 30 1Z" fill="url(#shine)" opacity=".35"/><text x="22" y="43" fill="#c5cfdf" font-size="12" letter-spacing="2">05 / OUTPUT</text><text x="22" y="94" fill="#fff" font-size="25" font-weight="680">FLASH</text><text x="22" y="124" fill="#b7c2d2" font-size="13">Device</text></g>
+</g>
+<text x="600" y="310" text-anchor="middle" fill="#b5bfce" font-size="12" letter-spacing="2">BAZEL  •  LINUX 6.6.77  •  SAMSUNG GALAXY S25</text>
 </svg>
