@@ -1,16 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
-<title id="title">Material 3 Expressive soft shape gallery</title><desc id="desc">Original rounded Material 3 Expressive silhouettes, selected for soft curves and organic contours.</desc>
-<defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
-<rect width="1400" height="760" fill="#f6f6f4"/>
-<text x="72" y="72" fill="#777" font-size="13" font-weight="650" letter-spacing="2.8">MATERIAL 3 EXPRESSIVE / ORIGINAL SHAPE PATHS</text><text x="72" y="137" fill="#111" font-size="51" font-weight="750" letter-spacing="-2">SOFT BY NATURE</text><text x="1328" y="130" text-anchor="end" fill="#888" font-size="13" letter-spacing="1.7">SELECTED ROUNDED FORMS</text><path d="M72 166H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
-<path d="Circle" transform="translate(116 220) scale(1.4 1.4)" fill="#171717" />
-<path d="Oval" transform="translate(420 226) scale(1.56 1.28)" fill="#dededb" />
-<path d="Pill" transform="translate(748 226) scale(1.8 1.32)" fill="#858581" />
-<path d="4-leaf clover" transform="translate(1095 220) scale(1.56 1.56)" fill="#c4c4bf" />
-<text x="186" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CIRCLE</text><text x="498" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">OVAL</text><text x="838" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PILL</text><text x="1173" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CLOVER 4</text>
-<path d="Puffy" transform="translate(120 475) scale(1.5 1.5)" fill="#bdbdb8" />
-<path d="Puffy diamond" transform="translate(440 475) scale(1.5 1.5)" fill="#171717" />
-<path d="Ghost-ish" transform="translate(765 475) scale(1.5 1.5)" fill="#dededb" />
-<path d="Bun" transform="translate(1095 475) scale(1.5 1.5)" fill="#777773" />
-<text x="195" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PUFFY</text><text x="515" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PUFFY DIAMOND</text><text x="840" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">GHOSTISH</text><text x="1170" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">BUN</text>
-<path d="M72 718H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/></svg>
+<title id="title">BakaSu liquid glass feature gallery</title><desc id="desc">A monochrome liquid-glass feature gallery with every label inside soft translucent rounded cards.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101319"/><stop offset=".55" stop-color="#252c37"/><stop offset="1" stop-color="#0d1015"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".52" stop-color="#dce6f5" stop-opacity=".065"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient>
+ <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="42"/></filter>
+ <style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}.glass{fill:url(#glass);stroke:#fff;stroke-opacity:.3;stroke-width:1.4}.float{animation:float 8s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px)}}</style>
+</defs>
+<rect width="1400" height="760" rx="42" fill="url(#bg)"/>
+<circle cx="280" cy="260" r="240" fill="#dce7fa" opacity=".12" filter="url(#blur)"/><circle cx="1120" cy="560" r="250" fill="#c3d4f0" opacity=".12" filter="url(#blur)"/>
+<text x="72" y="78" fill="#c3cddd" font-size="13" letter-spacing="2.8">BAKASU / KERNEL FEATURES</text>
+<text x="72" y="148" fill="#fff" font-size="52" font-weight="740" letter-spacing="-2">SYSTEM, REFINED.</text>
+<text x="1328" y="142" text-anchor="end" fill="#aeb9c9" font-size="14" letter-spacing="1.8">LIQUID GLASS INTERFACE</text>
+<g class="float">
+ <g transform="translate(72 205)"><rect width="390" height="220" rx="38" class="glass"/><path d="M38 1H352Q389 1 389 38V82Q190 30 1 100V38Q1 1 38 1Z" fill="url(#shine)" opacity=".32"/><text x="34" y="54" fill="#c6d1e1" font-size="13" letter-spacing="2.2">ROOT MANAGEMENT</text><text x="34" y="122" fill="#fff" font-size="35" font-weight="700">KernelSU-Next</text><text x="34" y="164" fill="#d0d8e4" font-size="17">Kernel-based root solution</text><text x="34" y="194" fill="#9eacbf" font-size="12" letter-spacing="1.5">KERNEL INTEGRATION</text></g>
+ <g transform="translate(505 205)" style="animation-delay:-2s"><rect width="390" height="220" rx="38" class="glass"/><path d="M38 1H352Q389 1 389 38V82Q190 30 1 100V38Q1 1 38 1Z" fill="url(#shine)" opacity=".32"/><text x="34" y="54" fill="#c6d1e1" font-size="13" letter-spacing="2.2">FILESYSTEM</text><text x="34" y="122" fill="#fff" font-size="43" font-weight="700">SUSFS</text><text x="34" y="164" fill="#d0d8e4" font-size="17">Mount and filesystem features</text><text x="34" y="194" fill="#9eacbf" font-size="12" letter-spacing="1.5">PTRACE / UNICODE FIXES</text></g>
+ <g transform="translate(938 205)" style="animation-delay:-4s"><rect width="390" height="220" rx="38" class="glass"/><path d="M38 1H352Q389 1 389 38V82Q190 30 1 100V38Q1 1 38 1Z" fill="url(#shine)" opacity=".32"/><text x="34" y="54" fill="#c6d1e1" font-size="13" letter-spacing="2.2">SYSTEM SUPPORT</text><text x="34" y="122" fill="#fff" font-size="39" font-weight="700">NTSync</text><text x="34" y="164" fill="#d0d8e4" font-size="17">NT-compatible sync primitives</text><text x="34" y="194" fill="#9eacbf" font-size="12" letter-spacing="1.5">DROIDSPACES READY</text></g>
+</g>
+<g class="float" style="animation-delay:-1s">
+ <g transform="translate(72 465)"><rect width="390" height="220" rx="38" class="glass"/><path d="M38 1H352Q389 1 389 38V82Q190 30 1 100V38Q1 1 38 1Z" fill="url(#shine)" opacity=".32"/><text x="34" y="54" fill="#c6d1e1" font-size="13" letter-spacing="2.2">NETWORKING</text><text x="34" y="122" fill="#fff" font-size="42" font-weight="700">BBRv3</text><text x="34" y="164" fill="#d0d8e4" font-size="17">TCP congestion control</text><text x="34" y="194" fill="#9eacbf" font-size="12" letter-spacing="1.5">CAKE / PIE / IPSET</text></g>
+ <g transform="translate(505 465)" style="animation-delay:-2s"><rect width="390" height="220" rx="38" class="glass"/><path d="M38 1H352Q389 1 389 38V82Q190 30 1 100V38Q1 1 38 1Z" fill="url(#shine)" opacity=".32"/><text x="34" y="54" fill="#c6d1e1" font-size="13" letter-spacing="2.2">MOUNT MANAGEMENT</text><text x="34" y="122" fill="#fff" font-size="42" font-weight="700">NoMount</text><text x="34" y="164" fill="#d0d8e4" font-size="17">Module mount support</text><text x="34" y="194" fill="#9eacbf" font-size="12" letter-spacing="1.5">BASEBAND GUARD</text></g>
+ <g transform="translate(938 465)" style="animation-delay:-3s"><rect width="390" height="220" rx="38" class="glass"/><path d="M38 1H352Q389 1 389 38V82Q190 30 1 100V38Q1 1 38 1Z" fill="url(#shine)" opacity=".32"/><text x="34" y="54" fill="#c6d1e1" font-size="13" letter-spacing="2.2">PERFORMANCE</text><text x="34" y="122" fill="#fff" font-size="42" font-weight="700">LTO</text><text x="34" y="164" fill="#d0d8e4" font-size="17">Default / Thin / Full</text><text x="34" y="194" fill="#9eacbf" font-size="12" letter-spacing="1.5">KERNEL TUNING</text></g>
+</g>
+</svg>
