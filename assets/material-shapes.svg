@@ -1,20 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 850" role="img" aria-labelledby="t d">
-<title id="t">Rounded Material 3 Expressive shapes</title><desc id="d">A focused set of twelve soft, rounded and organic silhouettes.</desc>
-<rect width="1400" height="850" fill="#f5f5f3"/>
-<style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans Flex','Google Sans',Arial,sans-serif}</style>
-<text x="70" y="68" font-size="14" font-weight="650" letter-spacing="2.6" fill="#777">MATERIAL 3 EXPRESSIVE  /  SHAPE STUDY</text>
-<text x="70" y="130" font-size="48" font-weight="750" letter-spacing="-2" fill="#111">SOFT FORMS</text>
-<text x="1330" y="124" text-anchor="end" font-size="14" letter-spacing="1.5" fill="#777">12 ROUNDED SILHOUETTES</text><path d="M70 158H1330" stroke="#d1d1ce" stroke-width="1.5"/>
-<g><circle cx="175" cy="270" r="76" fill="#171717"/><text x="175" y="385" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">CIRCLE</text></g>
-<g><ellipse cx="520" cy="270" rx="106" ry="70" fill="#dededb"/><text x="520" y="385" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">OVAL</text></g>
-<g><rect x="770" y="194" width="220" height="152" rx="76" fill="#777774"/><text x="880" y="385" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">PILL</text></g>
-<g><rect x="1145" y="194" width="152" height="152" rx="52" fill="#bdbdb9"/><text x="1221" y="385" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">SQUIRCLE</text></g>
-<g><path d="M100 620V540C100 498 134 464 176 464S252 498 252 540V620Z" fill="#dededb"/><text x="176" y="685" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">ARCH</text></g>
-<g><path d="M520 466C562 466 594 499 594 540V620H446V540C446 499 478 466 520 466Z" fill="#171717"/><text x="520" y="685" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">SOFT ARCH</text></g>
-<g><path d="M880 468C902 468 916 482 925 501C944 488 967 494 976 514C996 534 983 560 961 566C954 592 930 604 908 590C884 608 856 594 853 571C829 558 830 529 850 514C847 490 865 468 880 468Z" fill="#777774"/><text x="880" y="685" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">CLOVER</text></g>
-<g><path d="M1220 468C1262 468 1292 498 1292 540C1292 582 1262 612 1220 612C1178 612 1148 582 1148 540C1148 498 1178 468 1220 468Z" fill="#292929"/><circle cx="1220" cy="540" r="40" fill="#f5f5f3"/><text x="1220" y="685" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">RING</text></g>
-<g><path d="M176 730C132 730 104 700 104 662C104 624 132 594 176 594C220 594 248 624 248 662C248 700 220 730 176 730Z" fill="#bdbdb9" opacity="0"/></g>
-<g><path d="M520 595C541 595 552 607 558 622C577 612 596 622 598 641C616 659 603 681 584 686C579 706 559 716 540 706C520 723 497 711 494 692C473 685 470 661 486 647C482 626 500 595 520 595Z" fill="#dededb"/><text x="520" y="780" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">PUFFY</text></g>
-<g><path d="M880 598C918 598 950 628 950 666C950 704 918 734 880 734C842 734 810 704 810 666C810 628 842 598 880 598Z" fill="#171717"/><path d="M880 626C902 626 922 644 922 666C922 688 902 706 880 706C858 706 838 688 838 666C838 644 858 626 880 626Z" fill="#f5f5f3"/><text x="880" y="780" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">SOFT RING</text></g>
-<g><path d="M1220 604C1242 604 1256 619 1256 640C1279 624 1304 639 1304 662C1304 678 1292 690 1278 708L1220 750L1162 708C1148 690 1136 678 1136 662C1136 639 1161 624 1184 640C1184 619 1198 604 1220 604Z" fill="#777774"/><text x="1220" y="780" text-anchor="middle" font-size="14" font-weight="650" letter-spacing="1.2" fill="#333">HEART</text></g>
-<path d="M70 810H1330" stroke="#d1d1ce" stroke-width="1.5"/><text x="70" y="835" font-size="11" letter-spacing="1.5" fill="#777">ROUND / ORGANIC / SOFT EDGES ONLY</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+<title id="title">Soft rounded shape study</title><desc id="desc">A curated arrangement of very soft rounded and organic shapes inspired by Material 3 Expressive.</desc>
+<defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
+<rect width="1400" height="760" fill="#f6f6f4"/>
+<text x="72" y="72" fill="#777" font-size="13" font-weight="650" letter-spacing="2.8">MATERIAL 3 EXPRESSIVE / FORM STUDY</text><text x="72" y="137" fill="#111" font-size="51" font-weight="750" letter-spacing="-2">SOFT BY NATURE</text>
+<text x="1328" y="130" text-anchor="end" fill="#888" font-size="13" letter-spacing="1.7">ROUNDED EDGES · ORGANIC CURVES</text><path d="M72 166H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
+<circle cx="184" cy="300" r="76" fill="#171717"/><text x="184" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CIRCLE</text>
+<ellipse cx="492" cy="300" rx="112" ry="72" fill="#dededb"/><text x="492" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">OVAL</text>
+<rect x="760" y="230" width="224" height="140" rx="70" fill="#858581"/><text x="872" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PILL</text>
+<path d="M1124 232C1160 206 1210 216 1234 246C1269 264 1269 316 1239 344C1216 378 1162 378 1138 346C1100 328 1092 274 1124 232Z" fill="#c4c4bf"/><text x="1180" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">SQUIRCLE</text>
+<path d="M108 628V564C108 522 142 488 184 488C226 488 260 522 260 564V628Z" fill="#d8d8d4"/><text x="184" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">ARCH</text>
+<path d="M418 500C453 477 501 487 520 518C548 543 543 587 516 608C493 637 447 634 427 608C396 587 391 530 418 500Z" fill="#171717"/><text x="466" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">BUN</text>
+<path d="M777 500C810 477 847 490 862 516C889 492 929 500 939 530C962 560 940 593 911 599C900 632 864 641 839 620C808 639 773 618 776 588C747 569 750 529 777 500Z" fill="#bcbcb7"/><text x="856" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CLOVER</text>
+<path d="M1118 520C1137 491 1171 486 1190 509C1213 483 1251 494 1256 524C1282 549 1266 584 1237 592C1224 621 1189 628 1168 607C1136 621 1105 597 1112 568C1092 552 1098 530 1118 520Z" fill="#777773"/><text x="1182" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PUFFY</text>
+<path d="M72 718H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
+</svg>
