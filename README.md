@@ -1,86 +1,79 @@
-<p align="center">
-  <img src="assets/overview.svg" alt="BakaSu SUSFS — Samsung Galaxy S25" width="100%">
-</p>
-
-<p align="center">
-  <img src="assets/badges.svg" alt="Android 16, One UI 8, Linux 6.6.77 and Bazel" width="100%">
-</p>
-
-<p align="center">
-  <img src="assets/build-flow.svg" alt="Animated atlas of all BakaSu features and kernel patches" width="100%">
-</p>
-
 # BakaSu SUSFS — Samsung Galaxy S25
 
-A Samsung Galaxy S25 kernel build based on the WildKernels Samsung KernelSU/SUSFS project, targeting **SM-S931B (One UI 8)**. The build workflow uses **Bazel** and integrates root-management, SUSFS, system, and networking patches.
+Custom kernel build configuration for the **Samsung Galaxy S25 (SM-S931B)**, targeting **One UI 8 / Android 16**.
+
+The project uses the upstream Samsung kernel sources and a GitHub Actions workflow to apply selected integrations and patches, configure the kernel, build it with Bazel, and package the result.
 
 > [!WARNING]
-> Flashing a custom kernel carries risk. Back up your data, keep a known-good boot image available, and make sure the build matches your exact device and firmware. You are responsible for any damage or data loss.
+> Flashing a custom kernel can cause boot failures, data loss, or device damage. Verify the device model and firmware compatibility before flashing. Keep a known-good boot image and a recovery path available. You are responsible for the consequences of flashing.
 
-## Kernel base
+## Target configuration
 
-| Item | Target |
-|---|---|
-| Device | Samsung Galaxy S25 — SM-S931B |
-| Firmware branch | One UI 8 |
+| Component | Value |
+| --- | --- |
+| Device | Samsung Galaxy S25 |
+| Model | SM-S931B |
+| Firmware target | One UI 8 |
 | Android | 16 |
-| Kernel | Linux 6.6.77 |
+| Kernel line | Linux 6.6.77 |
 | Build system | Bazel |
-| LTO | Workflow default (can be changed to Thin or Full) |
 
-## What's included
+The exact kernel source revision and resulting build configuration depend on the selected workflow inputs and the upstream source state used for that run.
 
-The workflow currently enables the following integrations by default. They can be toggled in the GitHub Actions workflow inputs before starting a build.
+## Integrations and patches
 
-### Root and SUSFS
+The build workflow exposes options for the following components. Each integration is conditional and can be enabled or disabled through the workflow inputs; their presence in this list does not mean every build contains all of them.
 
-- **KernelSU-Next** — kernel-based root solution, integrated from the pershoot fork. It provides the kernel side of root access and works with a compatible KernelSU manager.
-- **SUSFS** — filesystem and mount-view features intended to make root-related filesystem changes less obvious to applications. The build integrates the SUSFS patches and inline hooks.
-- **SUSFS Ptrace Leak Fix** — addresses a ptrace-related information leak associated with root-detection checks.
-- **Unicode Fix** — hardens path handling against detection and path tricks involving non-printable Unicode code points.
+### Root and filesystem
 
-### Mount and system features
+- **KernelSU-Next** — kernel-side root solution. The workflow integrates the WildKernels variant.
+- **SUSFS** — filesystem-related patches and hooks used alongside supported KernelSU setups.
+- **Ptrace leak fix** — included through the SUSFS patch integration.
+- **Unicode fix** — optional path-handling patch.
+- **NoMount** — optional mount-management integration.
 
-- **NoMount** — mount-management support for compatible mount modules; useful for managing module mounts without relying on the traditional overlay approach.
-- **Baseband Guard (BBG)** — adds protection around baseband-related partitions and helps prevent unwanted writes to sensitive modem firmware areas.
-- **DroidSpaces** — adds kernel support used by the DroidSpaces container environment.
-- **NTSync** — provides NT-compatible synchronization primitives in the kernel, useful for software layers that need Windows NT-style synchronization.
+### Device and system support
+
+- **Baseband Guard** — optional protection for baseband-related partitions.
+- **DroidSpaces** — optional kernel support for the DroidSpaces environment.
+- **NTSync** — optional NT-compatible synchronization support.
 
 ### Networking
 
-- **TCP BBRv3** — an alternative TCP congestion-control algorithm designed to improve throughput and latency on supported networks.
-- **CAKE and PIE qdiscs** — additional queueing disciplines for traffic shaping and bufferbloat management.
-- **IPSet** — efficient matching of groups of IP addresses and networks, useful for firewall rules.
-- **IPv6 NAT** — adds IPv6 network address translation support.
-- **TTL target** — enables packet TTL manipulation through the relevant netfilter target.
+- **BBRv3** — optional TCP congestion-control integration.
+- **IPSet and IPv6 NAT** — optional network-filtering and IPv6 NAT support.
+- **TTL** — optional netfilter TTL target support.
 
-### Kernel tuning
+### Kernel configuration
 
-- **Optimization patches** — a collection of memory, I/O, CPU-scheduler, networking, and general kernel tuning changes from [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches/tree/main/common).
-- **LTO** — the workflow supports the default toolchain setting, Thin LTO, and Full LTO. The selected mode can affect build time, binary size, and runtime performance.
+- **Optimization patches** — optional patch set from [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches). The workflow skips this step for branches beginning with `SM-S711`.
+- **LTO** — the workflow has an LTO configuration step. For kernel version 6.6, the build workflow forces the default LTO setting; other kernel versions use the selected input.
 
-## Build configuration
+## Building
 
-The current Samsung target is `SM-S931B-Oneui8`, built with Bazel. The workflow inputs default to enabling KernelSU-Next, SUSFS, NoMount, BBG, Unicode Fix, DroidSpaces, NTSync, BBRv3, IPv6 NAT/IPSet, TTL, and optimization patches.
+1. Open the repository's **Actions** tab.
+2. Select the build workflow intended for the Samsung kernel.
+3. Choose **Run workflow**, if the workflow supports manual dispatch.
+4. Select the target branch and the available integration options.
+5. Choose the requested LTO option where applicable, then start the run.
+6. When the workflow finishes, open the run and download the generated artifacts.
 
-The animated feature-and-patch atlas above summarizes every integration documented in this README. Builds can be started from **Actions → Build Kernels → Run workflow**. Choose whether to keep the output as an Actions artifact or publish a pre-release/release, then select the LTO mode and optional integrations.
+The workflow packages an **AnyKernel3** artifact and may upload additional image files and diagnostic artifacts. Check the build summary and logs for the exact contents and whether the build completed successfully.
+
+## Build diagnostics
+
+The build workflow collects rejected patch files (`.rej`) and creates a build summary. If a patch is rejected or an expected artifact is missing, inspect the corresponding workflow logs and diagnostic artifacts before attempting to flash anything.
 
 ## Credits
 
-This project builds on the work of:
+- [WildKernels/Samsung_KernelSU_SUSFS](https://github.com/WildKernels/Samsung_KernelSU_SUSFS) — Samsung kernel integration and workflow base.
+- [WildKernels/KernelSU-Next](https://github.com/WildKernels/KernelSU-Next) — KernelSU-Next integration.
+- [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) — SUSFS project.
+- [NoMount](https://github.com/maxsteeel/nomount) — NoMount.
+- [Baseband Guard](https://github.com/vc-teahouse/Baseband-guard) — Baseband Guard.
+- [DroidSpaces](https://github.com/ravindu644/Droidspaces-OSS) — DroidSpaces.
+- [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches) — optional kernel patch collection.
 
-- [WildKernels/Samsung_KernelSU_SUSFS](https://github.com/WildKernels/Samsung_KernelSU_SUSFS) — Samsung kernel integration and build workflow.
-- [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) and [pershoot's fork](https://github.com/pershoot/KernelSU-Next).
-- [SUSFS](https://gitlab.com/simonpunk/susfs4ksu).
-- [NoMount](https://github.com/maxsteeel/nomount).
-- [Baseband Guard](https://github.com/vc-teahouse/Baseband-guard).
-- [DroidSpaces](https://github.com/ravindu644/Droidspaces-OSS).
-- [WildKernels kernel patches](https://github.com/WildKernels/kernel_patches).
+## License
 
-## Visual language
-
-The illustrations use a **Liquid Glass-inspired** visual language: luminous ambient color beneath translucent surfaces, rounded floating forms, layered edge highlights, animated specular sweeps, subtle lens distortion, and soft depth shadows. Typography uses Google Sans with system fallbacks. All visible labels, specifications, and descriptions are embedded inside the illustrated glass surfaces. SVG recreates these optical cues with gradients, filters, and motion; it cannot reproduce Apple's native real-time backdrop sampling or device-responsive glass material.
-
-<p align="center">
-  <img src="assets/material-shapes.svg" alt="BakaSu Liquid Glass feature cards" width="100%">
-</p>
+Refer to the licenses of the upstream kernel sources and each integrated project. Their licenses and terms remain applicable to the respective components.
