@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
 <title id="title">BakaSu platform — Liquid Glass specifications</title><desc id="desc">Four floating, animated optical glass capsules with all platform, OS, kernel, and build labels contained inside.</desc>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081321"/><stop offset=".5" stop-color="#1c1b39"/><stop offset="1" stop-color="#09212b"/></linearGradient>
- <radialGradient id="a"><stop stop-color="#58bfff" stop-opacity=".9"/><stop offset="1" stop-color="#58bfff" stop-opacity="0"/></radialGradient>
- <radialGradient id="b"><stop stop-color="#c28aff" stop-opacity=".8"/><stop offset="1" stop-color="#c28aff" stop-opacity="0"/></radialGradient>
- <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#cfe7ff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
- <linearGradient id="rim"><stop stop-color="#fff" stop-opacity=".88"/><stop offset=".35" stop-color="#9ce4ff" stop-opacity=".3"/><stop offset=".7" stop-color="#d2aaff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".65"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101720"/><stop offset=".5" stop-color="#222630"/><stop offset="1" stop-color="#121f28"/></linearGradient>
+ <radialGradient id="a"><stop stop-color="#c6d9ed" stop-opacity=".9"/><stop offset="1" stop-color="#c6d9ed" stop-opacity="0"/></radialGradient>
+ <radialGradient id="b"><stop stop-color="#e0e4ed" stop-opacity=".8"/><stop offset="1" stop-color="#e0e4ed" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".38"/><stop offset=".45" stop-color="#eaf2fb" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#ffffff" stop-opacity=".96"/><stop offset=".35" stop-color="#c8d9e9" stop-opacity=".3"/><stop offset=".7" stop-color="#e3e7ee" stop-opacity=".32"/><stop offset="1" stop-color="#ffffff" stop-opacity=".78"/></linearGradient>
  <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
  <filter id="caustic"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="2" seed="7" result="noise"><animate attributeName="baseFrequency" values=".012 .03;.018 .02;.012 .03" dur="14s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
  <filter id="blur"><feGaussianBlur stdDeviation="32"/></filter>
