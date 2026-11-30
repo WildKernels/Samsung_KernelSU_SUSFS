@@ -1,6 +1,14 @@
 # Samsung S25 BakaSu SUSFS Kernel
 
+<p align="center">
+  <img src="assets/overview.svg" alt="Samsung Galaxy S25 BakaSu SUSFS project overview" width="100%">
+</p>
+
 Kernel project for **Samsung Galaxy S25 (SM-S931B)**, based on the Samsung One UI 8 / Android 16 kernel source.
+
+<p align="center">
+  <img src="assets/badges.svg" alt="Android 16, One UI 8, Linux 6.6.77 and Bazel" width="100%">
+</p>
 
 ## Device and source
 
@@ -14,11 +22,11 @@ Kernel project for **Samsung Galaxy S25 (SM-S931B)**, based on the Samsung One U
 | Source branch | `SM-S931B-Oneui8` |
 | Build system | Bazel |
 
-## Project
-
-This repository contains the kernel build and configuration work for the target device. Review the source tree, configuration, and build logs for the exact state of the current branch before flashing.
-
 ## Build outline
+
+<p align="center">
+  <img src="assets/build-flow.svg" alt="Kernel build flow: source, patch, config, build, flash" width="100%">
+</p>
 
 1. Prepare a Linux build environment with the toolchain and dependencies required by the Samsung kernel source.
 2. Clone this repository and the matching Samsung kernel source.
