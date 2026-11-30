@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/overview.svg" alt="Samsung Galaxy S25 BakaSu SUSFS project cover" width="100%">
+  <img src="assets/overview.svg" alt="BakaSu SUSFS — Samsung Galaxy S25" width="100%">
 </p>
 
 <p align="center">
@@ -7,5 +7,9 @@
 </p>
 
 <p align="center">
-  <img src="assets/build-flow.svg" alt="Kernel build sequence: source, patch, config, build and flash" width="100%">
+  <img src="assets/build-flow.svg" alt="Kernel build sequence" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/material-shapes.svg" alt="All 35 Material 3 Expressive shapes" width="100%">
 </p>
