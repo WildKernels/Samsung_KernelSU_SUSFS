@@ -1,21 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="t d">
-<title id="t">Samsung S25 BakaSu SUSFS — Material 3 expressive shapes</title><desc id="d">Monochrome kernel project overview arranged inside expressive geometric silhouettes.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+<title id="title">Samsung S25 BakaSu SUSFS — expressive kernel overview</title>
+<desc id="desc">A monochrome editorial composition with organic Material 3 inspired silhouettes and project details.</desc>
 <rect width="1440" height="900" fill="#fff"/>
-<g fill="#111" font-family="Inter,Arial,sans-serif">
-<text x="84" y="105" font-size="24" letter-spacing="5" fill="#666">SAMSUNG GALAXY S25 · SM-S931B</text>
-<text x="84" y="190" font-size="76" font-weight="750">BAKASU SUSFS</text>
-<text x="88" y="238" font-size="25" fill="#555">ONE UI 8 · ANDROID 16 · LINUX 6.6.77</text>
+<g font-family="Inter,Arial,sans-serif">
+  <text x="84" y="78" fill="#777" font-size="18" letter-spacing="4">SAMSUNG GALAXY S25 / SM-S931B</text>
+  <text x="84" y="168" fill="#111" font-size="72" font-weight="760" letter-spacing="-3">BAKASU SUSFS</text>
+  <text x="88" y="212" fill="#666" font-size="21" letter-spacing="2">A CUSTOM KERNEL PROJECT</text>
+  <path d="M84 250H1356" stroke="#ccc" stroke-width="2"/>
+  <!-- Clover-like hero silhouette -->
+  <path d="M374 344C374 288 420 258 467 278C486 205 584 205 603 278C677 252 727 308 697 372C770 395 772 490 698 513C723 585 662 638 599 606C576 680 478 680 455 606C384 637 322 581 350 514C277 489 278 394 350 371C336 361 353 344 374 344Z" fill="#111"/>
+  <text x="523" y="425" text-anchor="middle" fill="#fff" font-size="31" font-weight="750" letter-spacing="1">SUSFS</text>
+  <text x="523" y="465" text-anchor="middle" fill="#ddd" font-size="17" letter-spacing="3">PATCHSET</text>
+  <text x="523" y="535" text-anchor="middle" fill="#aaa" font-size="15">SM-S931B</text>
+  <!-- Rounded cookie / burst shape -->
+  <path d="M932 292C969 260 1005 275 1023 316C1060 290 1100 308 1100 356C1148 356 1167 397 1138 434C1174 467 1156 510 1110 518C1117 566 1080 591 1040 566C1013 608 967 605 947 565C904 590 862 564 871 518C824 505 812 462 850 432C820 392 846 353 893 354C895 324 908 304 932 292Z" fill="#e5e5e5"/>
+  <text x="985" y="411" text-anchor="middle" fill="#111" font-size="25" font-weight="750">LINUX</text>
+  <text x="985" y="452" text-anchor="middle" fill="#111" font-size="35" font-weight="750">6.6.77</text>
+  <text x="985" y="486" text-anchor="middle" fill="#555" font-size="15" letter-spacing="2">KERNEL</text>
+  <!-- Slanted pill / device token -->
+  <path d="M1170 292C1200 270 1245 274 1264 310L1352 474C1370 509 1353 548 1317 565C1282 582 1242 565 1223 531L1135 367C1116 331 1134 306 1170 292Z" fill="#111"/>
+  <text x="1244" y="410" transform="rotate(62 1244 410)" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">BAZEL</text>
+  <text x="1270" y="466" transform="rotate(62 1270 466)" text-anchor="middle" fill="#ccc" font-size="16">BUILD</text>
+  <!-- Bottom information band -->
+  <path d="M84 710H1356" stroke="#ccc" stroke-width="2"/>
+  <text x="84" y="765" fill="#111" font-size="18" font-weight="700" letter-spacing="2">PLATFORM</text>
+  <text x="84" y="810" fill="#666" font-size="20">ONE UI 8  /  ANDROID 16</text>
+  <text x="535" y="765" fill="#111" font-size="18" font-weight="700" letter-spacing="2">TARGET</text>
+  <text x="535" y="810" fill="#666" font-size="20">GALAXY S25 · EXYNOS</text>
+  <text x="1000" y="765" fill="#111" font-size="18" font-weight="700" letter-spacing="2">SOURCE BRANCH</text>
+  <text x="1000" y="810" fill="#666" font-size="18">SM-S931B-Oneui8</text>
 </g>
-<g fill="#111">
-<circle cx="250" cy="500" r="145"/><path d="M500 360 Q500 330 530 330 H770 Q800 330 800 360 V640 Q800 670 770 670 H530 Q500 670 500 640Z"/>
-<path d="M1015 350 L1160 500 L1015 650 L870 500Z"/>
-<path d="M1220 355 Q1300 355 1300 435 Q1300 500 1220 645 Q1140 500 1140 435 Q1140 355 1220 355Z"/>
-</g>
-<g fill="#fff" text-anchor="middle" font-family="Inter,Arial,sans-serif">
-<text x="250" y="490" font-size="28" font-weight="700">SUSFS</text><text x="250" y="528" font-size="18">PATCHSET</text>
-<text x="650" y="485" font-size="28" font-weight="700">KERNEL</text><text x="650" y="523" font-size="19">6.6.77</text>
-<text x="1015" y="490" font-size="28" font-weight="700">BAZEL</text><text x="1015" y="528" font-size="19">BUILD</text>
-<text x="1220" y="490" font-size="25" font-weight="700">S25</text><text x="1220" y="526" font-size="18">EXYNOS</text>
-</g>
-<path d="M84 760H1356" stroke="#bbb" stroke-width="2"/><text x="84" y="815" fill="#555" font-family="Inter,Arial,sans-serif" font-size="22">SM-S931B  /  SOURCE: SM-S931B-Oneui8  /  ANDROID 16</text>
 </svg>
