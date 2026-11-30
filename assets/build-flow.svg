@@ -1,31 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
-<title id="title">Kernel build flow</title>
-<desc id="desc">Five expressive monochrome silhouettes show the sequence source, patch, config, build and flash.</desc>
-<rect width="1200" height="380" fill="#fff"/>
-<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
-  <!-- circle -->
-  <circle cx="112" cy="147" r="82" fill="#111"/>
-  <text x="112" y="143" fill="#fff" font-size="19" font-weight="750" letter-spacing="1">SOURCE</text>
-  <text x="112" y="174" fill="#bbb" font-size="16">01</text>
-  <!-- arch -->
-  <path d="M252 226V119C252 67 287 38 339 38C391 38 426 67 426 119V226Z" fill="#dedede"/>
-  <text x="339" y="143" fill="#111" font-size="20" font-weight="750" letter-spacing="1">PATCH</text>
-  <text x="339" y="174" fill="#555" font-size="16">02</text>
-  <!-- gem -->
-  <path d="M516 51C548 51 563 70 586 70C610 70 630 51 662 68L706 119C723 139 717 165 699 182L633 246C613 265 584 265 564 246L498 182C478 163 475 139 492 119Z" fill="#111"/>
-  <text x="602" y="147" fill="#fff" font-size="20" font-weight="750" letter-spacing="1">CONFIG</text>
-  <text x="602" y="178" fill="#bbb" font-size="16">03</text>
-  <!-- flower -->
-  <path d="M846 48C879 48 891 77 887 99C912 85 943 99 941 129C968 143 967 177 940 191C943 220 912 237 887 220C872 248 836 248 821 220C794 237 763 220 766 191C738 177 738 143 766 129C763 99 794 85 821 99C817 77 829 48 846 48Z" fill="#dedede"/>
-  <text x="853" y="145" fill="#111" font-size="20" font-weight="750" letter-spacing="1">BUILD</text>
-  <text x="853" y="176" fill="#555" font-size="16">04</text>
-  <!-- pill -->
-  <path d="M1023 66H1102C1148 66 1173 100 1173 147C1173 194 1148 228 1102 228H1023C977 228 952 194 952 147C952 100 977 66 1023 66Z" fill="#111"/>
-  <text x="1062" y="143" fill="#fff" font-size="20" font-weight="750" letter-spacing="1">FLASH</text>
-  <text x="1062" y="174" fill="#bbb" font-size="16">05</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-labelledby="t d">
+<title id="t">Kernel build sequence</title><desc id="d">Five aligned monochrome expressive shapes contain the kernel build stages.</desc>
+<rect width="1200" height="340" fill="#fff"/><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..700&amp;display=swap');text{font-family:'Google Sans Flex','Google Sans',Arial,sans-serif}</style>
+<g text-anchor="middle">
+<circle cx="116" cy="143" r="83" fill="#111"/><text x="116" y="151" fill="#fff" font-size="20" font-weight="600">SOURCE</text>
+<path d="M270 224V127C270 77 305 48 355 48C405 48 440 77 440 127V224Z" fill="#e5e5e5"/><text x="355" y="151" fill="#111" font-size="20" font-weight="600">PATCH</text>
+<path d="M527 58C559 58 575 76 599 76C623 76 644 58 675 76L720 126C739 147 730 174 711 192L642 255C622 274 592 274 572 255L503 192C483 173 477 147 495 126Z" fill="#111"/><text x="610" y="154" fill="#fff" font-size="20" font-weight="600">CONFIG</text>
+<path d="M855 53C887 53 900 80 895 102C920 88 951 102 949 132C977 146 976 181 948 195C951 224 920 242 895 224C880 253 844 253 829 224C802 242 771 224 774 195C746 181 746 146 774 132C771 102 802 88 829 102C824 80 837 53 855 53Z" fill="#e5e5e5"/><text x="862" y="157" fill="#111" font-size="20" font-weight="600">BUILD</text>
+<path d="M1050 61H1100C1147 61 1174 96 1174 143C1174 190 1147 225 1100 225H1050C1003 225 976 190 976 143C976 96 1003 61 1050 61Z" fill="#111"/><text x="1075" y="151" fill="#fff" font-size="20" font-weight="600">FLASH</text>
 </g>
-<g stroke="#999" stroke-width="2" fill="none" stroke-linecap="round">
-  <path d="M196 147H232M442 147H474M720 147H746M950 147H966"/>
-</g>
-<text x="600" y="326" text-anchor="middle" fill="#666" font-family="Inter,Arial,sans-serif" font-size="18" letter-spacing="1">SM-S931B  ·  SM-S931B-Oneui8  ·  BAZEL</text>
+<g fill="none" stroke="#aaa" stroke-width="2"><path d="M205 143H250M455 143H483M731 143H754M960 143H966"/></g>
 </svg>
