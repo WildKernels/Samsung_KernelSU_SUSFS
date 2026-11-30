@@ -1,23 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
-<title id="title">Platform and build specifications</title>
-<desc id="desc">Four monochrome expressive silhouettes containing Android, One UI, kernel and Bazel version labels.</desc>
-<rect width="1200" height="300" fill="#fff"/>
-<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
-  <!-- Soft cookie -->
-  <path d="M116 36C151 8 186 22 199 58C238 41 270 69 255 109C288 136 276 176 238 185C246 228 210 253 176 231C148 266 107 252 101 215C59 229 31 196 51 160C13 136 27 96 65 88C64 57 86 39 116 36Z" fill="#111"/>
-  <text x="143" y="122" fill="#fff" font-size="20" font-weight="700" letter-spacing="1">ANDROID</text>
-  <text x="143" y="169" fill="#fff" font-size="42" font-weight="750">16</text>
-  <!-- Clover -->
-  <path d="M425 36C425 7 468 4 480 33C508 7 547 31 532 61C567 75 558 119 526 126C539 161 503 185 476 164C451 194 411 173 418 139C380 136 369 96 400 78C389 52 402 36 425 36Z" fill="#dedede"/>
-  <text x="464" y="103" fill="#111" font-size="21" font-weight="700" letter-spacing="1">ONE UI</text>
-  <text x="464" y="151" fill="#111" font-size="42" font-weight="750">8</text>
-  <!-- Gem -->
-  <path d="M684 26C716 26 731 44 753 44C777 44 799 26 829 43L881 91C900 110 893 140 875 157L805 226C785 246 756 246 737 226L665 157C645 138 642 111 660 91Z" fill="#111"/>
-  <text x="772" y="112" fill="#fff" font-size="21" font-weight="700" letter-spacing="1">LINUX</text>
-  <text x="772" y="160" fill="#fff" font-size="35" font-weight="750">6.6.77</text>
-  <!-- Puffy oval -->
-  <path d="M1015 42C1041 20 1066 31 1080 51C1111 26 1148 43 1144 75C1181 85 1185 126 1154 143C1169 177 1138 204 1108 187C1089 220 1048 214 1039 182C1003 199 972 173 985 140C951 119 965 82 996 77C992 58 1000 48 1015 42Z" fill="#dedede"/>
-  <text x="1067" y="112" fill="#111" font-size="21" font-weight="700" letter-spacing="1">BAZEL</text>
-  <text x="1067" y="157" fill="#111" font-size="27" font-weight="750">BUILD</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+<title id="t">Platform badges</title><desc id="d">Four aligned monochrome Material inspired shapes with platform labels.</desc>
+<rect width="1200" height="300" fill="#fff"/><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..700&amp;display=swap');text{font-family:'Google Sans Flex','Google Sans',Arial,sans-serif}</style>
+<g text-anchor="middle">
+<!-- circle -->
+<circle cx="150" cy="145" r="105" fill="#111"/>
+<text x="150" y="137" fill="#fff" font-size="21" font-weight="600">ANDROID</text><text x="150" y="184" fill="#fff" font-size="43" font-weight="700">16</text>
+<!-- clover -->
+<path d="M405 50C405 14 455 8 470 45C503 12 548 41 530 77C571 91 559 143 521 151C537 193 496 221 465 197C433 231 386 207 394 167C350 164 337 117 373 96C360 65 380 48 405 50Z" fill="#e5e5e5"/>
+<text x="450" y="128" fill="#111" font-size="21" font-weight="600">ONE UI</text><text x="450" y="171" fill="#111" font-size="43" font-weight="700">8</text>
+<!-- gem -->
+<path d="M650 53C686 53 704 74 729 74C756 74 779 53 815 73L868 124C890 146 881 179 861 198L784 268C762 289 729 289 707 268L630 198C608 178 601 146 622 124Z" fill="#111"/>
+<text x="745" y="145" fill="#fff" font-size="20" font-weight="600">LINUX</text><text x="745" y="190" fill="#fff" font-size="37" font-weight="700">6.6.77</text>
+<!-- rounded burst -->
+<path d="M1010 48C1046 22 1080 39 1094 73C1130 48 1171 69 1164 107C1204 118 1214 161 1180 183C1194 220 1160 248 1128 229C1108 264 1064 259 1054 225C1017 244 983 216 997 181C961 161 976 119 1008 111C1005 80 1005 58 1010 48Z" fill="#e5e5e5"/>
+<text x="1082" y="137" fill="#111" font-size="20" font-weight="600">BUILD</text><text x="1082" y="180" fill="#111" font-size="31" font-weight="700">BAZEL</text>
+</g></svg>
