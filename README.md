@@ -79,7 +79,7 @@ This project builds on the work of:
 
 ## Visual language
 
-The illustrations use a monochrome **Liquid Glass** visual language: translucent layered panels, soft specular highlights, subtle glow, and slow floating animations. Typography uses Google Sans with system fallbacks. All labels and descriptions are placed inside the glass panels; the SVG artwork uses gradients and animated elements to evoke glass without relying on platform-specific blur effects.
+The illustrations use a **Liquid Glass-inspired** visual language: luminous ambient color beneath translucent surfaces, rounded floating forms, layered edge highlights, animated specular sweeps, subtle lens distortion, and soft depth shadows. Typography uses Google Sans with system fallbacks. All visible labels, specifications, and descriptions are embedded inside the illustrated glass surfaces. SVG recreates these optical cues with gradients, filters, and motion; it cannot reproduce Apple's native real-time backdrop sampling or device-responsive glass material.
 
 <p align="center">
   <img src="assets/material-shapes.svg" alt="BakaSu Liquid Glass feature cards" width="100%">
