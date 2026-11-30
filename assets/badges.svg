@@ -1,15 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" role="img" aria-labelledby="t d">
-<title id="t">Platform and build badges</title><desc id="d">Monochrome labels set within geometric forms.</desc>
-<rect width="1200" height="280" fill="#fff"/>
-<g fill="#111">
-<path d="M35 42Q35 20 57 20H235Q257 20 257 42V238Q257 260 235 260H57Q35 260 35 238Z"/>
-<circle cx="420" cy="140" r="120"/>
-<path d="M590 20H825L875 140L825 260H590L540 140Z"/>
-<path d="M1020 20Q1140 20 1140 140Q1140 260 1020 260Q900 260 900 140Q900 20 1020 20Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Platform and build specifications</title>
+<desc id="desc">Four monochrome expressive silhouettes containing Android, One UI, kernel and Bazel version labels.</desc>
+<rect width="1200" height="300" fill="#fff"/>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+  <!-- Soft cookie -->
+  <path d="M116 36C151 8 186 22 199 58C238 41 270 69 255 109C288 136 276 176 238 185C246 228 210 253 176 231C148 266 107 252 101 215C59 229 31 196 51 160C13 136 27 96 65 88C64 57 86 39 116 36Z" fill="#111"/>
+  <text x="143" y="122" fill="#fff" font-size="20" font-weight="700" letter-spacing="1">ANDROID</text>
+  <text x="143" y="169" fill="#fff" font-size="42" font-weight="750">16</text>
+  <!-- Clover -->
+  <path d="M425 36C425 7 468 4 480 33C508 7 547 31 532 61C567 75 558 119 526 126C539 161 503 185 476 164C451 194 411 173 418 139C380 136 369 96 400 78C389 52 402 36 425 36Z" fill="#dedede"/>
+  <text x="464" y="103" fill="#111" font-size="21" font-weight="700" letter-spacing="1">ONE UI</text>
+  <text x="464" y="151" fill="#111" font-size="42" font-weight="750">8</text>
+  <!-- Gem -->
+  <path d="M684 26C716 26 731 44 753 44C777 44 799 26 829 43L881 91C900 110 893 140 875 157L805 226C785 246 756 246 737 226L665 157C645 138 642 111 660 91Z" fill="#111"/>
+  <text x="772" y="112" fill="#fff" font-size="21" font-weight="700" letter-spacing="1">LINUX</text>
+  <text x="772" y="160" fill="#fff" font-size="35" font-weight="750">6.6.77</text>
+  <!-- Puffy oval -->
+  <path d="M1015 42C1041 20 1066 31 1080 51C1111 26 1148 43 1144 75C1181 85 1185 126 1154 143C1169 177 1138 204 1108 187C1089 220 1048 214 1039 182C1003 199 972 173 985 140C951 119 965 82 996 77C992 58 1000 48 1015 42Z" fill="#dedede"/>
+  <text x="1067" y="112" fill="#111" font-size="21" font-weight="700" letter-spacing="1">BAZEL</text>
+  <text x="1067" y="157" fill="#111" font-size="27" font-weight="750">BUILD</text>
 </g>
-<g fill="#fff" text-anchor="middle" font-family="Inter,Arial,sans-serif">
-<text x="146" y="126" font-size="26" font-weight="700">ANDROID</text><text x="146" y="166" font-size="38">16</text>
-<text x="420" y="126" font-size="26" font-weight="700">ONE UI</text><text x="420" y="166" font-size="38">8</text>
-<text x="708" y="126" font-size="28" font-weight="700">LINUX</text><text x="708" y="166" font-size="38">6.6.77</text>
-<text x="1020" y="126" font-size="28" font-weight="700">BAZEL</text><text x="1020" y="166" font-size="30">BUILD</text>
-</g></svg>
+</svg>
