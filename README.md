@@ -79,7 +79,7 @@ This project builds on the work of:
 
 ## Visual language
 
-The illustrations use a restrained monochrome palette, Google Sans-style typography, and soft organic forms inspired by Material 3 Expressive.
+The illustrations use a restrained monochrome palette, Google Sans typography, and original rounded Material 3 Expressive shape paths. Shape geometry is adapted from [Grenish/expressive](https://github.com/Grenish/expressive/blob/eb96d3df46790079ae5bf7b22d721491260c1485/packages/registry/src/tokens/material-shapes.ts), derived from AndroidX MaterialShapes and distributed under Apache-2.0.
 
 <p align="center">
   <img src="assets/material-shapes.svg" alt="A selection of soft rounded Material-inspired shapes" width="100%">
