@@ -11,5 +11,5 @@
 </p>
 
 <p align="center">
-  <img src="assets/material-shapes.svg" alt="All 35 Material 3 Expressive shapes" width="100%">
+  <img src="assets/material-shapes.svg" alt="A curated set of 12 rounded Material 3 Expressive shapes" width="100%">
 </p>
