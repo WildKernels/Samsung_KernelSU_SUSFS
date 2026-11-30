@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
-<rect width="800" height="440" rx="32" fill="#171717"/>
-<g fill="none" stroke="#eee" stroke-opacity=".55">
-<circle cx="215" cy="215" r="160"/><circle cx="215" cy="215" r="132"/><circle cx="215" cy="215" r="104"/><circle cx="215" cy="215" r="76"/><circle cx="215" cy="215" r="48"/><circle cx="215" cy="215" r="20" fill="#eee"/>
-</g>
-<g fill="#eee"><circle cx="520" cy="100" r="54" opacity=".9"/><circle cx="650" cy="110" r="25" opacity=".25"/><circle cx="560" cy="245" r="90" opacity=".13"/><circle cx="690" cy="330" r="44" opacity=".55"/></g>
-<g fill="none" stroke="#eee" stroke-opacity=".25"><circle cx="565" cy="250" r="125"/><circle cx="565" cy="250" r="150"/><circle cx="565" cy="250" r="175"/></g>
-</svg>
