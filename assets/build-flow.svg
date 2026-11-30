@@ -1,10 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-labelledby="t d">
-<title id="t">Build sequence</title><desc id="d">Five equally spaced rounded organic forms with centered step labels.</desc>
-<rect width="1200" height="340" fill="#f5f5f3"/><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans Flex','Google Sans',Arial,sans-serif}</style>
-<g><circle cx="130" cy="112" r="78" fill="#171717"/><text x="130" y="117" text-anchor="middle" font-size="16" font-weight="650" letter-spacing="1.1" fill="#fff">01 / SOURCE</text></g>
-<g><rect x="284" y="34" width="156" height="156" rx="78" fill="#dededb"/><text x="362" y="117" text-anchor="middle" font-size="16" font-weight="650" letter-spacing="1.1" fill="#171717">02 / PATCH</text></g>
-<g><path d="M594 30C637 30 674 63 674 108C674 153 637 190 594 190C549 190 516 153 516 108C516 63 549 30 594 30Z" fill="#777774"/><text x="595" y="117" text-anchor="middle" font-size="16" font-weight="650" letter-spacing="1.1" fill="#fff">03 / CONFIG</text></g>
-<g><rect x="748" y="34" width="156" height="156" rx="58" fill="#bdbdb9"/><text x="826" y="117" text-anchor="middle" font-size="16" font-weight="650" letter-spacing="1.1" fill="#171717">04 / BUILD</text></g>
-<g><circle cx="1070" cy="112" r="78" fill="#171717"/><text x="1070" y="117" text-anchor="middle" font-size="16" font-weight="650" letter-spacing="1.1" fill="#fff">05 / FLASH</text></g>
-<path d="M222 112H270M444 112H500M682 112H734M912 112H978" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
-<text x="45" y="285" font-size="14" letter-spacing="1.8" fill="#777">FROM SOURCE TO DEVICE — A CLEAN, REPEATABLE BUILD</text><path d="M45 302H1155" stroke="#d1d1ce" stroke-width="1.5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">Kernel build flow</title><desc id="desc">Five gentle circular forms representing source, patches, configuration, build and flash.</desc>
+<defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
+<rect width="1200" height="330" fill="#f6f6f4"/>
+<text x="62" y="54" fill="#777" font-size="13" font-weight="650" letter-spacing="2.5">FROM SOURCE TO DEVICE</text>
+<path d="M172 146C232 115 271 115 330 146S430 177 490 146S590 115 650 146S750 177 810 146S910 115 970 146" fill="none" stroke="#d2d2ce" stroke-width="5" stroke-linecap="round"/>
+<circle cx="142" cy="146" r="64" fill="#171717"/><text x="142" y="154" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">01</text>
+<circle cx="348" cy="146" r="64" fill="#dededb"/><text x="348" y="154" text-anchor="middle" fill="#222" font-size="18" font-weight="700">02</text>
+<circle cx="554" cy="146" r="64" fill="#bdbdb8"/><text x="554" y="154" text-anchor="middle" fill="#222" font-size="18" font-weight="700">03</text>
+<circle cx="760" cy="146" r="64" fill="#858581"/><text x="760" y="154" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">04</text>
+<circle cx="966" cy="146" r="64" fill="#292929"/><text x="966" y="154" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">05</text>
+<text x="142" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">SOURCE</text>
+<text x="348" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">PATCH</text>
+<text x="554" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">CONFIG</text>
+<text x="760" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">BUILD</text>
+<text x="966" y="244" text-anchor="middle" fill="#222" font-size="17" font-weight="650">FLASH</text>
+<text x="600" y="294" text-anchor="middle" fill="#888" font-size="12" letter-spacing="1.8">BAZEL  ·  LINUX 6.6.77  ·  SM-S931B</text>
+</svg>
