@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/build-flow.svg" alt="Kernel build sequence" width="100%">
+  <img src="assets/build-flow.svg" alt="Animated atlas of all BakaSu features and kernel patches" width="100%">
 </p>
 
 # BakaSu SUSFS — Samsung Galaxy S25
@@ -63,7 +63,7 @@ The workflow currently enables the following integrations by default. They can b
 
 The current Samsung target is `SM-S931B-Oneui8`, built with Bazel. The workflow inputs default to enabling KernelSU-Next, SUSFS, NoMount, BBG, Unicode Fix, DroidSpaces, NTSync, BBRv3, IPv6 NAT/IPSet, TTL, and optimization patches.
 
-Builds can be started from **Actions → Build Kernels → Run workflow**. Choose whether to keep the output as an Actions artifact or publish a pre-release/release, then select the LTO mode and optional integrations.
+The animated feature-and-patch atlas above summarizes every integration documented in this README. Builds can be started from **Actions → Build Kernels → Run workflow**. Choose whether to keep the output as an Actions artifact or publish a pre-release/release, then select the LTO mode and optional integrations.
 
 ## Credits
 
