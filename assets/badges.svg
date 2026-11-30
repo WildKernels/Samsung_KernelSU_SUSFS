@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" role="img" aria-labelledby="t d"><title id="t">BakaSU SUSFS platform badges</title><desc id="d">Monochrome platform labels with varied expressive silhouettes.</desc><rect width="1200" height="210" rx="52" fill="#171717"/><g font-family="Roboto Flex,Roboto,Arial,sans-serif" text-anchor="middle" font-weight="850"><path d="M28 148V68q0-38 38-38h150q38 0 38 38v80q0 34-34 34H62q-34 0-34-34Z" fill="#f1f0ec"/><text x="141" y="87" fill="#777" font-size="14" letter-spacing="2">DEVICE</text><text x="141" y="126" fill="#171717" font-size="25">SM-S931B</text><path d="M280 30h170q38 0 38 38v80q0 34-34 34H276q-34 0-34-34V68q0-38 38-38Z" fill="#4a4a4a"/><text x="365" y="87" fill="#ccc" font-size="14" letter-spacing="2">ANDROID</text><text x="365" y="126" fill="#fff" font-size="25">16 / ONE UI 8</text><path d="M625 25c28-28 76-28 104 0 28 28 28 76 0 104 28 28 28 76 0 104-28 28-76 28-104 0-28 28-76 28-104 0-28-28-28-76 0-104-28-28-28-76 0-104 28-28 76-28 104 0Z" fill="#d7d6d1" transform="translate(0,-12) scale(.7) translate(270,40)"/><text x="625" y="87" fill="#777" font-size="14" letter-spacing="2">KERNEL</text><text x="625" y="126" fill="#171717" font-size="25">LINUX 6.6</text><path d="M744 30h172q38 0 38 38v80q0 34-34 34H740q-34 0-34-34V68q0-38 38-38Z" fill="#4a4a4a"/><text x="829" y="87" fill="#ccc" font-size="14" letter-spacing="2">BUILD</text><text x="829" y="126" fill="#fff" font-size="25">BAZEL</text><path d="M1000 30h146q38 0 38 38v80q0 34-34 34H996q-34 0-34-34V68q0-38 38-38Z" fill="#f1f0ec"/><text x="1073" y="87" fill="#777" font-size="14" letter-spacing="2">CI</text><text x="1073" y="126" fill="#171717" font-size="23">ACTIONS</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" role="img" aria-labelledby="t d">
+<title id="t">Platform and build badges</title><desc id="d">Monochrome labels set within geometric forms.</desc>
+<rect width="1200" height="280" fill="#fff"/>
+<g fill="#111">
+<path d="M35 42Q35 20 57 20H235Q257 20 257 42V238Q257 260 235 260H57Q35 260 35 238Z"/>
+<circle cx="420" cy="140" r="120"/>
+<path d="M590 20H825L875 140L825 260H590L540 140Z"/>
+<path d="M1020 20Q1140 20 1140 140Q1140 260 1020 260Q900 260 900 140Q900 20 1020 20Z"/>
+</g>
+<g fill="#fff" text-anchor="middle" font-family="Inter,Arial,sans-serif">
+<text x="146" y="126" font-size="26" font-weight="700">ANDROID</text><text x="146" y="166" font-size="38">16</text>
+<text x="420" y="126" font-size="26" font-weight="700">ONE UI</text><text x="420" y="166" font-size="38">8</text>
+<text x="708" y="126" font-size="28" font-weight="700">LINUX</text><text x="708" y="166" font-size="38">6.6.77</text>
+<text x="1020" y="126" font-size="28" font-weight="700">BAZEL</text><text x="1020" y="166" font-size="30">BUILD</text>
+</g></svg>
