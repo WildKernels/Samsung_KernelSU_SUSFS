@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
-<title id="title">Soft rounded shape study</title><desc id="desc">A curated arrangement of very soft rounded and organic shapes inspired by Material 3 Expressive.</desc>
+<title id="title">Material 3 Expressive soft shape gallery</title><desc id="desc">Original rounded Material 3 Expressive silhouettes, selected for soft curves and organic contours.</desc>
 <defs><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..800&amp;display=swap');text{font-family:'Google Sans','Google Sans Flex',Arial,sans-serif}</style></defs>
 <rect width="1400" height="760" fill="#f6f6f4"/>
-<text x="72" y="72" fill="#777" font-size="13" font-weight="650" letter-spacing="2.8">MATERIAL 3 EXPRESSIVE / FORM STUDY</text><text x="72" y="137" fill="#111" font-size="51" font-weight="750" letter-spacing="-2">SOFT BY NATURE</text>
-<text x="1328" y="130" text-anchor="end" fill="#888" font-size="13" letter-spacing="1.7">ROUNDED EDGES · ORGANIC CURVES</text><path d="M72 166H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
-<circle cx="184" cy="300" r="76" fill="#171717"/><text x="184" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CIRCLE</text>
-<ellipse cx="492" cy="300" rx="112" ry="72" fill="#dededb"/><text x="492" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">OVAL</text>
-<rect x="760" y="230" width="224" height="140" rx="70" fill="#858581"/><text x="872" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PILL</text>
-<path d="M1124 232C1160 206 1210 216 1234 246C1269 264 1269 316 1239 344C1216 378 1162 378 1138 346C1100 328 1092 274 1124 232Z" fill="#c4c4bf"/><text x="1180" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">SQUIRCLE</text>
-<path d="M108 628V564C108 522 142 488 184 488C226 488 260 522 260 564V628Z" fill="#d8d8d4"/><text x="184" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">ARCH</text>
-<path d="M418 500C453 477 501 487 520 518C548 543 543 587 516 608C493 637 447 634 427 608C396 587 391 530 418 500Z" fill="#171717"/><text x="466" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">BUN</text>
-<path d="M777 500C810 477 847 490 862 516C889 492 929 500 939 530C962 560 940 593 911 599C900 632 864 641 839 620C808 639 773 618 776 588C747 569 750 529 777 500Z" fill="#bcbcb7"/><text x="856" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CLOVER</text>
-<path d="M1118 520C1137 491 1171 486 1190 509C1213 483 1251 494 1256 524C1282 549 1266 584 1237 592C1224 621 1189 628 1168 607C1136 621 1105 597 1112 568C1092 552 1098 530 1118 520Z" fill="#777773"/><text x="1182" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PUFFY</text>
-<path d="M72 718H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
-</svg>
+<text x="72" y="72" fill="#777" font-size="13" font-weight="650" letter-spacing="2.8">MATERIAL 3 EXPRESSIVE / ORIGINAL SHAPE PATHS</text><text x="72" y="137" fill="#111" font-size="51" font-weight="750" letter-spacing="-2">SOFT BY NATURE</text><text x="1328" y="130" text-anchor="end" fill="#888" font-size="13" letter-spacing="1.7">SELECTED ROUNDED FORMS</text><path d="M72 166H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/>
+<path d="Circle" transform="translate(116 220) scale(1.4 1.4)" fill="#171717" />
+<path d="Oval" transform="translate(420 226) scale(1.56 1.28)" fill="#dededb" />
+<path d="Pill" transform="translate(748 226) scale(1.8 1.32)" fill="#858581" />
+<path d="4-leaf clover" transform="translate(1095 220) scale(1.56 1.56)" fill="#c4c4bf" />
+<text x="186" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CIRCLE</text><text x="498" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">OVAL</text><text x="838" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PILL</text><text x="1173" y="420" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">CLOVER 4</text>
+<path d="Puffy" transform="translate(120 475) scale(1.5 1.5)" fill="#bdbdb8" />
+<path d="Puffy diamond" transform="translate(440 475) scale(1.5 1.5)" fill="#171717" />
+<path d="Ghost-ish" transform="translate(765 475) scale(1.5 1.5)" fill="#dededb" />
+<path d="Bun" transform="translate(1095 475) scale(1.5 1.5)" fill="#777773" />
+<text x="195" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PUFFY</text><text x="515" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">PUFFY DIAMOND</text><text x="840" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">GHOSTISH</text><text x="1170" y="685" text-anchor="middle" fill="#444" font-size="14" font-weight="650" letter-spacing="1.6">BUN</text>
+<path d="M72 718H1328" stroke="#dededb" stroke-width="2" stroke-linecap="round"/></svg>
