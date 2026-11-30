@@ -1,33 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
-<title id="title">Samsung S25 BakaSu SUSFS — expressive kernel overview</title>
-<desc id="desc">A monochrome editorial composition with organic Material 3 inspired silhouettes and project details.</desc>
-<rect width="1440" height="900" fill="#fff"/>
-<g font-family="Inter,Arial,sans-serif">
-  <text x="84" y="78" fill="#777" font-size="18" letter-spacing="4">SAMSUNG GALAXY S25 / SM-S931B</text>
-  <text x="84" y="168" fill="#111" font-size="72" font-weight="760" letter-spacing="-3">BAKASU SUSFS</text>
-  <text x="88" y="212" fill="#666" font-size="21" letter-spacing="2">A CUSTOM KERNEL PROJECT</text>
-  <path d="M84 250H1356" stroke="#ccc" stroke-width="2"/>
-  <!-- Clover-like hero silhouette -->
-  <path d="M374 344C374 288 420 258 467 278C486 205 584 205 603 278C677 252 727 308 697 372C770 395 772 490 698 513C723 585 662 638 599 606C576 680 478 680 455 606C384 637 322 581 350 514C277 489 278 394 350 371C336 361 353 344 374 344Z" fill="#111"/>
-  <text x="523" y="425" text-anchor="middle" fill="#fff" font-size="31" font-weight="750" letter-spacing="1">SUSFS</text>
-  <text x="523" y="465" text-anchor="middle" fill="#ddd" font-size="17" letter-spacing="3">PATCHSET</text>
-  <text x="523" y="535" text-anchor="middle" fill="#aaa" font-size="15">SM-S931B</text>
-  <!-- Rounded cookie / burst shape -->
-  <path d="M932 292C969 260 1005 275 1023 316C1060 290 1100 308 1100 356C1148 356 1167 397 1138 434C1174 467 1156 510 1110 518C1117 566 1080 591 1040 566C1013 608 967 605 947 565C904 590 862 564 871 518C824 505 812 462 850 432C820 392 846 353 893 354C895 324 908 304 932 292Z" fill="#e5e5e5"/>
-  <text x="985" y="411" text-anchor="middle" fill="#111" font-size="25" font-weight="750">LINUX</text>
-  <text x="985" y="452" text-anchor="middle" fill="#111" font-size="35" font-weight="750">6.6.77</text>
-  <text x="985" y="486" text-anchor="middle" fill="#555" font-size="15" letter-spacing="2">KERNEL</text>
-  <!-- Slanted pill / device token -->
-  <path d="M1170 292C1200 270 1245 274 1264 310L1352 474C1370 509 1353 548 1317 565C1282 582 1242 565 1223 531L1135 367C1116 331 1134 306 1170 292Z" fill="#111"/>
-  <text x="1244" y="410" transform="rotate(62 1244 410)" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">BAZEL</text>
-  <text x="1270" y="466" transform="rotate(62 1270 466)" text-anchor="middle" fill="#ccc" font-size="16">BUILD</text>
-  <!-- Bottom information band -->
-  <path d="M84 710H1356" stroke="#ccc" stroke-width="2"/>
-  <text x="84" y="765" fill="#111" font-size="18" font-weight="700" letter-spacing="2">PLATFORM</text>
-  <text x="84" y="810" fill="#666" font-size="20">ONE UI 8  /  ANDROID 16</text>
-  <text x="535" y="765" fill="#111" font-size="18" font-weight="700" letter-spacing="2">TARGET</text>
-  <text x="535" y="810" fill="#666" font-size="20">GALAXY S25 · EXYNOS</text>
-  <text x="1000" y="765" fill="#111" font-size="18" font-weight="700" letter-spacing="2">SOURCE BRANCH</text>
-  <text x="1000" y="810" fill="#666" font-size="18">SM-S931B-Oneui8</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="t d">
+<title id="t">BakaSu SUSFS Kernel — Samsung Galaxy S25</title><desc id="d">Monochrome Google Sans Flex project cover with expressive organic forms.</desc>
+<rect width="1440" height="900" fill="#fff"/><style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@12..144,400..700&amp;display=swap');text{font-family:'Google Sans Flex','Google Sans',Arial,sans-serif}</style>
+<g fill="#111">
+<text x="88" y="94" font-size="19" letter-spacing="3.5">SAMSUNG GALAXY S25  /  SM-S931B</text>
+<text x="84" y="204" font-size="88" font-weight="700" letter-spacing="-4">BAKASU SUSFS</text>
+<text x="91" y="250" font-size="22" letter-spacing="1.4" fill="#666">CUSTOM KERNEL  ·  ONE UI 8  ·  ANDROID 16</text>
+</g>
+<path d="M88 292H1352" stroke="#ddd" stroke-width="2"/>
+<!-- Main organic clover silhouette -->
+<path d="M477 377C477 299 553 266 617 305C642 211 770 211 795 305C887 270 960 340 923 425C1017 454 1018 576 923 605C954 698 873 766 790 724C760 820 632 820 602 724C510 766 429 698 460 605C365 576 366 454 460 425C449 402 457 384 477 377Z" fill="#111"/>
+<text x="691" y="480" fill="#fff" font-size="46" font-weight="700" text-anchor="middle" letter-spacing="-1">SUSFS</text>
+<text x="691" y="527" fill="#ccc" font-size="18" text-anchor="middle" letter-spacing="4">KERNEL PROJECT</text>
+<text x="691" y="590" fill="#aaa" font-size="17" text-anchor="middle">SM-S931B</text>
+<!-- Right top shape -->
+<path d="M1097 337C1138 299 1181 313 1198 359C1242 332 1288 355 1278 408C1325 429 1328 479 1285 505C1307 554 1270 594 1223 577C1197 624 1142 619 1121 574C1071 601 1026 568 1041 516C991 493 1002 439 1050 422C1046 378 1067 348 1097 337Z" fill="#e6e6e6"/>
+<text x="1164" y="444" fill="#111" font-size="19" font-weight="600" text-anchor="middle">LINUX</text>
+<text x="1164" y="490" fill="#111" font-size="38" font-weight="700" text-anchor="middle">6.6.77</text>
+<!-- Left vertical pill -->
+<path d="M174 359C228 359 260 394 260 448V583C260 637 228 672 174 672C120 672 88 637 88 583V448C88 394 120 359 174 359Z" fill="#e6e6e6"/>
+<text x="174" y="478" fill="#111" font-size="20" font-weight="600" text-anchor="middle">BAZEL</text>
+<text x="174" y="525" fill="#111" font-size="28" font-weight="700" text-anchor="middle">BUILD</text>
+<!-- bottom band -->
+<path d="M88 790H1352" stroke="#ddd" stroke-width="2"/>
+<g fill="#111" text-anchor="middle">
+<text x="280" y="839" font-size="18" font-weight="600">ANDROID 16</text>
+<text x="720" y="839" font-size="18" font-weight="600">ONE UI 8</text>
+<text x="1160" y="839" font-size="18" font-weight="600">BAZEL</text>
 </g>
 </svg>
