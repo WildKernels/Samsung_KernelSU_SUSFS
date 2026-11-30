@@ -2,12 +2,12 @@
 <title id="title">BakaSu — Liquid Glass kernel for Samsung Galaxy S25</title>
 <desc id="desc">A luminous, animated Liquid Glass composition. All project labels and specifications are integrated into the floating glass interface.</desc>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080d19"/><stop offset=".48" stop-color="#17152e"/><stop offset="1" stop-color="#071a27"/></linearGradient>
- <radialGradient id="blue"><stop stop-color="#57b8ff" stop-opacity=".92"/><stop offset=".42" stop-color="#3164d7" stop-opacity=".42"/><stop offset="1" stop-color="#3164d7" stop-opacity="0"/></radialGradient>
- <radialGradient id="violet"><stop stop-color="#d29bff" stop-opacity=".85"/><stop offset=".48" stop-color="#8a52dc" stop-opacity=".32"/><stop offset="1" stop-color="#8a52dc" stop-opacity="0"/></radialGradient>
- <radialGradient id="teal"><stop stop-color="#68f0d4" stop-opacity=".7"/><stop offset="1" stop-color="#25b8ad" stop-opacity="0"/></radialGradient>
- <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".29"/><stop offset=".22" stop-color="#d9eaff" stop-opacity=".12"/><stop offset=".58" stop-color="#9ecbff" stop-opacity=".055"/><stop offset="1" stop-color="#fff" stop-opacity=".13"/></linearGradient>
- <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".92"/><stop offset=".25" stop-color="#b7e7ff" stop-opacity=".4"/><stop offset=".52" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#d4b5ff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10151d"/><stop offset=".48" stop-color="#20242d"/><stop offset="1" stop-color="#111d27"/></linearGradient>
+ <radialGradient id="blue"><stop stop-color="#b9d8f5" stop-opacity=".92"/><stop offset=".42" stop-color="#7898ba" stop-opacity=".42"/><stop offset="1" stop-color="#7898ba" stop-opacity="0"/></radialGradient>
+ <radialGradient id="violet"><stop stop-color="#e2e6f0" stop-opacity=".85"/><stop offset=".48" stop-color="#aab8cc" stop-opacity=".32"/><stop offset="1" stop-color="#aab8cc" stop-opacity="0"/></radialGradient>
+ <radialGradient id="teal"><stop stop-color="#c8e0e5" stop-opacity=".7"/><stop offset="1" stop-color="#9cbec5" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".36"/><stop offset=".22" stop-color="#eaf2fb" stop-opacity=".16"/><stop offset=".58" stop-color="#dce8f5" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity=".19"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".98"/><stop offset=".25" stop-color="#b7e7ff" stop-opacity=".4"/><stop offset=".52" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#e3e7ee" stop-opacity=".42"/><stop offset="1" stop-color="#ffffff" stop-opacity=".84"/></linearGradient>
  <linearGradient id="glint" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".48" stop-color="#fff" stop-opacity=".85"/><stop offset=".56" stop-color="#b9e8ff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
  <filter id="caustic"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="2" seed="7" result="noise"><animate attributeName="baseFrequency" values=".012 .03;.018 .02;.012 .03" dur="14s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
  <filter id="blur"><feGaussianBlur stdDeviation="48"/></filter>
@@ -38,7 +38,7 @@
  <rect width="1284" height="70" rx="35" class="pane"/>
  <path d="M34 2H1248Q1282 2 1282 36" class="thin"/>
  <text x="36" y="44" fill="#fff" font-size="17" font-weight="650" letter-spacing="1.8">BAKASU  /  KERNEL PROJECT</text>
- <g transform="translate(1010 12)"><rect width="242" height="46" rx="23" fill="#d9edff" fill-opacity=".13" stroke="#fff" stroke-opacity=".38"/><text x="121" y="29" text-anchor="middle" fill="#fff" font-size="13" letter-spacing="1.8">GALAXY S25 · SM-S931B</text></g>
+ <g transform="translate(1010 12)"><rect width="242" height="46" rx="23" fill="#edf3fa" fill-opacity=".13" stroke="#fff" stroke-opacity=".38"/><text x="121" y="29" text-anchor="middle" fill="#fff" font-size="13" letter-spacing="1.8">GALAXY S25 · SM-S931B</text></g>
 </g>
 <!-- main hero lens -->
 <g class="float" filter="url(#deep)" transform="translate(78 184)">
@@ -49,9 +49,9 @@
  <text x="70" y="230" fill="#fff" font-size="130" font-weight="760" letter-spacing="-7">BAKASU</text>
  <text x="80" y="292" fill="#f0f6ff" font-size="34" font-weight="520" letter-spacing=".6">S25 / SUSFS KERNEL</text>
  <text x="80" y="340" fill="#d5e2f3" font-size="18">Root integration · filesystem features · kernel tuning</text>
- <g transform="translate(80 362)"><rect width="166" height="34" rx="17" fill="#d7edff" fill-opacity=".18" stroke="#fff" stroke-opacity=".4"/><text x="83" y="22" text-anchor="middle" fill="#fff" font-size="12" letter-spacing="1.5">ANDROID 16</text></g>
- <g transform="translate(260 362)"><rect width="174" height="34" rx="17" fill="#d7edff" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/><text x="87" y="22" text-anchor="middle" fill="#fff" font-size="12" letter-spacing="1.5">LINUX 6.6.77</text></g>
- <g transform="translate(448 362)"><rect width="126" height="34" rx="17" fill="#d7edff" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/><text x="63" y="22" text-anchor="middle" fill="#fff" font-size="12" letter-spacing="1.5">BAZEL</text></g>
+ <g transform="translate(80 362)"><rect width="166" height="34" rx="17" fill="#edf3fa" fill-opacity=".18" stroke="#fff" stroke-opacity=".4"/><text x="83" y="22" text-anchor="middle" fill="#fff" font-size="12" letter-spacing="1.5">ANDROID 16</text></g>
+ <g transform="translate(260 362)"><rect width="174" height="34" rx="17" fill="#edf3fa" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/><text x="87" y="22" text-anchor="middle" fill="#fff" font-size="12" letter-spacing="1.5">LINUX 6.6.77</text></g>
+ <g transform="translate(448 362)"><rect width="126" height="34" rx="17" fill="#edf3fa" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/><text x="63" y="22" text-anchor="middle" fill="#fff" font-size="12" letter-spacing="1.5">BAZEL</text></g>
  <rect x="-250" y="0" width="190" height="420" fill="url(#glint)" opacity=".24" class="sweep" filter="url(#caustic)"/>
 </g>
 <!-- lens orb / SUSFS glass object -->
@@ -68,12 +68,12 @@
 <g transform="translate(78 646)" filter="url(#deep)">
  <rect width="1284" height="116" rx="38" class="pane"/>
  <text x="34" y="38" class="eyebrow">INTEGRATED FEATURES</text>
- <g transform="translate(34 55)"><rect width="216" height="42" rx="21" fill="#d7edff" fill-opacity=".16" stroke="#fff" stroke-opacity=".32"/><text x="108" y="27" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">KernelSU-Next</text></g>
- <g transform="translate(266 55)"><rect width="142" height="42" rx="21" fill="#d7edff" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="71" y="27" text-anchor="middle" fill="#fff" font-size="14">NoMount</text></g>
- <g transform="translate(424 55)"><rect width="132" height="42" rx="21" fill="#d7edff" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="66" y="27" text-anchor="middle" fill="#fff" font-size="14">NTSync</text></g>
- <g transform="translate(572 55)"><rect width="124" height="42" rx="21" fill="#d7edff" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="62" y="27" text-anchor="middle" fill="#fff" font-size="14">BBRv3</text></g>
- <g transform="translate(712 55)"><rect width="116" height="42" rx="21" fill="#d7edff" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="58" y="27" text-anchor="middle" fill="#fff" font-size="14">CAKE</text></g>
+ <g transform="translate(34 55)"><rect width="216" height="42" rx="21" fill="#edf3fa" fill-opacity=".16" stroke="#fff" stroke-opacity=".32"/><text x="108" y="27" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">KernelSU-Next</text></g>
+ <g transform="translate(266 55)"><rect width="142" height="42" rx="21" fill="#edf3fa" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="71" y="27" text-anchor="middle" fill="#fff" font-size="14">NoMount</text></g>
+ <g transform="translate(424 55)"><rect width="132" height="42" rx="21" fill="#edf3fa" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="66" y="27" text-anchor="middle" fill="#fff" font-size="14">NTSync</text></g>
+ <g transform="translate(572 55)"><rect width="124" height="42" rx="21" fill="#edf3fa" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="62" y="27" text-anchor="middle" fill="#fff" font-size="14">BBRv3</text></g>
+ <g transform="translate(712 55)"><rect width="116" height="42" rx="21" fill="#edf3fa" fill-opacity=".12" stroke="#fff" stroke-opacity=".28"/><text x="58" y="27" text-anchor="middle" fill="#fff" font-size="14">CAKE</text></g>
  <text x="1240" y="82" text-anchor="end" fill="#d5e4f7" font-size="12" letter-spacing="1.5">LTO  /  THIN  /  FULL</text>
 </g>
-<g transform="translate(78 802)"><rect width="1284" height="42" rx="21" fill="#d9edff" fill-opacity=".08" stroke="#fff" stroke-opacity=".22"/><text x="24" y="27" fill="#c9d9ec" font-size="12" letter-spacing="2">LIQUID GLASS STUDY  /  GOOGLE SANS</text><text x="1260" y="27" text-anchor="end" fill="#c9d9ec" font-size="12" letter-spacing="2">SAMSUNG · ANDROID 16 · LINUX</text></g>
+<g transform="translate(78 802)"><rect width="1284" height="42" rx="21" fill="#edf3fa" fill-opacity=".08" stroke="#fff" stroke-opacity=".22"/><text x="24" y="27" fill="#c9d9ec" font-size="12" letter-spacing="2">LIQUID GLASS STUDY  /  GOOGLE SANS</text><text x="1260" y="27" text-anchor="end" fill="#c9d9ec" font-size="12" letter-spacing="2">SAMSUNG · ANDROID 16 · LINUX</text></g>
 </svg>
