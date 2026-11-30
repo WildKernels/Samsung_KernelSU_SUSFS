@@ -1,20 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
-<title id="t">Kernel build flow</title><desc id="d">Five monochrome stages in connected geometric shapes.</desc>
-<rect width="1200" height="360" fill="#fff"/>
-<g fill="#111">
-<circle cx="120" cy="150" r="90"/>
-<path d="M270 65H420Q445 65 445 90V210Q445 235 420 235H270Q245 235 245 210V90Q245 65 270 65Z"/>
-<path d="M510 65L600 65L665 150L600 235H510L445 150Z"/>
-<path d="M760 65Q850 65 850 150Q850 235 760 235Q670 235 670 150Q670 65 760 65Z"/>
-<path d="M930 65H1080L1140 150L1080 235H930L870 150Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+<title id="title">Kernel build flow</title>
+<desc id="desc">Five expressive monochrome silhouettes show the sequence source, patch, config, build and flash.</desc>
+<rect width="1200" height="380" fill="#fff"/>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+  <!-- circle -->
+  <circle cx="112" cy="147" r="82" fill="#111"/>
+  <text x="112" y="143" fill="#fff" font-size="19" font-weight="750" letter-spacing="1">SOURCE</text>
+  <text x="112" y="174" fill="#bbb" font-size="16">01</text>
+  <!-- arch -->
+  <path d="M252 226V119C252 67 287 38 339 38C391 38 426 67 426 119V226Z" fill="#dedede"/>
+  <text x="339" y="143" fill="#111" font-size="20" font-weight="750" letter-spacing="1">PATCH</text>
+  <text x="339" y="174" fill="#555" font-size="16">02</text>
+  <!-- gem -->
+  <path d="M516 51C548 51 563 70 586 70C610 70 630 51 662 68L706 119C723 139 717 165 699 182L633 246C613 265 584 265 564 246L498 182C478 163 475 139 492 119Z" fill="#111"/>
+  <text x="602" y="147" fill="#fff" font-size="20" font-weight="750" letter-spacing="1">CONFIG</text>
+  <text x="602" y="178" fill="#bbb" font-size="16">03</text>
+  <!-- flower -->
+  <path d="M846 48C879 48 891 77 887 99C912 85 943 99 941 129C968 143 967 177 940 191C943 220 912 237 887 220C872 248 836 248 821 220C794 237 763 220 766 191C738 177 738 143 766 129C763 99 794 85 821 99C817 77 829 48 846 48Z" fill="#dedede"/>
+  <text x="853" y="145" fill="#111" font-size="20" font-weight="750" letter-spacing="1">BUILD</text>
+  <text x="853" y="176" fill="#555" font-size="16">04</text>
+  <!-- pill -->
+  <path d="M1023 66H1102C1148 66 1173 100 1173 147C1173 194 1148 228 1102 228H1023C977 228 952 194 952 147C952 100 977 66 1023 66Z" fill="#111"/>
+  <text x="1062" y="143" fill="#fff" font-size="20" font-weight="750" letter-spacing="1">FLASH</text>
+  <text x="1062" y="174" fill="#bbb" font-size="16">05</text>
 </g>
-<g fill="#fff" font-family="Inter,Arial,sans-serif" text-anchor="middle" font-weight="700">
-<text x="120" y="145" font-size="22">SOURCE</text><text x="120" y="177" font-size="18">01</text>
-<text x="345" y="145" font-size="22">PATCH</text><text x="345" y="177" font-size="18">02</text>
-<text x="555" y="145" font-size="22">CONFIG</text><text x="555" y="177" font-size="18">03</text>
-<text x="760" y="145" font-size="22">BUILD</text><text x="760" y="177" font-size="18">04</text>
-<text x="1005" y="145" font-size="22">FLASH</text><text x="1005" y="177" font-size="18">05</text>
+<g stroke="#999" stroke-width="2" fill="none" stroke-linecap="round">
+  <path d="M196 147H232M442 147H474M720 147H746M950 147H966"/>
 </g>
-<g stroke="#777" stroke-width="2" fill="none"><path d="M210 150H245M445 150H445M665 150H670M850 150H870"/></g>
-<text x="600" y="310" text-anchor="middle" fill="#555" font-family="Inter,Arial,sans-serif" font-size="20">SM-S931B · SM-S931B-Oneui8 · BAZEL</text>
+<text x="600" y="326" text-anchor="middle" fill="#666" font-family="Inter,Arial,sans-serif" font-size="18" letter-spacing="1">SM-S931B  ·  SM-S931B-Oneui8  ·  BAZEL</text>
 </svg>
