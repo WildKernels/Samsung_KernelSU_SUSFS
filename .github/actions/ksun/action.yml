@@ -4,6 +4,9 @@ inputs:
  susfs:
   description: 'susfs'
   required: true
+ bakasu_branch:
+  description: 'BakaSU branch (main or dev)'
+  required: true
 
 runs:
   using: composite
@@ -12,7 +15,8 @@ runs:
       shell: bash
       run: |
         cd "$COMMON"
-        curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
+        BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
+        curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/${BAKASU_BRANCH}/kernel/setup.sh" | bash -s "${BAKASU_BRANCH}"
 
 
     - name: enable in defconfig
@@ -33,10 +37,12 @@ runs:
         KSU_DIR=$(find "$COMMON" -maxdepth 1 -type d \( -name "BakaSU" -o -name "KernelSU*" \) | head -n 1)
         cd "$KSU_DIR"
 
-        git fetch origin main 2>/dev/null || true
-        KSU_GIT_VERSION=$(git rev-list --count refs/remotes/origin/main 2>/dev/null || echo "1")
-        KSU_GIT_TAG=$(git describe --tags --abbrev=0 refs/remotes/origin/main 2>/dev/null || echo "v0.0.1")
-        KSU_COMMIT=$(git rev-parse --short refs/remotes/origin/main 2>/dev/null || echo "unknown")
+        BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
+        git fetch origin "$BAKASU_BRANCH" 2>/dev/null || true
+        BAKASU_REF="refs/remotes/origin/${BAKASU_BRANCH}"
+        KSU_GIT_VERSION=$(git rev-list --count "$BAKASU_REF" 2>/dev/null || echo "1")
+        KSU_GIT_TAG=$(git describe --tags --abbrev=0 "$BAKASU_REF" 2>/dev/null || echo "v0.0.1")
+        KSU_COMMIT=$(git rev-parse --short "$BAKASU_REF" 2>/dev/null || echo "unknown")
         KSU_VERSION=$((30700 + KSU_GIT_VERSION))
 
         cd kernel
