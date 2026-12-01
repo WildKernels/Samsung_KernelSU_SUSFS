@@ -1,0 +1,103 @@
+name: Build Samsung Kernel (BakaSU DEV)
+
+permissions:
+  contents: write
+  actions: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      lto:
+        description: "Choose LTO build"
+        required: true
+        type: choice
+        options:
+          - default
+          - thin
+          - full
+        default: default
+
+      ksun:
+        description: "BakaSU"
+        required: false
+        default: true
+        type: boolean
+
+      susfs:
+        description: "SUSFS"
+        required: false
+        default: true
+        type: boolean
+
+      nomount:
+        description: "NoMount"
+        required: false
+        default: true
+        type: boolean
+
+      bbg:
+        description: "BBG"
+        required: false
+        default: true
+        type: boolean
+
+      unicodefix:
+        description: "Unicode fix"
+        required: false
+        default: true
+        type: boolean
+
+      droidspace:
+        description: "Droidspaces"
+        required: false
+        default: true
+        type: boolean
+
+      ntsync:
+        description: "NTsync"
+        required: false
+        default: true
+        type: boolean
+
+      bbrv3:
+        description: "BBRv3"
+        required: false
+        default: true
+        type: boolean
+
+      ipv6_nat:
+        description: "IPv6_NAT & IP-SET"
+        required: false
+        default: true
+        type: boolean
+
+      optimization:
+        description: "Optimization patches"
+        required: false
+        default: true
+        type: boolean
+
+      ttl:
+        description: "TTL support"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  build-samsung-dev:
+    uses: ./.github/workflows/kernel-samsung.yml
+    secrets: inherit
+    with:
+      bakasu_branch: 'dev'
+      susfs: ${{ inputs.susfs }}
+      bbg: ${{ inputs.bbg }}
+      unicodefix: ${{ inputs.unicodefix }}
+      nomount: ${{ inputs.nomount }}
+      ksun: ${{ inputs.ksun }}
+      droidspace: ${{ inputs.droidspace }}
+      ntsync: ${{ inputs.ntsync }}
+      bbrv3: ${{ inputs.bbrv3 }}
+      ipv6_nat: ${{ inputs.ipv6_nat }}
+      optimization: ${{ inputs.optimization }}
+      ttl: ${{ inputs.ttl }}
+      lto: ${{ inputs.lto }}
