@@ -134,6 +134,10 @@ jobs:
           susfs: ${{ inputs.susfs }}
           bakasu_branch: ${{ inputs.bakasu_branch }}
         
+      - name: Add SUSFS
+        if: inputs.susfs == 'true'
+        uses: ./.github/actions/susfs-patches
+
       - name: Fix BakaSU DEV SUSFS supercall syntax
         if: inputs.bakasu_branch == 'dev' && inputs.susfs == 'true'
         shell: bash
@@ -156,9 +160,6 @@ jobs:
               raise SystemExit("Expected broken BakaSU DEV SUSFS block was not found; refusing to modify source.")
           PY
 
-      - name: Add SUSFS
-        if: inputs.susfs == 'true'
-        uses: ./.github/actions/susfs-patches
 
       - name: add nomount
         if: inputs.nomount == 'true'
