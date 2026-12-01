@@ -47,13 +47,23 @@ runs:
         KSU_GIT_VERSION=$(git rev-list --count "$BAKASU_REF" 2>/dev/null || echo "1")
         KSU_GIT_TAG=$(git describe --tags --abbrev=0 "$BAKASU_REF" 2>/dev/null || echo "v0.0.1")
         KSU_COMMIT=$(git rev-parse --short "$BAKASU_REF" 2>/dev/null || echo "unknown")
-        KSU_VERSION=$((30700 + KSU_GIT_VERSION))
+
+        if [[ "$BAKASU_BRANCH" == "dev" ]]; then
+          # DEV branch numbering is two revisions behind the generic fallback.
+          KSU_VERSION=$((30700 + KSU_GIT_VERSION - 2))
+        else
+          KSU_VERSION=$((30700 + KSU_GIT_VERSION))
+        fi
 
         cd kernel
         sed -i "s|^KSU_SRC :=.*|KSU_SRC := ${KSU_DIR}/kernel|" Kbuild || true
         sed -i "s|^KSU_SRC ?=.*|KSU_SRC := ${KSU_DIR}/kernel|" Kbuild || true
         sed -i "s/^KSU_VERSION_FALLBACK := .*/KSU_VERSION_FALLBACK := ${KSU_VERSION}/" Kbuild || true
         sed -i "s/^KSU_VERSION_TAG_FALLBACK := .*/KSU_VERSION_TAG_FALLBACK := ${KSU_GIT_TAG}/" Kbuild || true
+
+        if [[ "$BAKASU_BRANCH" == "dev" ]]; then
+          sed -i 's/expr 30000 + $(KSU_LOCAL_VERSION) + 700/expr 30000 + $(KSU_LOCAL_VERSION) + 698/' Kbuild
+        fi
 
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> $GITHUB_ENV
         echo "KSU_VERSION=$KSU_VERSION" >> $GITHUB_ENV
