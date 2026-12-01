@@ -207,6 +207,8 @@ jobs:
          
       - name: Change Kernel Name and clean dirty
         uses: ./.github/actions/kernel-name
+        with:
+          bakasu_branch: ${{ inputs.bakasu_branch }}
 
       - name: remove protected exports
         uses: ./.github/actions/abi-export
@@ -227,7 +229,12 @@ jobs:
 
       - name: Mark BakaSU DEV artifacts
         if: inputs.bakasu_branch == 'dev'
-        run: echo "FILE_NAME=${FILE_NAME}-BakaSU-DEV" >> $GITHUB_ENV
+        run: echo "FILE_NAME=${FILE_NAME}-BakaSU-dev" >> $GITHUB_ENV
+
+      - name: Resolve final artifact name
+        id: artifact_name
+        shell: bash
+        run: echo "name=$FILE_NAME" >> "$GITHUB_OUTPUT"
 
       - name: configure LTO
         uses: ./.github/actions/lto
@@ -244,7 +251,7 @@ jobs:
         id: upload_ak3
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ env.FILE_NAME }}-AnyKernel3
+          name: ${{ steps.artifact_name.outputs.name }}-AnyKernel3
           path: |
             ./AnyKernel3/**
           compression-level: 9
@@ -286,7 +293,7 @@ jobs:
           echo "# Kernel Build Summary" > build_summary.md
           
           # Add build variant header
-          echo "## ${{ env.FILE_NAME }}" >> build_summary.md
+          echo "## ${{ steps.artifact_name.outputs.name }}" >> build_summary.md
           
           # Add build info
           echo "## Build Information" >> build_summary.md
@@ -338,11 +345,11 @@ jobs:
           else
             AK3_STATUS="❌"
           fi
-          echo "- **AnyKernel3**: $AK3_STATUS ${{ env.FILE_NAME }}-AnyKernel3" >> build_summary.md
+          echo "- **AnyKernel3**: $AK3_STATUS ${{ steps.artifact_name.outputs.name }}-AnyKernel3" >> build_summary.md
 
           echo "### Misc (uploaded files)" >> build_summary.md
           FILES_PRESENT=0
-          for f in "${{ env.FILE_NAME }}-Image" "${{ env.FILE_NAME }}-Image.gz" "${{ env.FILE_NAME }}-Image.lz4" "${{ env.FILE_NAME }}-boot.img" "${{ env.FILE_NAME }}-boot-gz.img" "${{ env.FILE_NAME }}-boot-lz4.img"; do
+          for f in "${{ steps.artifact_name.outputs.name }}-Image" "${{ steps.artifact_name.outputs.name }}-Image.gz" "${{ steps.artifact_name.outputs.name }}-Image.lz4" "${{ steps.artifact_name.outputs.name }}-boot.img" "${{ steps.artifact_name.outputs.name }}-boot-gz.img" "${{ steps.artifact_name.outputs.name }}-boot-lz4.img"; do
             if [ -f "$f" ]; then FILES_PRESENT=$((FILES_PRESENT+1)); fi
           done
           if [ "$FILES_PRESENT" -gt 0 ]; then
@@ -350,10 +357,10 @@ jobs:
           else
             MISC_STATUS="❌"
           fi
-          echo "- **Set**: $MISC_STATUS ${{ env.FILE_NAME }}-Misc" >> build_summary.md
+          echo "- **Set**: $MISC_STATUS ${{ steps.artifact_name.outputs.name }}-Misc" >> build_summary.md
           if [ "$MISC_STATUS" = "✅" ]; then
             echo "  Included:" >> build_summary.md
-            for f in "${{ env.FILE_NAME }}-Image" "${{ env.FILE_NAME }}-Image.gz" "${{ env.FILE_NAME }}-Image.lz4" "${{ env.FILE_NAME }}-boot.img" "${{ env.FILE_NAME }}-boot-gz.img" "${{ env.FILE_NAME }}-boot-lz4.img"; do
+            for f in "${{ steps.artifact_name.outputs.name }}-Image" "${{ steps.artifact_name.outputs.name }}-Image.gz" "${{ steps.artifact_name.outputs.name }}-Image.lz4" "${{ steps.artifact_name.outputs.name }}-boot.img" "${{ steps.artifact_name.outputs.name }}-boot-gz.img" "${{ steps.artifact_name.outputs.name }}-boot-lz4.img"; do
               if [ -f "$f" ]; then
                 echo "  - $f" >> build_summary.md
               fi
@@ -361,7 +368,7 @@ jobs:
           fi
 
           echo "### Diagnostics" >> build_summary.md
-          echo "- **Rejected Patches**: ${{ env.FILE_NAME }}-Rejected-Patches" >> build_summary.md
+          echo "- **Rejected Patches**: ${{ steps.artifact_name.outputs.name }}-Rejected-Patches" >> build_summary.md
           if [ -f patch-rejects/index.txt ]; then
             if [ -s patch-rejects/index.txt ]; then
               echo "  Rejected files:" >> build_summary.md
