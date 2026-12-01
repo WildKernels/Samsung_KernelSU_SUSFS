@@ -144,8 +144,8 @@ jobs:
 
           path = Path(sys.argv[1])
           source = path.read_text()
-          broken = "return ksu_handle_susfs_cmd(cmd, arg);\\n#endif\\n    return 0;"
-          fixed = "return ksu_handle_susfs_cmd(cmd, arg);\\n    }\\n#endif\\n    return 0;"
+          broken = "return ksu_handle_susfs_cmd(cmd, arg);\n#endif\n    return 0;"
+          fixed = "return ksu_handle_susfs_cmd(cmd, arg);\n    }\n#endif\n    return 0;"
 
           if fixed in source:
               print("BakaSU DEV supercall block is already fixed.")
