@@ -15,6 +15,10 @@ on:
       susfs:
         required: true
         type: string
+      bakasu_branch:
+        required: false
+        type: string
+        default: 'main'
       bbg:
         required: true
         type: string
@@ -128,6 +132,7 @@ jobs:
         uses: ./.github/actions/ksun
         with:
           susfs: ${{ inputs.susfs }}
+          bakasu_branch: ${{ inputs.bakasu_branch }}
         
       - name: Add SUSFS
         if: inputs.susfs == 'true'
