@@ -10,6 +10,10 @@ on:
       susfs:
         required: true
         type: string
+      bakasu_branch:
+        required: false
+        type: string
+        default: 'main'
       bbg:
         required: true
         type: string
@@ -61,6 +65,7 @@ jobs:
       branch: ${{ matrix.branch }}
       build_type: ${{ matrix.build_type }}
       susfs: ${{ inputs.susfs }}
+      bakasu_branch: ${{ inputs.bakasu_branch }}
       bbg: ${{ inputs.bbg }}
       unicodefix: ${{ inputs.unicodefix }}
       nomount: ${{ inputs.nomount }}
