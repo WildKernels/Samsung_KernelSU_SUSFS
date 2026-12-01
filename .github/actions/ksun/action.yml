@@ -24,6 +24,10 @@ runs:
       run: |
          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
 
+         if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-str CONFIG_KSU_FULL_NAME_FORMAT "BakaSU dev (%COMMIT_SHA%)"
+         fi
+
          if [[ ${{ inputs.susfs }} == 'true' ]]; then
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_KDP
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_RKP
