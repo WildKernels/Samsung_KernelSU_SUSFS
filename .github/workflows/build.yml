@@ -202,6 +202,10 @@ jobs:
          ttl: ${{ inputs.ttl }}
          unicodefix: ${{ inputs.unicodefix }}
 
+      - name: Mark BakaSU DEV artifacts
+        if: inputs.bakasu_branch == 'dev'
+        run: echo "FILE_NAME=${FILE_NAME}-BakaSU-DEV" >> $GITHUB_ENV
+
       - name: configure LTO
         uses: ./.github/actions/lto
         
