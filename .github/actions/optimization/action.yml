@@ -87,3 +87,50 @@ runs:
      patch -p1 < "$KERNEL_PATCHES/common/silence_system_logspam.patch"
      echo "Patching use_unlikely_wrap_cpufreq.patch"
      patch -p1 < "$KERNEL_PATCHES/common/use_unlikely_wrap_cpufreq.patch"
+
+  - name: add some optimization configs to defconfig
+    shell: bash
+    run: |
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HZ_100
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_250
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_300
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_1000
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-val CONFIG_HZ 100
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NO_HZ_IDLE
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_WQ_POWER_EFFICIENT_DEFAULT
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_RCU_NOCB_CPU
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_RCU_LAZY
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_RCU_LAZY_DEFAULT_OFF
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_SUSPEND_SKIP_SYNC
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_PM_AUTOSLEEP
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_PM_WAKELOCKS
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ENERGY_MODEL
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_CPU_IDLE_GOV_TEO
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ARM_PSCI_CPUIDLE
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ARM_PSCI_CPUIDLE_DOMAIN
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_LRU_GEN
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_LRU_GEN_ENABLED
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_LRU_GEN_STATS
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_TRANSPARENT_HUGEPAGE
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_TRANSPARENT_HUGEPAGE_MADVISE
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_CRYPTO_ZSTD
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_F2FS_FS_COMPRESSION
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_F2FS_FS_ZSTD
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_F2FS_FS_LZ4
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_F2FS_FS_LZ4HC
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_INPUT_JOYDEV
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_INPUT_JOYSTICK
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_JOYSTICK_XPAD
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_JOYSTICK_XPAD_FF
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_JOYSTICK_XPAD_LEDS
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HID_PLAYSTATION
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_PLAYSTATION_FF
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HID_NINTENDO
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NINTENDO_FF
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HID_SONY
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_SONY_FF
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HID_MICROSOFT
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HID_STEAM
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_USB_CONFIGFS_F_HID
+     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_USB_CONFIGFS_MASS_STORAGE
