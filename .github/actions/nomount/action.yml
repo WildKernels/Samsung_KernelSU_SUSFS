@@ -48,5 +48,39 @@ runs:
 
         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NOMOUNT
 
-        echo "NoMount Suite Prism engine integrated. Note: hookless upstream integration does not include the optional _ghost/_pathhide cloaks."
+        # Verify both upstream NoMount hooks landed inside their intended functions.
+        python3 - "$COMMON/fs/proc/task_mmu.c" "$COMMON/fs/xattr.c" <<'PY'
+        from pathlib import Path
+        import sys
+
+        def function_body(source: str, signature: str) -> str:
+            start = source.find(signature)
+            if start < 0:
+                raise SystemExit(f"Missing function signature: {signature}")
+            brace = source.find("{", start)
+            if brace < 0:
+                raise SystemExit(f"Missing function body: {signature}")
+            depth = 0
+            for pos in range(brace, len(source)):
+                if source[pos] == "{":
+                    depth += 1
+                elif source[pos] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return source[brace:pos + 1]
+            raise SystemExit(f"Unclosed function body: {signature}")
+
+        task_mmu = Path(sys.argv[1]).read_text()
+        xattr = Path(sys.argv[2]).read_text()
+        checks = [
+            ("show_map_vma", function_body(task_mmu, "show_map_vma("), "vfs_map_meta_override("),
+            ("vfs_getxattr", function_body(xattr, "vfs_getxattr("), "nm_inode_hidden_from_caller("),
+        ]
+        for name, body, hook in checks:
+            if hook not in body:
+                raise SystemExit(f"NoMount verification failed: {hook} is not inside {name}()")
+            print(f"Verified {hook} inside {name}()")
+        PY
+
+        echo "NoMount Suite Prism engine integrated and verified. Note: upstream hookless integration does not include optional _ghost/_pathhide cloaks."
 
