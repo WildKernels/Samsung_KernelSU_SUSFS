@@ -260,25 +260,6 @@ jobs:
             ./AnyKernel3/**
           compression-level: 9
       
-      - name: Download matching NoMount Suite metamodule
-        if: inputs.nomount == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -fL --retry 3 --retry-all-errors \
-            "https://github.com/Bouteillepleine/NoMount-Suite/releases/download/v1.3.220/00_NoMount-Module-v1.3.220.zip" \
-            -o "$GITHUB_WORKSPACE/00_NoMount-Module-v1.3.220.zip"
-          test -s "$GITHUB_WORKSPACE/00_NoMount-Module-v1.3.220.zip"
-          echo "Downloaded the matching NoMount Suite v1.3.220 metamodule."
-
-      - name: Upload NoMount Suite metamodule
-        if: inputs.nomount == 'true'
-        uses: actions/upload-artifact@v6
-        with:
-          name: NoMount-Suite-v1.3.220-Metamodule
-          path: ./00_NoMount-Module-v1.3.220.zip
-          compression-level: 0
-
       - name: Scan and collect patch rejects
         if: ${{ always() }}
         run: |
