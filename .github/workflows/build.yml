@@ -134,13 +134,17 @@ jobs:
           susfs: ${{ inputs.susfs }}
           bakasu_branch: ${{ inputs.bakasu_branch }}
         
-      - name: Add NoMount Suite (Prism)
-        if: inputs.nomount == 'true'
-        uses: ./.github/actions/nomount
-
+      # Apply SUSFS first: its GKI patch is anchored to the pristine task_mmu.c.
+      # NoMount's task_mmu.c hunk is then applied on top of the SUSFS result.
+      # Both patches are still required to apply; the reject scanner below fails
+      # the job if either integration leaves a .rej file.
       - name: Add SUSFS
         if: inputs.susfs == 'true'
         uses: ./.github/actions/susfs-patches
+
+      - name: Add NoMount Suite (Prism)
+        if: inputs.nomount == 'true'
+        uses: ./.github/actions/nomount
 
       - name: Fix BakaSU DEV SUSFS supercall syntax
         if: inputs.bakasu_branch == 'dev' && inputs.susfs == 'true'
