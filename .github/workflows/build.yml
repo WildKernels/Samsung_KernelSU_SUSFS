@@ -305,6 +305,22 @@ jobs:
             done
           fi
 
+      - name: Upload rejected patch diagnostics
+        if: ${{ always() && env.REJ_COUNT != '0' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.artifact_name.outputs.name }}-Rejected-Patches
+          path: ./patch-rejects/**
+          if-no-files-found: error
+          compression-level: 6
+
+      - name: Fail build when any patch was rejected
+        if: ${{ always() && env.REJ_COUNT != '0' }}
+        shell: bash
+        run: |
+          echo "::error::One or more patches were rejected. See the Rejected-Patches artifact; refusing to report a clean build."
+          exit 1
+
       - name: Generate Build Summary
         if: ${{ always() }}
         run: |
