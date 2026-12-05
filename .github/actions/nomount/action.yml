@@ -26,7 +26,63 @@ runs:
         set -euo pipefail
         cd "$COMMON"
 
-        patch -p1 --fuzz=0 --batch < "$NOMOUNT_SUITE_DIR/hookless/patches/nomount_kernel_integration.patch"
+        # Apply the upstream integration. SUSFS and NoMount both modify
+        # show_map_vma() in task_mmu.c, so the upstream context hunk for that
+        # file is expected to need a semantic merge on SUSFS-enabled builds.
+        # Keep every other upstream hunk strict and verify the one merged hunk.
+        set +e
+        patch -p1 --fuzz=0 --batch \
+          --reject-file="$RUNNER_TEMP/nomount-kernel-integration.rej" \
+          < "$NOMOUNT_SUITE_DIR/hookless/patches/nomount_kernel_integration.patch"
+        PATCH_STATUS=$?
+        set -e
+
+        if [ -f "$RUNNER_TEMP/nomount-kernel-integration.rej" ]; then
+          python3 - "$RUNNER_TEMP/nomount-kernel-integration.rej" "$COMMON" <<'PY'
+        from pathlib import Path
+        import sys
+
+        reject = Path(sys.argv[1]).read_text()
+        root = Path(sys.argv[2])
+        if reject.count("@@") != 1 or "vfs_map_meta_override(" not in reject or "task_mmu.c" not in reject:
+            raise SystemExit("NoMount upstream patch had unexpected rejects; refusing to continue")
+        required = {
+            "fs/Kconfig": "config NOMOUNT",
+            "fs/Makefile": "nomount.o",
+            "fs/xattr.c": "nm_inode_hidden_from_caller(",
+        }
+        for rel, needle in required.items():
+            source = (root / rel).read_text()
+            if needle not in source:
+                raise SystemExit(f"Expected NoMount upstream change missing from {rel}: {needle}")
+        print("Verified the sole upstream reject is the overlapping task_mmu.c hook; other upstream hunks applied.")
+        PY
+          python3 - "$COMMON/fs/proc/task_mmu.c" <<'PY'
+        from pathlib import Path
+        import sys
+
+        path = Path(sys.argv[1])
+        source = path.read_text()
+        marker = "#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT\n\t}"
+        hook = """#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+        #ifdef CONFIG_NOMOUNT
+                { extern void vfs_map_meta_override(const struct inode *,
+                                                          dev_t *, unsigned long *);
+                  vfs_map_meta_override(inode, &dev, &ino); }
+        #endif
+        \t}"""
+        if source.count("vfs_map_meta_override("):
+            raise SystemExit("NoMount task_mmu hook already exists; refusing duplicate insertion")
+        if source.count(marker) != 1:
+            raise SystemExit("Could not uniquely locate SUSFS show_map_vma metadata block")
+        path.write_text(source.replace(marker, hook, 1))
+        print("Merged NoMount metadata hook after SUSFS inode metadata handling.")
+        PY
+          rm -f "$RUNNER_TEMP/nomount-kernel-integration.rej"
+        elif [ "$PATCH_STATUS" -ne 0 ]; then
+          echo "::error::NoMount upstream integration patch failed without a recognized merge reject"
+          exit "$PATCH_STATUS"
+        fi
 
         case "$KERNEL_VER" in
           4.9|5.4)
