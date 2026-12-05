@@ -44,7 +44,7 @@ runs:
 
         reject = Path(sys.argv[1]).read_text()
         root = Path(sys.argv[2])
-        if reject.count("@@") != 1 or "vfs_map_meta_override(" not in reject or "task_mmu.c" not in reject:
+        if reject.count("@@ -") != 1 or "vfs_map_meta_override(" not in reject or "task_mmu.c" not in reject:
             raise SystemExit("NoMount upstream patch had unexpected rejects; refusing to continue")
         required = {
             "fs/Kconfig": "config NOMOUNT",
