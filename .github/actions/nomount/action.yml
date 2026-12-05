@@ -109,28 +109,44 @@ runs:
         from pathlib import Path
         import sys
 
-        def function_body(source: str, signature: str) -> str:
-            start = source.find(signature)
-            if start < 0:
-                raise SystemExit(f"Missing function signature: {signature}")
-            brace = source.find("{", start)
-            if brace < 0:
-                raise SystemExit(f"Missing function body: {signature}")
-            depth = 0
-            for pos in range(brace, len(source)):
-                if source[pos] == "{":
-                    depth += 1
-                elif source[pos] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        return source[brace:pos + 1]
-            raise SystemExit(f"Unclosed function body: {signature}")
+        def function_body(source: str, signature: str, hook: str) -> str:
+            # A C function name can occur in prototypes or call sites before
+            # its definition. Walk every occurrence and accept only the
+            # function body that actually contains the expected integration hook.
+            cursor = 0
+            while True:
+                start = source.find(signature, cursor)
+                if start < 0:
+                    break
+                brace = source.find("{", start)
+                if brace < 0:
+                    break
+                # A semicolon before the opening brace means this occurrence
+                # was a declaration/call, not the function definition.
+                if ";" in source[start:brace]:
+                    cursor = start + len(signature)
+                    continue
+                depth = 0
+                for pos in range(brace, len(source)):
+                    if source[pos] == "{":
+                        depth += 1
+                    elif source[pos] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            body = source[brace:pos + 1]
+                            if hook in body:
+                                return body
+                            break
+                cursor = start + len(signature)
+            raise SystemExit(
+                f"Missing {signature}() definition containing required hook {hook}"
+            )
 
         task_mmu = Path(sys.argv[1]).read_text()
         xattr = Path(sys.argv[2]).read_text()
         checks = [
-            ("show_map_vma", function_body(task_mmu, "show_map_vma("), "vfs_map_meta_override("),
-            ("vfs_getxattr", function_body(xattr, "vfs_getxattr("), "nm_inode_hidden_from_caller("),
+            ("show_map_vma", function_body(task_mmu, "show_map_vma(", "vfs_map_meta_override("), "vfs_map_meta_override("),
+            ("vfs_getxattr", function_body(xattr, "vfs_getxattr(", "nm_inode_hidden_from_caller("), "nm_inode_hidden_from_caller("),
         ]
         for name, body, hook in checks:
             if hook not in body:
