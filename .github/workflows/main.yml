@@ -335,13 +335,15 @@ jobs:
             done
           fi
 
-          suite_zip=$(find ./downloaded-artifacts -type f -name '00_NoMount-Module-v1.3.220.zip' -print -quit)
-          if [ -n "$suite_zip" ]; then
-            echo "Uploading matching NoMount Suite metamodule..."
-            gh release upload ${{ env.NEW_TAG }} "$suite_zip"
-          else
-            echo "No NoMount Suite metamodule artifact found; kernel-only release will not be published as complete."
-            exit 1
+          if [ "${{ inputs.nomount }}" = "true" ]; then
+            suite_zip=$(find ./downloaded-artifacts -type f -name '00_NoMount-Module-v1.3.220.zip' -print -quit)
+            if [ -n "$suite_zip" ]; then
+              echo "Uploading matching NoMount Suite metamodule..."
+              gh release upload ${{ env.NEW_TAG }} "$suite_zip"
+            else
+              echo "No NoMount Suite metamodule artifact found; refusing to publish an incomplete release."
+              exit 1
+            fi
           fi
             
 #      - name: Send Telegram Notification
