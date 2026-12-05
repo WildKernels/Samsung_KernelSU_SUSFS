@@ -1,16 +1,52 @@
-name: add nomount
-description: add and configure nomount
+name: add NoMount Suite (Prism)
+description: integrate the pinned NoMount Suite kernel engine and enable it in defconfig
 
 runs:
   using: composite
   steps:
-   - name: run setup script
-     shell: bash
-     run: |
-      cd "$COMMON"
-      curl https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh | bash -
+    - name: Fetch pinned NoMount Suite sources
+      shell: bash
+      run: |
+        set -euo pipefail
+        SUITE_REPO="https://github.com/Bouteillepleine/NoMount-Suite.git"
+        SUITE_COMMIT="556ffdf5a6f08cb9d7684e52a2db233c5609550e"
+        SUITE_DIR="$RUNNER_TEMP/NoMount-Suite"
 
-   - name: add to defconfig
-     shell: bash
-     run: |
-      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NOMOUNT
+        git init "$SUITE_DIR"
+        git -C "$SUITE_DIR" remote add origin "$SUITE_REPO"
+        git -C "$SUITE_DIR" fetch --depth=1 origin "$SUITE_COMMIT"
+        git -C "$SUITE_DIR" checkout --detach FETCH_HEAD
+
+        test "$(git -C "$SUITE_DIR" rev-parse HEAD)" = "$SUITE_COMMIT"
+        echo "NOMOUNT_SUITE_DIR=$SUITE_DIR" >> "$GITHUB_ENV"
+
+    - name: Apply NoMount Suite kernel integration (strict, no fuzz)
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$COMMON"
+
+        patch -p1 --fuzz=0 --batch < "$NOMOUNT_SUITE_DIR/hookless/patches/nomount_kernel_integration.patch"
+
+        case "$KERNEL_VER" in
+          4.9|5.4)
+            FIONREAD_PATCH="$NOMOUNT_SUITE_DIR/hookless/patches/nomount_fionread_file_ioctl.patch"
+            ;;
+          5.10|5.15|6.1|6.6|6.12|6.18)
+            FIONREAD_PATCH="$NOMOUNT_SUITE_DIR/hookless/patches/nomount_fionread_do_vfs_ioctl.patch"
+            ;;
+          *)
+            echo "::error::NoMount Suite has no verified FIONREAD patch variant for kernel $KERNEL_VER"
+            exit 1
+            ;;
+        esac
+
+        patch -p1 --fuzz=0 --batch < "$FIONREAD_PATCH"
+
+        install -m 0644 "$NOMOUNT_SUITE_DIR/hookless/src/nomount.c" fs/nomount.c
+        install -m 0644 "$NOMOUNT_SUITE_DIR/hookless/src/nomount.h" fs/nomount.h
+
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NOMOUNT
+
+        echo "NoMount Suite Prism engine integrated. Note: hookless upstream integration does not include the optional _ghost/_pathhide cloaks."
+
