@@ -145,6 +145,31 @@ runs:
           echo "Added page_size_compat.h include to fs/proc/task_mmu.c"
         fi
        
+   - name: Fix SUSFS kallsyms prefix iterator declaration
+     shell: bash
+     run: |
+       set -euo pipefail
+       python3 - "$COMMON/scripts/kallsyms.c" <<'PY'
+       from pathlib import Path
+       import sys
+
+       path = Path(sys.argv[1])
+       source = path.read_text()
+       broken = "for (p = ksu_susfs_prefixes; *p; p++)"
+       fixed = "for (const char **p = ksu_susfs_prefixes; *p; p++)"
+       count = source.count(broken)
+       if count == 1:
+           path.write_text(source.replace(broken, fixed, 1))
+           print("Fixed SUSFS kallsyms iterator: declared the prefix pointer in the for initializer.")
+       elif count == 0 and fixed in source:
+           print("SUSFS kallsyms prefix iterator is already declared correctly.")
+       else:
+           raise SystemExit(
+               f"Expected exactly one undeclared SUSFS prefix iterator, found {count}; "
+               "refusing to modify scripts/kallsyms.c."
+           )
+       PY
+
    - name: undo namespace.c fake patch since trace/hooks/blk.h doesn't exist in kernel
      if: ${{ !contains(env.BRANCH, 'LOS') }}
      shell: bash
