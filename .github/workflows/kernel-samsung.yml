@@ -55,11 +55,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - branch: "SM-S938B-Oneui9"
+            build_type: "Bazel"
           - branch: "SM-S938B-Oneui8.5"
             build_type: "Bazel"
           - branch: "SM-S938B-Oneui7"
             build_type: "Bazel"
           - branch: "SM-S936N-Oneui7"
+            build_type: "Bazel"
+          - branch: "SM-S931B-Oneui9"
             build_type: "Bazel"
           - branch: "SM-S931B-Oneui8.5"
             build_type: "Bazel"
@@ -74,6 +78,8 @@ jobs:
           - branch: "SM-A566B-Oneui7"
             build_type: "Bazel"
           - branch: "SM-A146P-Oneui7-Mediatek"
+            build_type: "Bazel"
+          - branch: "SM-A366B-Oneui7"
             build_type: "Bazel"
           - branch: "SM-S928B-Oneui9"
             build_type: "Bazel"
@@ -136,6 +142,8 @@ jobs:
           - branch: "SM-F946N-Oneui7"
             build_type: "Bazel"
           - branch: "SM-F946B-Oneui8"
+            build_type: "Bazel"
+          - branch: "SM-S916B-Oneui9"
             build_type: "Bazel"
           - branch: "SM-S916B-Oneui8.5"
             build_type: "Bazel"
