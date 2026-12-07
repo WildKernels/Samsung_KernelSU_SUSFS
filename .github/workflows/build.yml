@@ -34,6 +34,9 @@ on:
       droidspace:
         required: true
         type: string
+      usb-arsenal:
+        required: true
+        type: string
       ntsync:
         required: true
         type: string
@@ -168,6 +171,10 @@ jobs:
       - name: Add droidspace support
         if: inputs.droidspace == 'true'
         uses: ./.github/actions/droidspaces
+
+      - name: Add usb-arsenal support
+        if: inputs.usb-arsenal == 'true'
+        uses: ./.github/actions/usb-arsenal
 
       - name: Add ntsync
         if: inputs.ntsync == 'true'
