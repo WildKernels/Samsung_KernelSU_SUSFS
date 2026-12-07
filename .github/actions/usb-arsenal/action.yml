@@ -43,6 +43,7 @@ runs:
        patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
        patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
        patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
+      fi
 
    - name: add configs to defconfig
      shell: bash
