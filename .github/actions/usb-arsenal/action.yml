@@ -9,40 +9,40 @@ runs:
      run: |
       git clone https://github.com/ravindu644/USB-Arsenal.git
 
-      USB-ARSENAL="$ROOT/USB-Arsenal"
-      echo "USB-ARSENAL=$USB-ARSENAL" >> $GITHUB_ENV
+      USB_ARSENAL="$ROOT/USB-Arsenal"
+      echo "USB_ARSENAL=$USB_ARSENAL" >> $GITHUB_ENV
 
    - name: apply patches
      shell: bash
      run: |
       cd "$COMMON"
       if [[ $KERNEL_VER != 5.15 ]]; then
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0003*.patch
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
-       if [[ -f "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch ]]; then
-        patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
-       elif [[ -f "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch ]]; then
-        patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0003*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
+       if [[ -f "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch ]]; then
+        patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
+       elif [[ -f "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch ]]; then
+        patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
        fi
       else
-       if patch -p1 --dry-run < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch; then
-         patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
+       if patch -p1 --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch; then
+         patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
        else
          echo "Primary patch failed, applying fallback patch..."
-         patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0001*.patch
+         patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0001*.patch
        fi
-       if patch -p1 --dry-run < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch; then
-         patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
+       if patch -p1 --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch; then
+         patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
        else
          echo "Primary patch failed, applying fallback patch..."
-         patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0002*.patch
-         patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0003*.patch
+         patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0002*.patch
+         patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0003*.patch
        fi
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
-       patch -p1 < "USB-ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
+       patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
 
    - name: add configs to defconfig
      shell: bash
