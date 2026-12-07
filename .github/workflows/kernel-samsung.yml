@@ -29,6 +29,9 @@ on:
       droidspace:
         required: true
         type: string
+      usb-arsenal:
+        required: true
+        type: string
       ntsync:
         required: true
         type: string
@@ -221,6 +224,7 @@ jobs:
       root_flavor: ${{ inputs.root_flavor }}
       root_commit: ${{ inputs.root_commit }}
       droidspace: ${{ inputs.droidspace }}
+      usb-arsenal: ${{ inputs.usb-arsenal }}
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
