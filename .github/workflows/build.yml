@@ -19,6 +19,10 @@ on:
         required: false
         type: string
         default: 'main'
+      bakasu_commit:
+        required: false
+        type: string
+        default: ''
       bbg:
         required: true
         type: boolean
@@ -149,6 +153,7 @@ jobs:
         with:
           susfs: ${{ inputs.susfs }}
           bakasu_branch: ${{ inputs.bakasu_branch }}
+          bakasu_commit: ${{ inputs.bakasu_commit }}
         
       # SUSFS is applied independently. Original NoMount adds its own fs/nomount
       # source tree and Kconfig/Makefile entries; it does not patch task_mmu.c.
