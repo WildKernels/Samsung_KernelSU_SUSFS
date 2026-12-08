@@ -66,11 +66,19 @@ runs:
 
             if [[ -n "$BAZEL_IMAGE" && -s "$BAZEL_IMAGE" && -f build.log ]] \
               && grep -Eq 'Build completed successfully' build.log; then
-              echo "::warning::Ignoring only the wrapper's post-build output-directory check; Bazel completed and produced: $BAZEL_IMAGE"
+              echo "::warning::Ignoring the Samsung wrapper's post-build failure only because Bazel completed and produced: $BAZEL_IMAGE"
             else
               echo "::error::S25 Bazel build did not produce a fresh kernel Image with a successful Bazel completion marker."
               exit "$BUILD_STATUS"
             fi
+          fi
+
+          # Samsung's wrapper can report a KMI/sublevel mismatch for the
+          # sun_perf vs kernel_aarch64 targets even after the kernel Image
+          # has been built. Keep the original diagnostic visible, but do not
+          # make this diagnostic alone a reason to stop the S25 packaging flow.
+          if [[ -f build.log ]] && grep -Eq 'KMI or sublevel mismatch|Unrecognized kernel release' build.log; then
+            echo "::warning::KMI mismatch was reported above and is being treated as non-fatal for the S25 Image/AnyKernel3 packaging flow."
           fi
         elif [[ "$KERNEL_VER" == 6.* ]]; then
           test -f build_kernel_GKI.sh
