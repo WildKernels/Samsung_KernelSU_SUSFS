@@ -152,17 +152,17 @@ jobs:
             echo "> Flash only on the exact supported model and firmware family. Keep a stock boot image and a recovery path."
             echo
             echo "## Included components"
-            [[ "$BAKASU_ENABLED" == "true" ]] && echo "- BakaSU (built-in kernel root)"
-            [[ "$SUSFS_ENABLED" == "true" ]] && echo "- SUSFS inline hooks"
-            [[ "$NOMOUNT_ENABLED" == "true" ]] && echo "- Original NoMount v2.3.1 (kernel engine and separate metamodule ZIP)"
-            [[ "$BBG_ENABLED" == "true" ]] && echo "- Baseband Guard"
-            [[ "$UNICODE_ENABLED" == "true" ]] && echo "- Unicode path fix"
-            [[ "$DROIDSPACES_ENABLED" == "true" ]] && echo "- DroidSpaces kernel support"
-            [[ "$NTSYNC_ENABLED" == "true" ]] && echo "- NTSync"
-            [[ "$BBRV3_ENABLED" == "true" ]] && echo "- BBRv3 and related queue disciplines"
-            [[ "$IPV6_NAT_ENABLED" == "true" ]] && echo "- IPSet and IPv6 NAT"
-            [[ "$TTL_ENABLED" == "true" ]] && echo "- TTL target support"
-            [[ "$OPTIMIZATION_ENABLED" == "true" ]] && echo "- Device-compatible kernel patch set"
+            if [[ "$BAKASU_ENABLED" == "true" ]]; then echo "- BakaSU (built-in kernel root)"; fi
+            if [[ "$SUSFS_ENABLED" == "true" ]]; then echo "- SUSFS inline hooks"; fi
+            if [[ "$NOMOUNT_ENABLED" == "true" ]]; then echo "- Original NoMount v2.3.1 (kernel engine and separate metamodule ZIP)"; fi
+            if [[ "$BBG_ENABLED" == "true" ]]; then echo "- Baseband Guard"; fi
+            if [[ "$UNICODE_ENABLED" == "true" ]]; then echo "- Unicode path fix"; fi
+            if [[ "$DROIDSPACES_ENABLED" == "true" ]]; then echo "- DroidSpaces kernel support"; fi
+            if [[ "$NTSYNC_ENABLED" == "true" ]]; then echo "- NTSync"; fi
+            if [[ "$BBRV3_ENABLED" == "true" ]]; then echo "- BBRv3 and related queue disciplines"; fi
+            if [[ "$IPV6_NAT_ENABLED" == "true" ]]; then echo "- IPSet and IPv6 NAT"; fi
+            if [[ "$TTL_ENABLED" == "true" ]]; then echo "- TTL target support"; fi
+            if [[ "$OPTIMIZATION_ENABLED" == "true" ]]; then echo "- Device-compatible kernel patch set"; fi
             echo
             echo "LTO selection: $LTO_MODE (GKI 6.6 build uses the source default)."
             echo
