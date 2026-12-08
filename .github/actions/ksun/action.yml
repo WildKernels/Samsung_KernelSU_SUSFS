@@ -1,70 +1,90 @@
 name: Set up BakaSU
-description: download and set up BakaSU into the kernel source
+description: integrate the pinned BakaSU revision into the kernel source
+
 inputs:
- susfs:
-  description: 'susfs'
-  required: true
- bakasu_branch:
-  description: 'BakaSU branch (main or dev)'
-  required: true
+  susfs:
+    description: Enable SUSFS inline hooks
+    required: true
+  bakasu_branch:
+    description: BakaSU branch (main or dev)
+    required: true
 
 runs:
   using: composite
   steps:
-    - name: Setup BakaSU
+    - name: Fetch and integrate pinned BakaSU
       shell: bash
       run: |
-        cd "$COMMON"
+        set -euo pipefail
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
+
         BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
-        curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/${BAKASU_BRANCH}/kernel/setup.sh" | bash -s "${BAKASU_BRANCH}"
+        case "$BAKASU_BRANCH" in
+          main) BAKASU_COMMIT="$BAKASU_MAIN_COMMIT" ;;
+          dev)  BAKASU_COMMIT="$BAKASU_DEV_COMMIT" ;;
+          *) echo "::error::Unsupported BakaSU branch: $BAKASU_BRANCH"; exit 1 ;;
+        esac
 
+        SETUP_SCRIPT="$RUNNER_TEMP/bakasu-setup.sh"
+        curl -fL --retry 3 --retry-delay 2 \
+          "https://raw.githubusercontent.com/Baka-SU/BakaSU/$BAKASU_COMMIT/kernel/setup.sh" \
+          -o "$SETUP_SCRIPT"
+        bash "$SETUP_SCRIPT" "$BAKASU_BRANCH"
 
-    - name: enable in defconfig
+        BAKASU_DIR="$COMMON/KernelSU"
+        test -d "$BAKASU_DIR/.git"
+        git -C "$BAKASU_DIR" fetch --depth=1 origin "$BAKASU_COMMIT"
+        git -C "$BAKASU_DIR" checkout --detach "$BAKASU_COMMIT"
+        test "$(git -C "$BAKASU_DIR" rev-parse HEAD)" = "$BAKASU_COMMIT"
+
+        echo "BAKASU_DIR=$BAKASU_DIR" >> "$GITHUB_ENV"
+        echo "BAKASU_COMMIT=$BAKASU_COMMIT" >> "$GITHUB_ENV"
+        echo "BakaSU $BAKASU_BRANCH pinned to $BAKASU_COMMIT"
+
+    - name: Configure BakaSU
       shell: bash
       run: |
-         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+        set -euo pipefail
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
 
-         if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
+        if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-str CONFIG_KSU_FULL_NAME_FORMAT "BakaSU-dev-%COMMIT_SHA%"
-         fi
+        fi
 
-         if [[ ${{ inputs.susfs }} == 'true' ]]; then
+        if [[ "${{ inputs.susfs }}" == "true" ]]; then
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_KDP
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_RKP
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_DEFEX
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
-         fi
+        fi
 
-    - name: Extract KSU Version Info and inject into Kbuild
+    - name: Record BakaSU version metadata
       shell: bash
       run: |
-        KSU_DIR=$(find "$COMMON" -maxdepth 1 -type d \( -name "BakaSU" -o -name "KernelSU*" \) | head -n 1)
-        cd "$KSU_DIR"
-
+        set -euo pipefail
         BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
-        git fetch origin "$BAKASU_BRANCH" 2>/dev/null || true
-        BAKASU_REF="refs/remotes/origin/${BAKASU_BRANCH}"
-        KSU_GIT_VERSION=$(git rev-list --count "$BAKASU_REF" 2>/dev/null || echo "1")
-        KSU_GIT_TAG=$(git describe --tags --abbrev=0 "$BAKASU_REF" 2>/dev/null || echo "v0.0.1")
-        KSU_COMMIT=$(git rev-parse --short "$BAKASU_REF" 2>/dev/null || echo "unknown")
-
+        KSU_GIT_VERSION="$(git -C "$BAKASU_DIR" rev-list --count HEAD)"
+        KSU_GIT_TAG="$(git -C "$BAKASU_DIR" describe --tags --abbrev=0 HEAD 2>/dev/null || echo "v0.0.1")"
+        KSU_COMMIT="$(git -C "$BAKASU_DIR" rev-parse --short=8 HEAD)"
         if [[ "$BAKASU_BRANCH" == "dev" ]]; then
-          # DEV branch numbering is two revisions behind the generic fallback.
           KSU_VERSION=$((30700 + KSU_GIT_VERSION - 2))
+          python3 - "$BAKASU_DIR/kernel/Kbuild" <<'PY'
+        from pathlib import Path
+        import sys
+        path = Path(sys.argv[1])
+        source = path.read_text()
+        old = "expr 30000 + $(KSU_LOCAL_VERSION) + 700"
+        new = "expr 30000 + $(KSU_LOCAL_VERSION) + 698"
+        if new not in source:
+            if source.count(old) != 1:
+                raise SystemExit("BakaSU DEV version expression changed; refusing an unsafe edit.")
+            path.write_text(source.replace(old, new, 1))
+        PY
         else
           KSU_VERSION=$((30700 + KSU_GIT_VERSION))
         fi
 
-        cd kernel
-        sed -i "s|^KSU_SRC :=.*|KSU_SRC := ${KSU_DIR}/kernel|" Kbuild || true
-        sed -i "s|^KSU_SRC ?=.*|KSU_SRC := ${KSU_DIR}/kernel|" Kbuild || true
-        sed -i "s/^KSU_VERSION_FALLBACK := .*/KSU_VERSION_FALLBACK := ${KSU_VERSION}/" Kbuild || true
-        sed -i "s/^KSU_VERSION_TAG_FALLBACK := .*/KSU_VERSION_TAG_FALLBACK := ${KSU_GIT_TAG}/" Kbuild || true
-
-        if [[ "$BAKASU_BRANCH" == "dev" ]]; then
-          sed -i 's/expr 30000 + $(KSU_LOCAL_VERSION) + 700/expr 30000 + $(KSU_LOCAL_VERSION) + 698/' Kbuild
-        fi
-
-        echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> $GITHUB_ENV
-        echo "KSU_VERSION=$KSU_VERSION" >> $GITHUB_ENV
-        echo "KSU_COMMIT=$KSU_COMMIT" >> $GITHUB_ENV
+        echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
+        echo "KSU_VERSION=$KSU_VERSION" >> "$GITHUB_ENV"
+        echo "KSU_COMMIT=$KSU_COMMIT" >> "$GITHUB_ENV"
+        echo "BakaSU version $KSU_VERSION ($KSU_GIT_TAG, $KSU_COMMIT)"
