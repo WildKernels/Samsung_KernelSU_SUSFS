@@ -42,6 +42,36 @@ runs:
           chmod +x build_kernel_GKI.sh
           sed -i '1a set -eo pipefail' build_kernel_GKI.sh
           env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
+        elif [[ "$BRANCH" == "SM-S931B-Oneui8" ]]; then
+          test -f build_kernel_GKI.sh
+          chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
+
+          # The Samsung wrapper can report a missing platform output directory
+          # after Bazel has already produced the S25 kernel Image. Only tolerate
+          # that post-build false negative when this run has a fresh Bazel image
+          # AND the build log confirms Bazel completed successfully.
+          BUILD_STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh; then
+            echo "Samsung S25 build script completed successfully."
+          else
+            BUILD_STATUS=$?
+            echo "::warning::Samsung build wrapper returned $BUILD_STATUS; checking whether Bazel produced the S25 kernel Image."
+            BAZEL_IMAGE=""
+            if [[ -d kernel_platform/bazel-cache ]]; then
+              BAZEL_IMAGE="$(find -L kernel_platform/bazel-cache -type f \
+                -path '*/sun_perf_kbuild_mixed_tree/Image' \
+                -newermt "$BUILD_STARTED_AT" -print -quit 2>/dev/null || true)"
+            fi
+
+            if [[ -n "$BAZEL_IMAGE" && -s "$BAZEL_IMAGE" && -f build.log ]] \
+              && grep -Eq 'Build completed successfully' build.log; then
+              echo "::warning::Ignoring only the wrapper's post-build output-directory check; Bazel completed and produced: $BAZEL_IMAGE"
+            else
+              echo "::error::S25 Bazel build did not produce a fresh kernel Image with a successful Bazel completion marker."
+              exit "$BUILD_STATUS"
+            fi
+          fi
         elif [[ "$KERNEL_VER" == 6.* ]]; then
           test -f build_kernel_GKI.sh
           chmod +x build_kernel_GKI.sh
