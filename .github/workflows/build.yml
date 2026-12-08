@@ -186,6 +186,10 @@ jobs:
         if: inputs.susfs
         uses: ./.github/actions/susfs-patches
 
+      - name: Fix S25 Wi-Fi and Bluetooth KDP compatibility
+        if: env.BRANCH == 'SM-S931B-Oneui8' && env.KERNEL_VER == '6.6'
+        uses: ./.github/actions/6.6-fix
+
       - name: Add Original NoMount v2.3.1
         if: inputs.nomount
         uses: ./.github/actions/nomount
