@@ -78,32 +78,3 @@ runs:
      cd "$COMMON"
      # Remove check_defconfig
      sed -i 's/check_defconfig//' ./build.config.gki
-
-  - name: gaming optimizations (300Hz, MGLRU, lz4, FQ_CODEL, eBPF)
-    shell: bash
-    run: |
-     # 300Hz kernel timer: snappier touch without extra heat for the Galaxy S25
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_100
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_250
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_1000
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HZ_300
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-val CONFIG_HZ 300
-
-     # Ensure eBPF & tracepoints are enabled for Android tracing and system services
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BPF
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BPF_SYSCALL
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BPF_JIT
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_UPROBE_EVENTS
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_FTRACE
-
-     # Multi-Gen LRU & LZ4 ZRAM. Explicitly enable ZRAM because the
-     # default compressor choice depends on CONFIG_ZRAM being enabled.
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_LRU_GEN
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_LRU_GEN_ENABLED
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ZRAM
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_CRYPTO_LZ4
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_ZRAM_DEF_COMP_LZ4
-
-     # Low-latency network queue for online games
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NET_SCH_FQ_CODEL
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_DEFAULT_FQ_CODEL
