@@ -16,8 +16,12 @@ runs:
           exit 1
         fi
         rm -rf "$ROOT/susfs4ksu"
-        git clone --depth 1 --single-branch -b "$SUSFS_BRANCH" https://gitlab.com/simonpunk/susfs4ksu.git "$ROOT/susfs4ksu"
-        SUSFS_COMMIT="$(git -C "$ROOT/susfs4ksu" rev-parse HEAD)"
+        git init "$ROOT/susfs4ksu"
+        git -C "$ROOT/susfs4ksu" remote add origin https://gitlab.com/simonpunk/susfs4ksu.git
+        git -C "$ROOT/susfs4ksu" fetch --depth=1 origin "$SUSFS_COMMIT"
+        git -C "$ROOT/susfs4ksu" checkout --detach FETCH_HEAD
+        ACTUAL_SUSFS_COMMIT="$(git -C "$ROOT/susfs4ksu" rev-parse HEAD)"
+        [[ "$ACTUAL_SUSFS_COMMIT" == "$SUSFS_COMMIT" ]] || { echo "::error::SUSFS commit pin mismatch"; exit 1; }
         echo "SUSFS4KSU=$ROOT/susfs4ksu" >> "$GITHUB_ENV"
         echo "SUSFS_BRANCH=$SUSFS_BRANCH" >> "$GITHUB_ENV"
         echo "SUSFS_COMMIT=$SUSFS_COMMIT" >> "$GITHUB_ENV"
