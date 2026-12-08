@@ -2,9 +2,6 @@ name: Set up BakaSU
 description: integrate the pinned BakaSU revision into the kernel source
 
 inputs:
-  susfs:
-    description: Enable SUSFS inline hooks
-    required: true
   bakasu_branch:
     description: BakaSU branch (main or dev)
     required: true
@@ -61,12 +58,6 @@ runs:
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-str CONFIG_KSU_FULL_NAME_FORMAT "BakaSU-dev-%COMMIT_SHA%"
         fi
 
-        if [[ "${{ inputs.susfs }}" == "true" ]]; then
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_KDP
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_RKP
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_DEFEX
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
-        fi
 
     - name: Record BakaSU version metadata
       shell: bash
