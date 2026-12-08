@@ -254,6 +254,9 @@ jobs:
         if: inputs.optimization && !startsWith(env.BRANCH, 'SM-S711')
         uses: ./.github/actions/optimization
 
+      - name: Apply device performance configuration (independent of root)
+        uses: ./.github/actions/performance-config
+
       - name: Set Kernel Configuration Variables
         if: inputs.ksun
         uses: ./.github/actions/configs
