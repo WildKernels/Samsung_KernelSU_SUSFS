@@ -8,8 +8,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        NOMOUNT_REPO="https://github.com/maxsteeel/nomount.git"
-        NOMOUNT_COMMIT="dcd77d03e9912f397a586d7da81694d1628f170e"
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
         NOMOUNT_DIR="$COMMON/NoMount"
 
         rm -rf "$NOMOUNT_DIR"
