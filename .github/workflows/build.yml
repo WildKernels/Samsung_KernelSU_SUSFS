@@ -136,6 +136,31 @@ jobs:
             
       - name: Set Path Environment Variables
         uses: ./.github/actions/env-variables
+
+      - name: Correct and validate S25 build target metadata
+        if: env.BRANCH == 'SM-S931B-Oneui8'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$CONFIG/build_kernel_GKI.sh" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          broken = "export TARGET_BUILD_VARIANT= user"
+          fixed = "export TARGET_BUILD_VARIANT=user"
+          if source.count(broken) == 1:
+              source = source.replace(broken, fixed, 1)
+              path.write_text(source)
+              print("Corrected TARGET_BUILD_VARIANT to user for the SM-S931B build.")
+          elif fixed in source and broken not in source:
+              print("TARGET_BUILD_VARIANT is already correct.")
+          else:
+              raise SystemExit("Unexpected TARGET_BUILD_VARIANT line in build_kernel_GKI.sh; refusing an unsafe edit.")
+          if "BUILD_TARGET=pa1q_eur_openx" not in source or "CHIPSET_NAME=sun" not in source:
+              raise SystemExit("The pinned build script does not match the expected SM-S931B platform.")
+          PY
           
       - name: Extract all tar.xz files and delete them
         run: |
