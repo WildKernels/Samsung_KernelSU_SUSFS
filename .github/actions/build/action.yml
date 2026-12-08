@@ -27,6 +27,7 @@ runs:
         if [[ "$BRANCH" == SM-A055* || "$BRANCH" == SM-X926B* || "$BRANCH" == SM-A146P* ]]; then
           test -f build_kernel.sh
           chmod +x build_kernel.sh
+          sed -i '1a set -eo pipefail' build_kernel.sh
           env "${BUILD_ENV[@]}" ./build_kernel.sh
         elif [[ "$BRANCH" == SM-S926* ]]; then
           tools/bazel build --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I "${BAZEL_ARGS[@]}" //projects/s5e9945:s5e9945_user
@@ -39,10 +40,12 @@ runs:
           sed -i '/drivers\/net\/usb\/smsc75xx\.ko/d;/drivers\/net\/usb\/smsc95xx\.ko/d' kernel_platform/common/modules.bzl
           test -f build_kernel_GKI.sh
           chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
           env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
         elif [[ "$KERNEL_VER" == 6.* ]]; then
           test -f build_kernel_GKI.sh
           chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
           env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
         elif [[ -d kernel_platform ]]; then
           cd kernel_platform
@@ -67,11 +70,13 @@ runs:
 
         if [[ -f build_kernel_GKI.sh ]]; then
           chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
           env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
         elif [[ -f build_kernel.sh ]]; then
           sudo apt-get update
           sudo apt-get install -y libyaml-dev
           chmod +x build_kernel.sh
+          sed -i '1a set -eo pipefail' build_kernel.sh
           env "${BUILD_ENV[@]}" ./build_kernel.sh
         elif [[ "$BRANCH" == *LOS* ]]; then
           read -r -a CONFIGS <<< "$CONFIG_ARRAY"
