@@ -1,16 +1,25 @@
-name: clone pinned build dependencies
-description: fetch the exact dependency revisions used by the S25 build
+name: resolve latest build dependencies
+description: fetch current upstream revisions for compatible build dependencies
 
 runs:
   using: composite
   steps:
-    - name: Clone pinned kernel patches and AnyKernel3
+    - name: Resolve and clone latest kernel patches and AnyKernel3
       shell: bash
       run: |
         set -euo pipefail
         source "$GITHUB_WORKSPACE/.github/config/versions.env"
 
-        clone_pinned() {
+        resolve_ref() {
+          local repo="$1"
+          local ref="$2"
+          local sha
+          sha="$(git ls-remote "$repo" "$ref" | awk 'NR==1 {print $1}')"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve $ref from $repo"; return 1; }
+          printf '%s' "$sha"
+        }
+
+        clone_exact() {
           local repo="$1"
           local sha="$2"
           local dir="$3"
@@ -19,8 +28,18 @@ runs:
           git -C "$dir" remote add origin "$repo"
           git -C "$dir" fetch --depth=1 origin "$sha"
           git -C "$dir" checkout --detach FETCH_HEAD
-          test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          [[ "$(git -C "$dir" rev-parse HEAD)" == "$sha" ]]
         }
 
-        clone_pinned "$KERNEL_PATCHES_REPO" "$KERNEL_PATCHES_COMMIT" "$GITHUB_WORKSPACE/kernel_patches"
-        clone_pinned "$ANYKERNEL3_REPO" "$ANYKERNEL3_COMMIT" "$GITHUB_WORKSPACE/AnyKernel3"
+        PATCHES_SHA="$(resolve_ref "$KERNEL_PATCHES_REPO" HEAD)"
+        AK3_SHA="$(resolve_ref "$ANYKERNEL3_REPO" "refs/heads/$ANYKERNEL3_BRANCH")"
+
+        clone_exact "$KERNEL_PATCHES_REPO" "$PATCHES_SHA" "$GITHUB_WORKSPACE/kernel_patches"
+        clone_exact "$ANYKERNEL3_REPO" "$AK3_SHA" "$GITHUB_WORKSPACE/AnyKernel3"
+
+        {
+          echo "KERNEL_PATCHES_COMMIT=$PATCHES_SHA"
+          echo "ANYKERNEL3_COMMIT=$AK3_SHA"
+        } >> "$GITHUB_ENV"
+        echo "Using latest kernel_patches: $PATCHES_SHA"
+        echo "Using latest AnyKernel3 ($ANYKERNEL3_BRANCH): $AK3_SHA"
