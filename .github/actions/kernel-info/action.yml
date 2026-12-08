@@ -8,9 +8,15 @@ runs:
       if: ${{ !contains(env.BRANCH, 'LOS') }}
       shell: bash
       run: |
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
         REPO="WildKernels/Samsung_Kernels"
+        SOURCE_REF="$BRANCH"
+        if [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]]; then
+          SOURCE_REF="$SAMSUNG_KERNEL_COMMIT"
+          echo "Using pinned Samsung kernel commit $SOURCE_REF"
+        fi
 
-        echo "Searching for kernel Makefile on branch $BRANCH"
+        echo "Searching for kernel Makefile at $SOURCE_REF"
 
         POSSIBLE_MAKEFILES=(
           "kernel_platform/common/Makefile"
@@ -25,7 +31,7 @@ runs:
         MAKEFILE_CONTENT=""
 
         for file in "${POSSIBLE_MAKEFILES[@]}"; do
-          RAW_URL="https://raw.githubusercontent.com/$REPO/$BRANCH/$file"
+          RAW_URL="https://raw.githubusercontent.com/$REPO/$SOURCE_REF/$file"
 
           echo "Checking: $file"
 
