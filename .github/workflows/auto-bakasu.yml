@@ -2,38 +2,45 @@ name: Auto Build on BakaSU Update
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+  actions: read
+
+concurrency:
+  group: auto-bakasu-s931b
+  cancel-in-progress: false
 
 jobs:
   check-bakasu:
     runs-on: ubuntu-latest
     outputs:
       updated: ${{ steps.check.outputs.updated }}
+      latest_sha: ${{ steps.check.outputs.latest_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Check latest BakaSU commit
+      - name: Check latest pinned BakaSU main revision
         id: check
+        shell: bash
         run: |
-          LATEST_SHA=$(git ls-remote https://github.com/Baka-SU/BakaSU.git HEAD | awk '{print $1}')
-          echo "Latest SHA: $LATEST_SHA"
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/.github/config/versions.env"
+          LATEST_SHA="$(git ls-remote "$BAKASU_REPO" refs/heads/main | awk 'NR==1 {print $1}')"
+          test -n "$LATEST_SHA"
           LAST_SHA=""
-          if [ -f .last_bakasu_sha ]; then
-            LAST_SHA=$(cat .last_bakasu_sha)
+          if [[ -f .last_bakasu_sha ]]; then
+            LAST_SHA="$(tr -d '[:space:]' < .last_bakasu_sha)"
           fi
-          if [ "$LATEST_SHA" != "$LAST_SHA" ] && [ -n "$LATEST_SHA" ]; then
-            echo "updated=true" >> $GITHUB_OUTPUT
-            echo "$LATEST_SHA" > .last_bakasu_sha
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add .last_bakasu_sha
-            git commit -m "chore: update BakaSU SHA to $LATEST_SHA"
-            git push
+          echo "latest_sha=$LATEST_SHA" >> "$GITHUB_OUTPUT"
+          if [[ "$LATEST_SHA" != "$LAST_SHA" ]]; then
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+            echo "BakaSU update found: $LAST_SHA -> $LATEST_SHA"
           else
-            echo "updated=false" >> $GITHUB_OUTPUT
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            echo "BakaSU is unchanged at $LATEST_SHA"
           fi
 
   build-s931b:
@@ -42,17 +49,46 @@ jobs:
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
-      branch: 'SM-S931B-Oneui8'
-      build_type: 'Bazel'
-      susfs: 'true'
-      bbg: 'true'
-      unicodefix: 'true'
-      nomount: 'true'
-      ksun: 'true'
-      droidspace: 'true'
-      ntsync: 'true'
-      bbrv3: 'true'
-      ipv6_nat: 'true'
-      optimization: 'true'
-      ttl: 'true'
-      lto: 'default'
+      branch: "SM-S931B-Oneui8"
+      build_type: "Bazel"
+      bakasu_branch: "main"
+      susfs: true
+      bbg: true
+      unicodefix: true
+      nomount: true
+      ksun: true
+      droidspace: true
+      ntsync: true
+      bbrv3: true
+      ipv6_nat: true
+      optimization: true
+      ttl: true
+      lto: "default"
+
+  record-bakasu-sha:
+    needs:
+      - check-bakasu
+      - build-s931b
+    if: needs.check-bakasu.outputs.updated == 'true' && needs.build-s931b.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record successfully built BakaSU revision
+        shell: bash
+        env:
+          BAKASU_SHA: ${{ needs.check-bakasu.outputs.latest_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$BAKASU_SHA"
+          printf '%s\n' "$BAKASU_SHA" > .last_bakasu_sha
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .last_bakasu_sha
+          if git diff --cached --quiet; then
+            echo "Recorded SHA already matches; no commit needed."
+          else
+            git commit -m "chore: record successfully built BakaSU $BAKASU_SHA"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
