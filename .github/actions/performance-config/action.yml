@@ -1,0 +1,54 @@
+name: configure device performance options
+description: apply Galaxy S25 performance-related Kconfig independently of BakaSU
+
+runs:
+  using: composite
+  steps:
+    - name: Configure HZ 300, LZ4 ZRAM, MGLRU, eBPF and FQ_CODEL
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+        CONFIG_TOOL="$COMMON/scripts/config"
+        DEFCONFIG="$GKI_DEFCONFIG"
+
+        test -x "$CONFIG_TOOL"
+        test -s "$DEFCONFIG"
+
+        # Kernel timer frequency.
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --disable CONFIG_HZ_100
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --disable CONFIG_HZ_250
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --disable CONFIG_HZ_1000
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_HZ_300
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --set-val CONFIG_HZ 300
+
+        # Memory management and ZRAM compression.
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_LRU_GEN
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_LRU_GEN_ENABLED
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_ZRAM
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_CRYPTO_LZ4
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_ZRAM_DEF_COMP_LZ4
+
+        # Android tracing and network queue discipline.
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_BPF
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_BPF_SYSCALL
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_BPF_JIT
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_UPROBE_EVENTS
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_FTRACE
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_NET_SCH_FQ_CODEL
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_DEFAULT_FQ_CODEL
+
+        # Verify the selected defconfig values.
+        grep -qx 'CONFIG_HZ_300=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_HZ=300' "$DEFCONFIG"
+        grep -qx 'CONFIG_LRU_GEN=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_LRU_GEN_ENABLED=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_ZRAM=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_CRYPTO_LZ4=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_ZRAM_DEF_COMP_LZ4=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_BPF=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_BPF_SYSCALL=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_BPF_JIT=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_NET_SCH_FQ_CODEL=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_DEFAULT_FQ_CODEL=y' "$DEFCONFIG"
+
+        echo "Galaxy S25 performance settings verified in $DEFCONFIG."
