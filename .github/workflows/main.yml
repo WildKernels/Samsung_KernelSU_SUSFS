@@ -180,6 +180,30 @@ jobs:
             echo "The Build-Diagnostics artifact contains the exact source commit manifest and kernel image SHA-256."
           } > release_body.md
 
+      - name: Validate release assets before creating a release
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          anykernel_dirs=(./downloaded-artifacts/*-AnyKernel3/)
+          if (( ${#anykernel_dirs[@]} == 0 )); then
+            echo "::error::No AnyKernel3 artifact was downloaded."
+            exit 1
+          fi
+          if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
+            module_dirs=(./downloaded-artifacts/*-NoMount-v2.3.1-Metamodule/)
+            module_count=0
+            for dir in "${module_dirs[@]}"; do
+              for zipfile in "$dir"/*.zip; do
+                [[ -s "$zipfile" ]] && module_count=$((module_count + 1))
+              done
+            done
+            if (( module_count == 0 )); then
+              echo "::error::Original NoMount was requested but its metamodule ZIP artifact is missing."
+              exit 1
+            fi
+          fi
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
