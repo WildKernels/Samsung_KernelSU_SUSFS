@@ -1,10 +1,10 @@
 name: Download Samsung kernel source
-description: fetch the pinned Galaxy S25 SM-S931B One UI 8 kernel revision
+description: fetch the latest Galaxy S25 SM-S931B One UI 8 kernel revision
 
 runs:
   using: composite
   steps:
-    - name: Clone pinned Samsung kernel source
+    - name: Resolve and clone latest Samsung kernel source
       if: ${{ !contains(env.BRANCH, 'LOS') }}
       shell: bash
       run: |
@@ -15,13 +15,17 @@ runs:
           exit 1
         fi
 
+        LATEST_KERNEL_COMMIT="$(git ls-remote "$SAMSUNG_KERNEL_REPO" "refs/heads/$SAMSUNG_KERNEL_BRANCH" | awk 'NR==1 {print $1}')"
+        [[ "$LATEST_KERNEL_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve latest Samsung kernel branch."; exit 1; }
+
         rm -rf "$CONFIG"
         git init "$CONFIG"
         git -C "$CONFIG" remote add origin "$SAMSUNG_KERNEL_REPO"
-        git -C "$CONFIG" fetch --depth=1 origin "$SAMSUNG_KERNEL_COMMIT"
+        git -C "$CONFIG" fetch --depth=1 origin "$LATEST_KERNEL_COMMIT"
         git -C "$CONFIG" checkout --detach FETCH_HEAD
-        test "$(git -C "$CONFIG" rev-parse HEAD)" = "$SAMSUNG_KERNEL_COMMIT"
-        echo "Samsung kernel source pinned to $SAMSUNG_KERNEL_COMMIT"
+        test "$(git -C "$CONFIG" rev-parse HEAD)" = "$LATEST_KERNEL_COMMIT"
+        echo "Samsung kernel source resolved to latest $SAMSUNG_KERNEL_BRANCH: $LATEST_KERNEL_COMMIT"
+        echo "SAMSUNG_KERNEL_COMMIT=$LATEST_KERNEL_COMMIT" >> "$GITHUB_ENV"
 
     - name: Clone LineageOS kernel source
       if: ${{ contains(env.BRANCH, 'LOS') }}
