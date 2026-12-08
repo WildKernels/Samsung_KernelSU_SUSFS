@@ -1,49 +1,49 @@
 name: Kernel Config - Samsung
 
 permissions:
-  contents: write  # Allow writing to repository contents
-  actions: write   # Allows triggering actions
+  contents: read
+  actions: read
 
 on:
   workflow_call:
     inputs:
       susfs:
         required: true
-        type: string
+        type: boolean
       bakasu_branch:
         required: false
         type: string
         default: 'main'
       bbg:
         required: true
-        type: string
+        type: boolean
       unicodefix:
         required: true
-        type: string
+        type: boolean
       nomount:
         required: true
-        type: string
+        type: boolean
       ksun:
         required: true
-        type: string
+        type: boolean
       droidspace:
         required: true
-        type: string
+        type: boolean
       ntsync:
         required: true
-        type: string
+        type: boolean
       bbrv3:
         required: true
-        type: string
+        type: boolean
       ipv6_nat:
         required: true
-        type: string
+        type: boolean
       optimization:
         required: true
-        type: string
+        type: boolean
       ttl:
         required: true
-        type: string
+        type: boolean
       lto:
         required: true
         type: string
