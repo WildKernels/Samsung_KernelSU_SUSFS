@@ -18,7 +18,7 @@ runs:
         NOMOUNT_ZIP_NAME="$(jq -er '.name' <<< "$NOMOUNT_ASSET")"
         NOMOUNT_RELEASE_URL="$(jq -er '.browser_download_url' <<< "$NOMOUNT_ASSET")"
         NOMOUNT_DIGEST="$(jq -er '.digest | select(startswith("sha256:")) | sub("^sha256:"; "")' <<< "$NOMOUNT_ASSET")"
-        [[ "$NOMOUNT_TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]] || { echo "::error::Latest NoMount release is not a stable semantic version: $NOMOUNT_TAG"; exit 1; }
+        [[ "$NOMOUNT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Latest NoMount release is not a stable semantic version: $NOMOUNT_TAG"; exit 1; }
         [[ "$NOMOUNT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Latest NoMount release has no valid SHA-256 asset digest."; exit 1; }
 
         rm -rf "$NOMOUNT_DIR"
