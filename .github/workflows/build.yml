@@ -248,6 +248,28 @@ jobs:
         with:
          build_type: ${{ inputs.build_type }}
           
+      - name: Download Original NoMount v2.3.1 metamodule
+        if: inputs.nomount == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          NOMOUNT_ZIP="$RUNNER_TEMP/NoMount-v2.3.1-release-785.zip"
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://github.com/maxsteeel/nomount/releases/download/v2.3.1/NoMount-v2.3.1-release-785.zip" \
+            -o "$NOMOUNT_ZIP"
+          echo "f430f0c881521dc8e3bf84d29ef8c6ac1ff86af152a44ef0735613f30bac445e  $NOMOUNT_ZIP" | sha256sum -c -
+          unzip -tq "$NOMOUNT_ZIP"
+          echo "NOMOUNT_ZIP=$NOMOUNT_ZIP" >> "$GITHUB_ENV"
+
+      - name: Upload Original NoMount metamodule
+        if: inputs.nomount == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.artifact_name.outputs.name }}-NoMount-v2.3.1-Metamodule
+          path: ${{ env.NOMOUNT_ZIP }}
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Prepare AnyKernel3
         uses: ./.github/actions/ak3zip-prep
 

@@ -30,7 +30,7 @@ The build workflow exposes options for the following components. Each integratio
 - **SUSFS** — filesystem-related patches and hooks used alongside supported KernelSU setups.
 - **Ptrace leak fix** — included through the SUSFS patch integration.
 - **Unicode fix** — optional path-handling patch.
-- **NoMount Suite (Prism) v1.3.220** — optional in-kernel VFS redirection engine with a matching userspace metamodule artifact.
+- **Original NoMount v2.3.1** — optional in-kernel VFS redirection engine, pinned to the upstream release commit, with its matching metamodule release ZIP.
 
 ### Device and system support
 
@@ -58,7 +58,7 @@ The build workflow exposes options for the following components. Each integratio
 5. Choose the requested LTO option where applicable, then start the run.
 6. When the workflow finishes, open the run and download the generated artifacts.
 
-The workflow packages an **AnyKernel3** artifact and, when NoMount is enabled, a separate **NoMount Suite v1.3.220 metamodule** artifact. Install the kernel first, then replace the old NoMount metamodule with the matching `00_NoMount-Module-v1.3.220.zip` and reboot. KernelSU supports only one metamodule at a time; do not leave the old NoMount metamodule installed alongside Suite. Suite's upstream hookless integration does not include the optional `_ghost`/`_pathhide` cloaks. Check the build summary and logs for the exact contents and whether the build completed successfully.
+The workflow packages an **AnyKernel3** artifact and, when NoMount is enabled, the upstream **Original NoMount v2.3.1 metamodule** as a separate artifact. Install the kernel first, then install the downloaded NoMount v2.3.1 ZIP through KernelSU and reboot. Replace the previous NoMount Suite package rather than keeping two metamodules installed. The kernel integration is pinned to upstream commit `dcd77d03e9912f397a586d7da81694d1628f170e`; the downloaded metamodule ZIP is SHA-256 verified during the build. Check the build summary and logs before flashing.
 
 ## Build diagnostics
 
@@ -69,7 +69,7 @@ The build workflow collects rejected patch files (`.rej`) and creates a build su
 - [WildKernels/Samsung_KernelSU_SUSFS](https://github.com/WildKernels/Samsung_KernelSU_SUSFS) — Samsung kernel integration and workflow base.
 - [WildKernels/KernelSU-Next](https://github.com/WildKernels/KernelSU-Next) — KernelSU-Next integration.
 - [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) — SUSFS project.
-- [NoMount Suite](https://github.com/Bouteillepleine/NoMount-Suite) — Prism engine and metamodule.
+- [Original NoMount](https://github.com/maxsteeel/nomount) — VFS engine and metamodule (v2.3.1).
 - [Baseband Guard](https://github.com/vc-teahouse/Baseband-guard) — Baseband Guard.
 - [DroidSpaces](https://github.com/ravindu644/Droidspaces-OSS) — DroidSpaces.
 - [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches) — optional kernel patch collection.
