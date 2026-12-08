@@ -1,28 +1,37 @@
-name: 'Download Samsung Kernels'
-description: "initialize and download the samsung kernel"
+name: Download Samsung kernel source
+description: fetch the pinned Galaxy S25 SM-S931B One UI 8 kernel revision
 
 runs:
- using: composite
- steps:
-   - name: Clone Kernel Source
-     if: ${{ !contains(env.BRANCH, 'LOS') }}
-     shell: bash
-     run: |
-      git clone --depth 1 -b $BRANCH --single-branch https://github.com/WildKernels/Samsung_Kernels.git $CONFIG
+  using: composite
+  steps:
+    - name: Clone pinned Samsung kernel source
+      if: ${{ !contains(env.BRANCH, 'LOS') }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
+        if [[ "$BRANCH" != "$SAMSUNG_KERNEL_BRANCH" ]]; then
+          echo "::error::This repository is configured for $SAMSUNG_KERNEL_BRANCH only; refusing to build $BRANCH."
+          exit 1
+        fi
 
-   - name: Clone Kernel Source
-     if: ${{ contains(env.BRANCH, 'LOS') }}
-     shell: bash
-     run: |
-      #LOSBRANCH, REPO, and CLANG_VER are defined in the kernel-info action!!
-      
-      git clone --depth 1 -b "$LOSBRANCH" --single-branch "$REPO" $CONFIG
+        rm -rf "$CONFIG"
+        git init "$CONFIG"
+        git -C "$CONFIG" remote add origin "$SAMSUNG_KERNEL_REPO"
+        git -C "$CONFIG" fetch --depth=1 origin "$SAMSUNG_KERNEL_COMMIT"
+        git -C "$CONFIG" checkout --detach FETCH_HEAD
+        test "$(git -C "$CONFIG" rev-parse HEAD)" = "$SAMSUNG_KERNEL_COMMIT"
+        echo "Samsung kernel source pinned to $SAMSUNG_KERNEL_COMMIT"
 
-      #setup LOS toolchain
-      cd "$CONFIG"
-      mkdir -p toolchain/clang/host/linux-x86
-      cd toolchain/clang/host/linux-x86
-      git clone --depth 1 --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 aosp-clang
-      cd aosp-clang
-      git sparse-checkout set "$CLANG_VER"
-      
+    - name: Clone LineageOS kernel source
+      if: ${{ contains(env.BRANCH, 'LOS') }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        git clone --depth 1 -b "$LOSBRANCH" --single-branch "$REPO" "$CONFIG"
+
+        mkdir -p "$CONFIG/toolchain/clang/host/linux-x86"
+        cd "$CONFIG/toolchain/clang/host/linux-x86"
+        git clone --depth 1 --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 aosp-clang
+        cd aosp-clang
+        git sparse-checkout set "$CLANG_VER"
