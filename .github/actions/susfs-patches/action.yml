@@ -9,8 +9,9 @@ runs:
       run: |
         set -euo pipefail
         source "$GITHUB_WORKSPACE/.github/config/versions.env"
+        EXPECTED_SUSFS_BRANCH="$SUSFS_BRANCH"
         SUSFS_BRANCH="gki-$ANDROID_VER-$KERNEL_VER"
-        if [[ "$BRANCH" == "SM-S931B-Oneui8" && "$SUSFS_BRANCH" != "$SUSFS_BRANCH" ]]; then
+        if [[ "$BRANCH" == "SM-S931B-Oneui8" && "$SUSFS_BRANCH" != "$EXPECTED_SUSFS_BRANCH" ]]; then
           echo "::error::Unexpected SUSFS branch for Galaxy S25: $SUSFS_BRANCH"
           exit 1
         fi
