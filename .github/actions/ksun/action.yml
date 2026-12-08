@@ -48,6 +48,25 @@ runs:
         git -C "$BAKASU_DIR" checkout --detach "$BAKASU_COMMIT"
         test "$(git -C "$BAKASU_DIR" rev-parse HEAD)" = "$BAKASU_COMMIT"
 
+        # Bazel's processwrapper sandbox copies the Kbuild sources but strips
+        # the .git metadata. Point Kbuild back to the checked-out submodule
+        # source in the workspace, as BakaSU documents for Bazel builds.
+        python3 - "$BAKASU_DIR/kernel/Kbuild" "$BAKASU_DIR/kernel" <<'PY'
+        from pathlib import Path
+        import sys
+
+        path = Path(sys.argv[1])
+        kernel_dir = sys.argv[2]
+        source = path.read_text()
+        old = "KSU_SRC := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))"
+        new = f"KSU_SRC := {kernel_dir}"
+        if new not in source:
+            if source.count(old) != 1:
+                raise SystemExit("Unexpected BakaSU KSU_SRC definition; refusing an unsafe Bazel-path edit.")
+            path.write_text(source.replace(old, new, 1))
+        print(f"BakaSU Kbuild source pinned to workspace submodule: {kernel_dir}")
+        PY
+
         echo "BAKASU_DIR=$BAKASU_DIR" >> "$GITHUB_ENV"
         echo "BAKASU_COMMIT=$BAKASU_COMMIT" >> "$GITHUB_ENV"
         echo "BakaSU $BAKASU_BRANCH resolved to $BAKASU_COMMIT"
