@@ -16,7 +16,9 @@ runs:
      shell: bash
      run: |
       cd "$COMMON"
-      if [[ $KERNEL_VER != 5.15 ]]; then
+      if [[ $KERNEL_VER == 6.1 ]]; then
+       echo "no patches for 6.1 from ravindu, skip"
+      elif [[ $KERNEL_VER != 5.15 ]]; then
        patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
        if patch -p1 --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch; then
          patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
@@ -31,8 +33,6 @@ runs:
        elif [[ -f "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch ]]; then
         patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
        fi
-      elif [[ $KERNEL_VER == 6.1 ]]; then
-       echo "no patches for 6.1 from ravindu, skip"
       else
        if patch -p1 --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch; then
          patch -p1 < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
