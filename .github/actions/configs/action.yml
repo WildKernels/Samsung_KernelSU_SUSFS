@@ -82,13 +82,13 @@ runs:
   - name: gaming optimizations (300Hz, MGLRU, lz4, FQ_CODEL, eBPF)
     shell: bash
     run: |
-     # 300Hz kernel timer: snappier touch without extra heat under Yumi FAS
+     # 300Hz kernel timer: snappier touch without extra heat for the Galaxy S25
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_250
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_HZ_1000
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_HZ_300
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-val CONFIG_HZ 300
 
-     # Ensure eBPF & tracepoints are enabled for imacte/yumi daemon
+     # Ensure eBPF & tracepoints are enabled for Android tracing and system services
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BPF
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BPF_SYSCALL
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BPF_JIT
