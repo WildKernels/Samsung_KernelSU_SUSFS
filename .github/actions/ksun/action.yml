@@ -8,6 +8,10 @@ inputs:
   bakasu_branch:
     description: BakaSU branch (main or dev)
     required: true
+  bakasu_commit:
+    description: Optional exact BakaSU commit override
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -24,6 +28,11 @@ runs:
           dev)  BAKASU_COMMIT="$BAKASU_DEV_COMMIT" ;;
           *) echo "::error::Unsupported BakaSU branch: $BAKASU_BRANCH"; exit 1 ;;
         esac
+        BAKASU_COMMIT_OVERRIDE="${{ inputs.bakasu_commit }}"
+        if [[ -n "$BAKASU_COMMIT_OVERRIDE" ]]; then
+          [[ "$BAKASU_COMMIT_OVERRIDE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid BakaSU commit override."; exit 1; }
+          BAKASU_COMMIT="$BAKASU_COMMIT_OVERRIDE"
+        fi
 
         SETUP_SCRIPT="$RUNNER_TEMP/bakasu-setup.sh"
         curl -fL --retry 3 --retry-delay 2 \
