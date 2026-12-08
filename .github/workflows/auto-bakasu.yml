@@ -71,7 +71,7 @@ jobs:
       - check-bakasu
       - build-s931b
     if: needs.check-bakasu.outputs.updated == 'true' && needs.build-s931b.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
