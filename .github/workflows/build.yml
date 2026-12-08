@@ -60,13 +60,13 @@ on:
 jobs:
   build-samsung-gki:
     name: "${{ inputs.branch }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
        
       - name: Store branch as env variable
         run: BRANCH=${{ inputs.branch }} && echo "BRANCH=$BRANCH" >> $GITHUB_ENV
@@ -100,7 +100,7 @@ jobs:
         
       - name: Free Disk Space
         if: true
-        uses: endersonmenezes/free-disk-space@v3  # Use @main for latest, @v3 for stable
+        uses: endersonmenezes/free-disk-space@7901478139cff6e9d44df5972fd8ab8fcade4db1
         with:
           remove_android: true
           remove_dotnet: true
@@ -114,11 +114,17 @@ jobs:
           rmz_version: "3.1.1"  # Required when rm_cmd is 'rmz'
           testing: false
 
-      - name: Setup more Swap (for LTO)
-        uses: pierotofy/set-swap-space@master # or thejerrybao/setup-swap-space@v1
-        with:
-          swap-size-gb: 25          # 10-24 GB is common for heavy LTO
-        # swap-space-path: /mnt/swapfile   # optional
+      - name: Setup additional swap for kernel compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 25G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
         
       - name: Set CONFIG Environment Variable
         run: |
@@ -306,7 +312,7 @@ jobs:
 
       - name: Upload Original NoMount metamodule
         if: inputs.nomount
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: ${{ steps.artifact_name.outputs.name }}-NoMount-v2.3.1-Metamodule
           path: ${{ env.NOMOUNT_ZIP }}
