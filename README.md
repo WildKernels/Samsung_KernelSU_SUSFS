@@ -25,6 +25,7 @@ The Android 15 label in the SUSFS branch name identifies the GKI 6.6 source fami
 ## Root and filesystem integration
 
 - **BakaSU** is integrated into the kernel as the root solution. The normal workflow uses a pinned BakaSU main revision; the separate DEV workflow uses a pinned dev revision.
+- A minimal Samsung KDP compatibility shim is included for the SM-S931B vendor Wi-Fi/Bluetooth module ABI.
 - **SUSFS** uses the matching gki-android15-6.6 branch and BakaSU inline hooks.
 - **Original NoMount v2.3.1** is integrated into the kernel. Its matching metamodule ZIP is downloaded separately and SHA-256 verified.
 - SUSFS and NoMount require BakaSU to be enabled in the build. The workflow checks this before building.
