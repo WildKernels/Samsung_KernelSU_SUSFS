@@ -1,23 +1,26 @@
 name: apply SUSFS for the selected GKI family
-description: integrate the matching SUSFS branch and fail on rejected patches
+description: integrate the latest matching SUSFS branch and fail on rejected patches
 
 runs:
   using: composite
   steps:
-    - name: Clone matching SUSFS branch
+    - name: Clone latest matching SUSFS branch
       shell: bash
       run: |
         set -euo pipefail
         source "$GITHUB_WORKSPACE/.github/config/versions.env"
-        EXPECTED_SUSFS_BRANCH="$SUSFS_BRANCH"
         SUSFS_BRANCH="gki-$ANDROID_VER-$KERNEL_VER"
-        if [[ "$BRANCH" == "SM-S931B-Oneui8" && "$SUSFS_BRANCH" != "$EXPECTED_SUSFS_BRANCH" ]]; then
+        if [[ "$BRANCH" == "SM-S931B-Oneui8" && "$SUSFS_BRANCH" != "$SUSFS_BRANCH" ]]; then
           echo "::error::Unexpected SUSFS branch for Galaxy S25: $SUSFS_BRANCH"
           exit 1
         fi
+        SUSFS_REPO="https://gitlab.com/simonpunk/susfs4ksu.git"
+        SUSFS_COMMIT="$(git ls-remote "$SUSFS_REPO" "refs/heads/$SUSFS_BRANCH" | awk 'NR==1 {print $1}')"
+        [[ "$SUSFS_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve latest SUSFS branch $SUSFS_BRANCH"; exit 1; }
+
         rm -rf "$ROOT/susfs4ksu"
         git init "$ROOT/susfs4ksu"
-        git -C "$ROOT/susfs4ksu" remote add origin https://gitlab.com/simonpunk/susfs4ksu.git
+        git -C "$ROOT/susfs4ksu" remote add origin "$SUSFS_REPO"
         git -C "$ROOT/susfs4ksu" fetch --depth=1 origin "$SUSFS_COMMIT"
         git -C "$ROOT/susfs4ksu" checkout --detach FETCH_HEAD
         ACTUAL_SUSFS_COMMIT="$(git -C "$ROOT/susfs4ksu" rev-parse HEAD)"
@@ -25,7 +28,7 @@ runs:
         echo "SUSFS4KSU=$ROOT/susfs4ksu" >> "$GITHUB_ENV"
         echo "SUSFS_BRANCH=$SUSFS_BRANCH" >> "$GITHUB_ENV"
         echo "SUSFS_COMMIT=$SUSFS_COMMIT" >> "$GITHUB_ENV"
-        echo "Using SUSFS $SUSFS_BRANCH at $SUSFS_COMMIT"
+        echo "Using latest SUSFS $SUSFS_BRANCH at $SUSFS_COMMIT"
 
     - name: Copy SUSFS kernel files
       shell: bash
