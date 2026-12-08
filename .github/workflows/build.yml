@@ -254,6 +254,7 @@ jobs:
         uses: ./.github/actions/configs
          
       - name: Change Kernel Name and clean dirty
+        if: inputs.ksun
         uses: ./.github/actions/kernel-name
         with:
           bakasu_branch: ${{ inputs.bakasu_branch }}
@@ -276,7 +277,7 @@ jobs:
          unicodefix: ${{ inputs.unicodefix }}
 
       - name: Mark BakaSU DEV artifacts
-        if: inputs.bakasu_branch == 'dev'
+        if: inputs.ksun && inputs.bakasu_branch == 'dev'
         run: echo "FILE_NAME=${FILE_NAME}-BakaSU-dev" >> $GITHUB_ENV
 
       - name: Resolve final artifact name
