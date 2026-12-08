@@ -26,8 +26,19 @@ runs:
       # pershoot's gki-android14-6.1-dev commits are KernelSU-Next (dev-susfs)
       # only; other flavors take the simonpunk checkout as-is.
       if [ "${{ inputs.flavor }}" = "next" ]; then
-        git fetch https://gitlab.com/pershoot/susfs4ksu.git gki-android14-6.1-dev
-        git log ..FETCH_HEAD --oneline -n 2 | awk '{print $1}' | tac | xargs git cherry-pick
+       # 1. Fetch simonpunk's 6.1 branch as the reference baseline
+       git fetch --depth 30 https://gitlab.com gki-android14-6.1
+       SIMONPUNK_61=$(git rev-parse FETCH_HEAD)
+       
+       # 2. Fetch pershoot's 6.1-dev fork
+       git fetch --depth 30 https://gitlab.com gki-android14-6.1-dev
+       PERSHOOT_61=$(git rev-parse FETCH_HEAD)
+        
+       # 3. Extract only pershoot's custom commits and apply them to the checked-out branch
+       COMMITS=$(git rev-list --reverse "$SIMONPUNK_61..$PERSHOOT_61")
+       if [ -n "$COMMITS" ]; then
+         git cherry-pick $COMMITS
+       fi
       fi
       
       #cd susfs4ksu
