@@ -379,7 +379,16 @@ jobs:
         if: ${{ always() }}
         shell: bash
         run: |
-          set -euo pipefail
+          set -eo pipefail
+          BRANCH="${BRANCH:-unknown}"
+          ANDROID_VER="${ANDROID_VER:-unknown}"
+          KERNEL_VER="${KERNEL_VER:-unknown}"
+          BUILD_LTO="${BUILD_LTO:-unknown}"
+          CONFIG="${CONFIG:-}"
+          COMMON="${COMMON:-}"
+          ROOT="${ROOT:-$GITHUB_WORKSPACE}"
+          KERNEL_PATCHES="${KERNEL_PATCHES:-$GITHUB_WORKSPACE/kernel_patches}"
+          ANYKERNEL3="${ANYKERNEL3:-$GITHUB_WORKSPACE/AnyKernel3}"
           {
             echo "# Kernel Build Summary"
             echo
