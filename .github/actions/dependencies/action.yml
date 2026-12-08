@@ -1,13 +1,26 @@
-name: clone dependencies
-description: dependencies
+name: clone pinned build dependencies
+description: fetch the exact dependency revisions used by the S25 build
 
 runs:
- using: composite
- steps:
-  - name: clone susfs and change commit if necessary, and clone kernel patches
-    shell: bash
-    run: |
-     ANYKERNEL_BRANCH="gki-2.0"
-     
-     git clone https://github.com/WildKernels/kernel_patches.git
-     git clone https://github.com/WildKernels/AnyKernel3.git -b "$ANYKERNEL_BRANCH"
+  using: composite
+  steps:
+    - name: Clone pinned kernel patches and AnyKernel3
+      shell: bash
+      run: |
+        set -euo pipefail
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
+
+        clone_pinned() {
+          local repo="$1"
+          local sha="$2"
+          local dir="$3"
+          rm -rf "$dir"
+          git init "$dir"
+          git -C "$dir" remote add origin "$repo"
+          git -C "$dir" fetch --depth=1 origin "$sha"
+          git -C "$dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+        }
+
+        clone_pinned "$KERNEL_PATCHES_REPO" "$KERNEL_PATCHES_COMMIT" "$GITHUB_WORKSPACE/kernel_patches"
+        clone_pinned "$ANYKERNEL3_REPO" "$ANYKERNEL3_COMMIT" "$GITHUB_WORKSPACE/AnyKernel3"
