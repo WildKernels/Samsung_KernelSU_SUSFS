@@ -69,7 +69,7 @@ runs:
                 exit 1
               }
               for (i = 1; i <= NR; i++) {
-                if (i == last_match) print "source "fs/nomount/Kconfig""
+                if (i == last_match) print "source \\"fs/nomount/Kconfig\\""
                 print lines[i]
               }
             }
