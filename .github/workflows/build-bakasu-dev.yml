@@ -13,8 +13,6 @@ on:
         type: choice
         options:
           - default
-          - thin
-          - full
         default: default
 
       ksun:
