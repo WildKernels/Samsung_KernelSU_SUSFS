@@ -1,4 +1,4 @@
-name: Auto Build on BakaSU Update
+name: Auto Build on Upstream Dependency Updates
 
 on:
   workflow_dispatch:
@@ -14,45 +14,65 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-bakasu:
+  check-upstream:
     runs-on: ubuntu-24.04
     outputs:
       updated: ${{ steps.check.outputs.updated }}
       latest_sha: ${{ steps.check.outputs.latest_sha }}
+      sources_fingerprint: ${{ steps.check.outputs.sources_fingerprint }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
 
-      - name: Check latest pinned BakaSU main revision
+      - name: Check latest compatible upstream source revisions
         id: check
         shell: bash
         run: |
           set -euo pipefail
           source "$GITHUB_WORKSPACE/.github/config/versions.env"
-          LATEST_SHA="$(git ls-remote "$BAKASU_REPO" refs/heads/main | awk 'NR==1 {print $1}')"
-          test -n "$LATEST_SHA"
-          LAST_SHA=""
-          if [[ -f .last_bakasu_sha ]]; then
-            LAST_SHA="$(tr -d '[:space:]' < .last_bakasu_sha)"
+
+          resolve_ref() {
+            local repo="$1"
+            local ref="$2"
+            local sha
+            sha="$(git ls-remote "$repo" "$ref" | awk 'NR==1 {print $1}')"
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve $ref from $repo"; exit 1; }
+            printf '%s' "$sha"
+          }
+
+          LATEST_BAKASU="$(resolve_ref "$BAKASU_REPO" refs/heads/main)"
+          LATEST_PATCHES="$(resolve_ref "$KERNEL_PATCHES_REPO" HEAD)"
+          LATEST_SUSFS="$(resolve_ref https://gitlab.com/simonpunk/susfs4ksu.git "refs/heads/$SUSFS_BRANCH")"
+          LATEST_BBG="$(resolve_ref "$BBG_REPO" HEAD)"
+          LATEST_AK3="$(resolve_ref "$ANYKERNEL3_REPO" "refs/heads/$ANYKERNEL3_BRANCH")"
+          LATEST_NOMOUNT_TAG="$(curl -fsSL --retry 3 https://api.github.com/repos/maxsteeel/nomount/releases/latest | jq -er '.tag_name')"
+
+          SOURCES_FINGERPRINT="bakasu=$LATEST_BAKASU;patches=$LATEST_PATCHES;susfs=$LATEST_SUSFS;bbg=$LATEST_BBG;anykernel3=$LATEST_AK3;nomount_release=$LATEST_NOMOUNT_TAG"
+          LAST_FINGERPRINT=""
+          if [[ -f .last_autobuild_sources ]]; then
+            LAST_FINGERPRINT="$(tr -d '\r\n' < .last_autobuild_sources)"
           fi
-          echo "latest_sha=$LATEST_SHA" >> "$GITHUB_OUTPUT"
-          if [[ "$LATEST_SHA" != "$LAST_SHA" ]]; then
+
+          echo "latest_sha=$LATEST_BAKASU" >> "$GITHUB_OUTPUT"
+          echo "sources_fingerprint=$SOURCES_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "Latest upstream source set: $SOURCES_FINGERPRINT"
+          if [[ "$SOURCES_FINGERPRINT" != "$LAST_FINGERPRINT" ]]; then
             echo "updated=true" >> "$GITHUB_OUTPUT"
-            echo "BakaSU update found: $LAST_SHA -> $LATEST_SHA"
+            echo "An upstream dependency changed; starting a compatibility build."
           else
             echo "updated=false" >> "$GITHUB_OUTPUT"
-            echo "BakaSU is unchanged at $LATEST_SHA"
+            echo "All tracked upstream dependencies are unchanged."
           fi
 
   build-s931b:
-    needs: check-bakasu
-    if: needs.check-bakasu.outputs.updated == 'true'
+    needs: check-upstream
+    if: needs.check-upstream.outputs.updated == 'true'
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
       branch: "SM-S931B-Oneui8"
       build_type: "Bazel"
       bakasu_branch: "main"
-      bakasu_commit: ${{ needs.check-bakasu.outputs.latest_sha }}
+      bakasu_commit: ${{ needs.check-upstream.outputs.latest_sha }}
       susfs: true
       bbg: true
       unicodefix: true
@@ -66,31 +86,34 @@ jobs:
       ttl: true
       lto: "default"
 
-  record-bakasu-sha:
+  record-upstream-sources:
     needs:
-      - check-bakasu
+      - check-upstream
       - build-s931b
-    if: needs.check-bakasu.outputs.updated == 'true' && needs.build-s931b.result == 'success'
+    if: needs.check-upstream.outputs.updated == 'true' && needs.build-s931b.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Record successfully built BakaSU revision
+      - name: Record successfully built upstream source set
         shell: bash
         env:
-          BAKASU_SHA: ${{ needs.check-bakasu.outputs.latest_sha }}
+          BAKASU_SHA: ${{ needs.check-upstream.outputs.latest_sha }}
+          SOURCES_FINGERPRINT: ${{ needs.check-upstream.outputs.sources_fingerprint }}
         run: |
           set -euo pipefail
-          test -n "$BAKASU_SHA"
+          [[ "$BAKASU_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test -n "$SOURCES_FINGERPRINT"
+          printf '%s\n' "$SOURCES_FINGERPRINT" > .last_autobuild_sources
           printf '%s\n' "$BAKASU_SHA" > .last_bakasu_sha
           sed -i "s/^BAKASU_MAIN_COMMIT=.*/BAKASU_MAIN_COMMIT=\"$BAKASU_SHA\"/" .github/config/versions.env
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .last_bakasu_sha .github/config/versions.env
+          git add .last_autobuild_sources .last_bakasu_sha .github/config/versions.env
           if git diff --cached --quiet; then
-            echo "Recorded SHA already matches; no commit needed."
+            echo "Recorded upstream source set already matches; no commit needed."
           else
-            git commit -m "chore: record successfully built BakaSU $BAKASU_SHA"
+            git commit -m "chore: record successfully built upstream sources"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
