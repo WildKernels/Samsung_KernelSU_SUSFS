@@ -44,26 +44,28 @@ runs:
           target_name="Image"
         fi
 
-        shopt -s globstar nullglob nocaseglob
         KERNEL_IMAGE=""
-        search_roots=("." "kernel_platform/out" "out")
+        # Bazel's S25 output is under kernel_platform/bazel-cache rather than
+        # kernel_platform/out. Search it explicitly first; find -L also follows
+        # Bazel's output-tree symlinks, which shell globbing can miss.
+        search_roots=("kernel_platform/bazel-cache" "kernel_platform/out" "out" ".")
 
-        # Prefer the final dist image over intermediate mixed-tree outputs.
+        # Prefer packaged dist output, then the mixed-tree Image used by Kleaf.
         for priority in "dist" "kbuild_mixed_tree" "kernel_aarch64" ".user" "_user" "boot"; do
           for root in "${search_roots[@]}"; do
             [[ -d "$root" ]] || continue
-            for file in "$root"/**/*"$priority"/"$target_name"; do
-              if [[ -f "$file" && "$file" != *".git"* ]]; then
-                KERNEL_IMAGE="$file"
-                break 3
-              fi
-            done
+            file="$(find -L "$root" -type f -path "*/$priority/$target_name" \
+              -not -path '*/.git/*' -print -quit 2>/dev/null || true)"
+            if [[ -n "$file" && -s "$file" ]]; then
+              KERNEL_IMAGE="$file"
+              break 2
+            fi
           done
         done
 
         if [[ -z "$KERNEL_IMAGE" ]]; then
-          echo "::error::No final $target_name found in a recognized kernel output directory."
-          find . -type f -name "$target_name" -not -path '*/.git/*' -print | head -n 50
+          echo "::error::No final $target_name found in Bazel or recognized kernel output directories."
+          find -L . -type f -name "$target_name" -not -path '*/.git/*' -print 2>/dev/null | head -n 50
           exit 1
         fi
 
