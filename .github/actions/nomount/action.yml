@@ -1,24 +1,44 @@
 name: add Original NoMount
-description: integrate the pinned Original NoMount v2.3.1 kernel engine
+description: integrate the kernel engine and metamodule from the same latest stable release
 
 runs:
   using: composite
   steps:
-    - name: Fetch pinned Original NoMount sources
+    - name: Resolve and fetch latest Original NoMount release
       shell: bash
       run: |
         set -euo pipefail
         source "$GITHUB_WORKSPACE/.github/config/versions.env"
         NOMOUNT_DIR="$COMMON/NoMount"
+        RELEASE_JSON="$RUNNER_TEMP/nomount-latest-release.json"
+
+        curl -fsSL --retry 3 https://api.github.com/repos/maxsteeel/nomount/releases/latest -o "$RELEASE_JSON"
+        NOMOUNT_TAG="$(jq -er '.tag_name' "$RELEASE_JSON")"
+        NOMOUNT_ASSET="$(jq -er '[.assets[] | select(.name | test("^NoMount-.*\\.zip$"))][0]' "$RELEASE_JSON")"
+        NOMOUNT_ZIP_NAME="$(jq -er '.name' <<< "$NOMOUNT_ASSET")"
+        NOMOUNT_RELEASE_URL="$(jq -er '.browser_download_url' <<< "$NOMOUNT_ASSET")"
+        NOMOUNT_DIGEST="$(jq -er '.digest | select(startswith("sha256:")) | sub("^sha256:"; "")' <<< "$NOMOUNT_ASSET")"
+        [[ "$NOMOUNT_TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]] || { echo "::error::Latest NoMount release is not a stable semantic version: $NOMOUNT_TAG"; exit 1; }
+        [[ "$NOMOUNT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Latest NoMount release has no valid SHA-256 asset digest."; exit 1; }
 
         rm -rf "$NOMOUNT_DIR"
         git init "$NOMOUNT_DIR"
         git -C "$NOMOUNT_DIR" remote add origin "$NOMOUNT_REPO"
-        git -C "$NOMOUNT_DIR" fetch --depth=1 origin "$NOMOUNT_COMMIT"
+        git -C "$NOMOUNT_DIR" fetch --depth=1 origin "refs/tags/$NOMOUNT_TAG"
         git -C "$NOMOUNT_DIR" checkout --detach FETCH_HEAD
-        test "$(git -C "$NOMOUNT_DIR" rev-parse HEAD)" = "$NOMOUNT_COMMIT"
+        NOMOUNT_COMMIT="$(git -C "$NOMOUNT_DIR" rev-parse HEAD)"
+        [[ "$NOMOUNT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
 
-        echo "NOMOUNT_DIR=$NOMOUNT_DIR" >> "$GITHUB_ENV"
+        {
+          echo "NOMOUNT_DIR=$NOMOUNT_DIR"
+          echo "NOMOUNT_COMMIT=$NOMOUNT_COMMIT"
+          echo "NOMOUNT_TAG=$NOMOUNT_TAG"
+          echo "NOMOUNT_VERSION=${NOMOUNT_TAG#v}"
+          echo "NOMOUNT_ZIP_NAME=$NOMOUNT_ZIP_NAME"
+          echo "NOMOUNT_RELEASE_URL=$NOMOUNT_RELEASE_URL"
+          echo "NOMOUNT_RELEASE_SHA256=$NOMOUNT_DIGEST"
+        } >> "$GITHUB_ENV"
+        echo "Using NoMount $NOMOUNT_TAG kernel source $NOMOUNT_COMMIT and matching module $NOMOUNT_ZIP_NAME"
 
     - name: Integrate Original NoMount into the kernel
       shell: bash
@@ -49,7 +69,7 @@ runs:
                 exit 1
               }
               for (i = 1; i <= NR; i++) {
-                if (i == last_match) print "source \"fs/nomount/Kconfig\""
+                if (i == last_match) print "source "fs/nomount/Kconfig""
                 print lines[i]
               }
             }
@@ -65,4 +85,4 @@ runs:
         grep -Fq 'obj-$(CONFIG_NOMOUNT) += nomount.o' "$FS_DIR/nomount/Makefile"
         grep -qx 'CONFIG_NOMOUNT=y' "$GKI_DEFCONFIG"
 
-        echo "Original NoMount v2.3.1 integrated and CONFIG_NOMOUNT=y verified."
+        echo "Original NoMount $NOMOUNT_TAG integrated and CONFIG_NOMOUNT=y verified."
