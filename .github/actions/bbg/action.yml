@@ -21,6 +21,7 @@ runs:
         curl -fL --retry 3 --retry-delay 2 \
           "https://raw.githubusercontent.com/vc-teahouse/Baseband-guard/$BBG_COMMIT/setup.sh" \
           -o "$SETUP_SCRIPT"
+        cd "$COMMON"
         bash "$SETUP_SCRIPT" "$BBG_COMMIT"
 
         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BBG
