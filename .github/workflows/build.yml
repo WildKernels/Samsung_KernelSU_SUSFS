@@ -176,7 +176,6 @@ jobs:
         if: inputs.ksun
         uses: ./.github/actions/ksun
         with:
-          susfs: ${{ inputs.susfs }}
           bakasu_branch: ${{ inputs.bakasu_branch }}
           bakasu_commit: ${{ inputs.bakasu_commit }}
         
