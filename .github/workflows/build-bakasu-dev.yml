@@ -1,8 +1,8 @@
 name: Build Samsung Kernel (BakaSU DEV)
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+  actions: read
 
 on:
   workflow_dispatch:
