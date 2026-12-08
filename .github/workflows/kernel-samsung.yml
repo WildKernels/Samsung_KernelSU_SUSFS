@@ -14,6 +14,10 @@ on:
         required: false
         type: string
         default: 'main'
+      bakasu_commit:
+        required: false
+        type: string
+        default: ''
       bbg:
         required: true
         type: boolean
@@ -66,6 +70,7 @@ jobs:
       build_type: ${{ matrix.build_type }}
       susfs: ${{ inputs.susfs }}
       bakasu_branch: ${{ inputs.bakasu_branch }}
+      bakasu_commit: ${{ inputs.bakasu_commit }}
       bbg: ${{ inputs.bbg }}
       unicodefix: ${{ inputs.unicodefix }}
       nomount: ${{ inputs.nomount }}
