@@ -43,42 +43,42 @@ on:
       bbg:
         description: "Baseband Guard"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       unicodefix:
         description: "Unicode path fix"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       droidspace:
         description: "DroidSpaces support"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       ntsync:
         description: "NTSync support"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       bbrv3:
         description: "BBRv3 networking support"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       ipv6_nat:
         description: "IPSet and IPv6 NAT"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       optimization:
         description: "Device-compatible kernel patch set"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
       ttl:
         description: "TTL target support"
         required: false
-        type: boolean
+        default: true\n        type: boolean
         default: true
 
 jobs:
