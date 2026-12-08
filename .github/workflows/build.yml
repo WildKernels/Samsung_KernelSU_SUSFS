@@ -70,6 +70,22 @@ jobs:
       - name: get kernel version before cloning
         uses: ./.github/actions/kernel-info
 
+      - name: Validate Galaxy S25 build target and integration dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/.github/config/versions.env"
+          [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]] || { echo "::error::Unsupported device branch: $BRANCH"; exit 1; }
+          [[ "$ANDROID_VER" == "android15" && "$KERNEL_VER" == "6.6" ]] || { echo "::error::SM-S931B One UI 8 requires the Android 15 / GKI 6.6 source family."; exit 1; }
+          if [[ "${{ inputs.susfs }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::SUSFS inline hooks require BakaSU to be enabled."
+            exit 1
+          fi
+          if [[ "${{ inputs.nomount }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::The NoMount metamodule is installed through BakaSU; enable BakaSU when building NoMount."
+            exit 1
+          fi
+
       - name: Store LTO as env variable
         run: |
          if [[ $KERNEL_VER != 6.6 ]]; then
