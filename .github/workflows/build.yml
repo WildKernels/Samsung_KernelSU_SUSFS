@@ -249,10 +249,6 @@ jobs:
         if: inputs.optimization && !startsWith(env.BRANCH, 'SM-S711')
         uses: ./.github/actions/optimization
 
-#      - name: Fix WiFi and Bluetooth on Samsung 6.6 GKI devices
-#        if: ${{ env.KERNEL_VER == '6.6' }}
-#        uses: ./.github/actions/6.6-fix
-
       - name: Set Kernel Configuration Variables
         if: inputs.ksun
         uses: ./.github/actions/configs
@@ -411,6 +407,7 @@ jobs:
             echo "## Exact source revisions"
             echo "- Samsung kernel: $(git -C "$CONFIG" rev-parse HEAD 2>/dev/null || echo unavailable)"
             echo "- BakaSU: $(git -C "$COMMON/KernelSU" rev-parse HEAD 2>/dev/null || echo not-integrated)"
+            echo "- S25 KDP compatibility: $([[ -f "$COMMON/drivers/min_kdp.c" ]] && echo integrated || echo not-integrated)"
             echo "- SUSFS: $(git -C "$ROOT/susfs4ksu" rev-parse HEAD 2>/dev/null || echo not-integrated)"
             echo "- Kernel patches: $(git -C "$KERNEL_PATCHES" rev-parse HEAD 2>/dev/null || echo unavailable)"
             echo "- AnyKernel3: $(git -C "$ANYKERNEL3" rev-parse HEAD 2>/dev/null || echo unavailable)"
@@ -439,6 +436,7 @@ jobs:
             echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD 2>/dev/null || echo unavailable)"
             echo "bakasu_branch=${{ inputs.bakasu_branch }}"
             echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "s25_min_kdp=$([[ -f "$COMMON/drivers/min_kdp.c" ]] && echo enabled || echo disabled)"
             echo "susfs_branch=${SUSFS_BRANCH:-disabled}"
             echo "susfs_commit=$(git -C "$ROOT/susfs4ksu" rev-parse HEAD 2>/dev/null || echo disabled)"
             echo "kernel_patches_commit=$(git -C "$KERNEL_PATCHES" rev-parse HEAD 2>/dev/null || echo unavailable)"
