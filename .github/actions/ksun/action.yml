@@ -1,5 +1,5 @@
 name: Set up BakaSU
-description: integrate the pinned BakaSU revision into the kernel source
+description: integrate the latest selected BakaSU branch revision into the kernel source
 
 inputs:
   bakasu_branch:
@@ -13,7 +13,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Fetch and integrate pinned BakaSU
+    - name: Fetch and integrate latest BakaSU
       shell: bash
       run: |
         set -euo pipefail
@@ -21,14 +21,18 @@ runs:
 
         BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
         case "$BAKASU_BRANCH" in
-          main) BAKASU_COMMIT="$BAKASU_MAIN_COMMIT" ;;
-          dev)  BAKASU_COMMIT="$BAKASU_DEV_COMMIT" ;;
+          main|dev) ;;
           *) echo "::error::Unsupported BakaSU branch: $BAKASU_BRANCH"; exit 1 ;;
         esac
         BAKASU_COMMIT_OVERRIDE="${{ inputs.bakasu_commit }}"
         if [[ -n "$BAKASU_COMMIT_OVERRIDE" ]]; then
           [[ "$BAKASU_COMMIT_OVERRIDE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid BakaSU commit override."; exit 1; }
           BAKASU_COMMIT="$BAKASU_COMMIT_OVERRIDE"
+          echo "Using explicitly requested BakaSU commit: $BAKASU_COMMIT"
+        else
+          BAKASU_COMMIT="$(git ls-remote "$BAKASU_REPO" "refs/heads/$BAKASU_BRANCH" | awk 'NR==1 {print $1}')"
+          [[ "$BAKASU_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve latest BakaSU $BAKASU_BRANCH revision."; exit 1; }
+          echo "Resolved latest BakaSU $BAKASU_BRANCH: $BAKASU_COMMIT"
         fi
 
         SETUP_SCRIPT="$RUNNER_TEMP/bakasu-setup.sh"
@@ -46,7 +50,7 @@ runs:
 
         echo "BAKASU_DIR=$BAKASU_DIR" >> "$GITHUB_ENV"
         echo "BAKASU_COMMIT=$BAKASU_COMMIT" >> "$GITHUB_ENV"
-        echo "BakaSU $BAKASU_BRANCH pinned to $BAKASU_COMMIT"
+        echo "BakaSU $BAKASU_BRANCH resolved to $BAKASU_COMMIT"
 
     - name: Configure BakaSU
       shell: bash
@@ -57,7 +61,6 @@ runs:
         if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-str CONFIG_KSU_FULL_NAME_FORMAT "BakaSU-dev-%COMMIT_SHA%"
         fi
-
 
     - name: Record BakaSU version metadata
       shell: bash
