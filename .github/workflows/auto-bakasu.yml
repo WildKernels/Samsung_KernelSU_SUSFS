@@ -15,12 +15,12 @@ concurrency:
 
 jobs:
   check-bakasu:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       updated: ${{ steps.check.outputs.updated }}
       latest_sha: ${{ steps.check.outputs.latest_sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
 
       - name: Check latest pinned BakaSU main revision
         id: check
