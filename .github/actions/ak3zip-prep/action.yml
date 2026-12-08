@@ -98,11 +98,18 @@ runs:
         if [[ "${{ inputs.susfs }}" == "true" ]]; then
           require_config CONFIG_KSU_SUSFS
         fi
+        if [[ "${{ inputs.bakasu }}" == "true" && "${{ inputs.susfs }}" != "true" ]]; then
+          require_config CONFIG_KSU_TRACEPOINT_HOOK
+        fi
         if [[ "${{ inputs.nomount }}" == "true" ]]; then
           require_config CONFIG_NOMOUNT
         fi
         if [[ "${{ inputs.bbg }}" == "true" ]]; then
           require_config CONFIG_BBG
+          if ! grep -Eq '^CONFIG_LSM="[^"]*baseband_guard' "$CONFIG_DUMP"; then
+            echo "::error::BBG is selected but baseband_guard is absent from CONFIG_LSM."
+            exit 1
+          fi
         fi
         if [[ "${{ inputs.droidspaces }}" == "true" ]]; then
           require_config CONFIG_SYSVIPC
