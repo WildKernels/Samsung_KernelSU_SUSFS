@@ -134,15 +134,13 @@ jobs:
           susfs: ${{ inputs.susfs }}
           bakasu_branch: ${{ inputs.bakasu_branch }}
         
-      # Apply SUSFS first: its GKI patch is anchored to the pristine task_mmu.c.
-      # NoMount's task_mmu.c hunk is then applied on top of the SUSFS result.
-      # Both patches are still required to apply; the reject scanner below fails
-      # the job if either integration leaves a .rej file.
+      # SUSFS is applied independently. Original NoMount adds its own fs/nomount
+      # source tree and Kconfig/Makefile entries; it does not patch task_mmu.c.
       - name: Add SUSFS
         if: inputs.susfs == 'true'
         uses: ./.github/actions/susfs-patches
 
-      - name: Add NoMount Suite (Prism)
+      - name: Add Original NoMount v2.3.1
         if: inputs.nomount == 'true'
         uses: ./.github/actions/nomount
 
