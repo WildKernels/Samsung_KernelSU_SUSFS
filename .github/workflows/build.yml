@@ -468,5 +468,6 @@ jobs:
           path: |
             build_summary.md
             build-manifest.txt
+            ${{ env.CONFIG }}/build.log
           if-no-files-found: warn
           compression-level: 6
