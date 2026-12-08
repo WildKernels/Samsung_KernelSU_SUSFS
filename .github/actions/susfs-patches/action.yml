@@ -1,10 +1,6 @@
 name: apply susfs patches
 description: apply susfs patches
 inputs:
- nomount:
-  description: 'nomount'
-  required: false
-  default: ''
  flavor:
   description: 'root flavor (next / kernelsu / bakasu)'
   required: false
