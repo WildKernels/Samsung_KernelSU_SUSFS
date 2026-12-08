@@ -334,7 +334,7 @@ jobs:
 
       - name: Upload AnyKernel3 Artifacts
         id: upload_ak3
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: ${{ steps.artifact_name.outputs.name }}-AnyKernel3
           path: |
@@ -373,7 +373,7 @@ jobs:
 
       - name: Upload rejected patch diagnostics
         if: ${{ always() && env.REJ_COUNT != '0' }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: ${{ steps.artifact_name.outputs.name }}-Rejected-Patches
           path: ./patch-rejects/**
@@ -462,7 +462,7 @@ jobs:
 
       - name: Upload build summary and manifest
         if: ${{ always() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: ${{ steps.artifact_name.outputs.name }}-Build-Diagnostics
           path: |
