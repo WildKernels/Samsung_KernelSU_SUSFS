@@ -12,8 +12,10 @@ runs:
         REPO="WildKernels/Samsung_Kernels"
         SOURCE_REF="$BRANCH"
         if [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]]; then
-          SOURCE_REF="$SAMSUNG_KERNEL_COMMIT"
-          echo "Using pinned Samsung kernel commit $SOURCE_REF"
+          # Version discovery must follow the configured branch. The actual
+          # source checkout resolves and records the exact latest commit later.
+          SOURCE_REF="$SAMSUNG_KERNEL_BRANCH"
+          echo "Resolving kernel version from Samsung branch $SOURCE_REF"
         fi
 
         echo "Searching for kernel Makefile at $SOURCE_REF"
