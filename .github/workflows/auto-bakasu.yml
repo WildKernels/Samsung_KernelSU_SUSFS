@@ -52,6 +52,7 @@ jobs:
       branch: "SM-S931B-Oneui8"
       build_type: "Bazel"
       bakasu_branch: "main"
+      bakasu_commit: ${{ needs.check-bakasu.outputs.latest_sha }}
       susfs: true
       bbg: true
       unicodefix: true
