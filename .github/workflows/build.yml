@@ -288,8 +288,12 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-      - name: Prepare AnyKernel3
+      - name: Prepare and validate AnyKernel3
         uses: ./.github/actions/ak3zip-prep
+        with:
+          bakasu: ${{ inputs.ksun }}
+          susfs: ${{ inputs.susfs }}
+          nomount: ${{ inputs.nomount }}
 
       - name: Upload AnyKernel3 Artifacts
         id: upload_ak3
