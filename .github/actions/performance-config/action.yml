@@ -29,6 +29,8 @@ runs:
         # GKI's module list explicitly expects drivers/block/zram/zram.ko.
         # Keep ZRAM as a loadable module (m), never force it built-in (y).
         "$CONFIG_TOOL" --file "$DEFCONFIG" --module CONFIG_ZRAM
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_CRYPTO_LZ4
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_ZRAM_DEF_COMP_LZ4
 
         # Android tracing and network queue discipline.
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_BPF
@@ -45,6 +47,8 @@ runs:
         grep -qx 'CONFIG_LRU_GEN=y' "$DEFCONFIG"
         grep -qx 'CONFIG_LRU_GEN_ENABLED=y' "$DEFCONFIG"
         grep -qx 'CONFIG_ZRAM=m' "$DEFCONFIG"
+        grep -qx 'CONFIG_CRYPTO_LZ4=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_ZRAM_DEF_COMP_LZ4=y' "$DEFCONFIG"
         grep -qx 'CONFIG_BPF=y' "$DEFCONFIG"
         grep -qx 'CONFIG_BPF_SYSCALL=y' "$DEFCONFIG"
         grep -qx 'CONFIG_BPF_JIT=y' "$DEFCONFIG"
