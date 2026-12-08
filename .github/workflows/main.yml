@@ -34,7 +34,7 @@ on:
         type: boolean
         default: true
       nomount:
-        description: "Build with Original NoMount v2.3.1"
+        description: "Build with the latest stable Original NoMount release"
         required: false
         type: boolean
         default: true
@@ -152,7 +152,7 @@ jobs:
             echo "## Included components"
             if [[ "$BAKASU_ENABLED" == "true" ]]; then echo "- BakaSU (built-in kernel root)"; fi
             if [[ "$SUSFS_ENABLED" == "true" ]]; then echo "- SUSFS inline hooks"; fi
-            if [[ "$NOMOUNT_ENABLED" == "true" ]]; then echo "- Original NoMount v2.3.1 (kernel engine and separate metamodule ZIP)"; fi
+            if [[ "$NOMOUNT_ENABLED" == "true" ]]; then echo "- Original NoMount (kernel engine and matching metamodule ZIP from the latest stable release)"; fi
             if [[ "$BBG_ENABLED" == "true" ]]; then echo "- Baseband Guard"; fi
             if [[ "$UNICODE_ENABLED" == "true" ]]; then echo "- Unicode path fix"; fi
             if [[ "$DROIDSPACES_ENABLED" == "true" ]]; then echo "- DroidSpaces kernel support"; fi
@@ -168,7 +168,7 @@ jobs:
             echo "1. Confirm the device is SM-S931B and the firmware matches the One UI 8 build target."
             echo "2. Flash the matching AnyKernel3 ZIP using a compatible kernel flasher."
             if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
-              echo "3. Install the attached Original NoMount v2.3.1 metamodule ZIP through BakaSU, replacing the previous NoMount Suite package."
+              echo "3. Install the attached latest matching Original NoMount metamodule ZIP through BakaSU, replacing the previous NoMount Suite package."
               echo "4. Reboot and verify root, modules, and device functions before daily use."
             else
               echo "3. Reboot and verify root and device functions before daily use."
@@ -189,7 +189,7 @@ jobs:
             exit 1
           fi
           if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
-            module_dirs=(./downloaded-artifacts/*-NoMount-v2.3.1-Metamodule/)
+            module_dirs=(./downloaded-artifacts/*-NoMount-*-Metamodule/)
             module_count=0
             for dir in "${module_dirs[@]}"; do
               for zipfile in "$dir"/*.zip; do
@@ -232,7 +232,7 @@ jobs:
           done
 
           if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
-            module_dirs=(./downloaded-artifacts/*-NoMount-v2.3.1-Metamodule/)
+            module_dirs=(./downloaded-artifacts/*-NoMount-*-Metamodule/)
             if (( ${#module_dirs[@]} == 0 )); then
               echo "::error::No Original NoMount metamodule artifact was downloaded."
               exit 1
