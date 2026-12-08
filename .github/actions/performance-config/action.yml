@@ -4,7 +4,7 @@ description: apply Galaxy S25 performance-related Kconfig independently of BakaS
 runs:
   using: composite
   steps:
-    - name: Configure HZ 300, LZ4 ZRAM, MGLRU, eBPF and FQ_CODEL
+    - name: Configure HZ 300, MGLRU, eBPF and FQ_CODEL (preserve stock ZRAM)
       shell: bash
       run: |
         set -Eeuo pipefail
@@ -21,12 +21,14 @@ runs:
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_HZ_300
         "$CONFIG_TOOL" --file "$DEFCONFIG" --set-val CONFIG_HZ 300
 
-        # Memory management and ZRAM compression.
+        # Memory management. Do not tune ZRAM size, swap size, swappiness,
+        # activation policy, or compressor: retain the Samsung/GKI defaults.
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_LRU_GEN
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_LRU_GEN_ENABLED
-        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_ZRAM
-        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_CRYPTO_LZ4
-        "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_ZRAM_DEF_COMP_LZ4
+
+        # GKI's module list explicitly expects drivers/block/zram/zram.ko.
+        # Keep ZRAM as a loadable module (m), never force it built-in (y).
+        "$CONFIG_TOOL" --file "$DEFCONFIG" --module CONFIG_ZRAM
 
         # Android tracing and network queue discipline.
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_BPF
@@ -37,18 +39,16 @@ runs:
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_NET_SCH_FQ_CODEL
         "$CONFIG_TOOL" --file "$DEFCONFIG" --enable CONFIG_DEFAULT_FQ_CODEL
 
-        # Verify the selected defconfig values.
+        # Verify ZRAM remains a module so Kleaf can stage zram.ko.
         grep -qx 'CONFIG_HZ_300=y' "$DEFCONFIG"
         grep -qx 'CONFIG_HZ=300' "$DEFCONFIG"
         grep -qx 'CONFIG_LRU_GEN=y' "$DEFCONFIG"
         grep -qx 'CONFIG_LRU_GEN_ENABLED=y' "$DEFCONFIG"
-        grep -qx 'CONFIG_ZRAM=y' "$DEFCONFIG"
-        grep -qx 'CONFIG_CRYPTO_LZ4=y' "$DEFCONFIG"
-        grep -qx 'CONFIG_ZRAM_DEF_COMP_LZ4=y' "$DEFCONFIG"
+        grep -qx 'CONFIG_ZRAM=m' "$DEFCONFIG"
         grep -qx 'CONFIG_BPF=y' "$DEFCONFIG"
         grep -qx 'CONFIG_BPF_SYSCALL=y' "$DEFCONFIG"
         grep -qx 'CONFIG_BPF_JIT=y' "$DEFCONFIG"
         grep -qx 'CONFIG_NET_SCH_FQ_CODEL=y' "$DEFCONFIG"
         grep -qx 'CONFIG_DEFAULT_FQ_CODEL=y' "$DEFCONFIG"
 
-        echo "Galaxy S25 performance settings verified in $DEFCONFIG."
+        echo "Galaxy S25 performance settings verified in $DEFCONFIG; ZRAM size and swap policy remain untouched."
