@@ -87,7 +87,7 @@ jobs:
           sed -i "s/^BAKASU_MAIN_COMMIT=.*/BAKASU_MAIN_COMMIT=\"$BAKASU_SHA\"/" .github/config/versions.env
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .last_bakasu_sha
+          git add .last_bakasu_sha .github/config/versions.env
           if git diff --cached --quiet; then
             echo "Recorded SHA already matches; no commit needed."
           else
