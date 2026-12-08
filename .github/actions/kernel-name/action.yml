@@ -18,7 +18,7 @@ runs:
         if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
           KERNEL_SUFFIX="-BakaSU-dev"
         else
-          KERNEL_SUFFIX="-Wild"
+          KERNEL_SUFFIX="-BakaSU"
         fi
 
         python3 - "$COMMON/scripts/setlocalversion" "$KERNEL_SUFFIX" <<'PY'
