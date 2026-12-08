@@ -195,7 +195,7 @@ jobs:
         if: env.BRANCH == 'SM-S931B-Oneui8' && env.KERNEL_VER == '6.6'
         uses: ./.github/actions/6.6-fix
 
-      - name: Add Original NoMount v2.3.1
+      - name: Add latest Original NoMount release
         if: inputs.nomount
         uses: ./.github/actions/nomount
 
@@ -301,13 +301,13 @@ jobs:
         with:
          build_type: ${{ inputs.build_type }}
           
-      - name: Download Original NoMount v2.3.1 metamodule
+      - name: Download matching Original NoMount metamodule
         if: inputs.nomount
         shell: bash
         run: |
           set -euo pipefail
           source "$GITHUB_WORKSPACE/.github/config/versions.env"
-          NOMOUNT_ZIP="$RUNNER_TEMP/NoMount-v2.3.1-release-785.zip"
+          NOMOUNT_ZIP="$RUNNER_TEMP/$NOMOUNT_ZIP_NAME"
           curl -fL --retry 3 --retry-delay 2 "$NOMOUNT_RELEASE_URL" -o "$NOMOUNT_ZIP"
           echo "$NOMOUNT_RELEASE_SHA256  $NOMOUNT_ZIP" | sha256sum -c -
           unzip -tq "$NOMOUNT_ZIP"
@@ -317,7 +317,7 @@ jobs:
         if: inputs.nomount
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: ${{ steps.artifact_name.outputs.name }}-NoMount-v2.3.1-Metamodule
+          name: ${{ steps.artifact_name.outputs.name }}-NoMount-${{ env.NOMOUNT_VERSION }}-Metamodule
           path: ${{ env.NOMOUNT_ZIP }}
           if-no-files-found: error
           compression-level: 0
