@@ -53,8 +53,8 @@ on:
         type: string
 
 jobs:
-  build-kernels-a12:
-    name: "Samsung-${{ matrix.branch }}"
+  build-s931b:
+    name: "Samsung Galaxy S25 SM-S931B"
     strategy:
       fail-fast: false
       matrix:
