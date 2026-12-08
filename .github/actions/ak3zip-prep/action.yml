@@ -11,6 +11,24 @@ inputs:
   nomount:
     description: Original NoMount enabled
     required: true
+  bbg:
+    description: Baseband Guard enabled
+    required: true
+  droidspaces:
+    description: DroidSpaces enabled
+    required: true
+  ntsync:
+    description: NTSync enabled
+    required: true
+  bbrv3:
+    description: BBRv3 enabled
+    required: true
+  ipv6_nat:
+    description: IPSet and IPv6 NAT enabled
+    required: true
+  ttl:
+    description: TTL targets enabled
+    required: true
 
 runs:
   using: composite
@@ -82,6 +100,31 @@ runs:
         fi
         if [[ "${{ inputs.nomount }}" == "true" ]]; then
           require_config CONFIG_NOMOUNT
+        fi
+        if [[ "${{ inputs.bbg }}" == "true" ]]; then
+          require_config CONFIG_BBG
+        fi
+        if [[ "${{ inputs.droidspaces }}" == "true" ]]; then
+          require_config CONFIG_SYSVIPC
+          require_config CONFIG_USER_NS
+        fi
+        if [[ "${{ inputs.ntsync }}" == "true" ]]; then
+          require_config CONFIG_NTSYNC
+        fi
+        if [[ "${{ inputs.bbrv3 }}" == "true" ]]; then
+          require_config CONFIG_TCP_CONG_BBR3
+        fi
+        if [[ "${{ inputs.ipv6_nat }}" == "true" ]]; then
+          require_config CONFIG_IP_SET
+          require_config CONFIG_IP6_NF_NAT
+        fi
+        if [[ "${{ inputs.ttl }}" == "true" ]]; then
+          require_config CONFIG_IP_NF_TARGET_TTL
+          require_config CONFIG_IP6_NF_TARGET_HL
+        fi
+        if [[ "${{ inputs.bakasu }}" == "true" ]]; then
+          require_config CONFIG_HZ_300
+          grep -qx 'CONFIG_HZ=300' "$CONFIG_DUMP" || { echo "::error::Final kernel does not use the requested 300 Hz timer."; exit 1; }
         fi
 
         echo "Final kernel configuration checks passed."
