@@ -7,8 +7,44 @@ runs:
   - name: apply patches
     shell: bash
     run: |
+     set -Eeuo pipefail
      cd "$COMMON"
      MIN_VERSION="5.16"
+
+     # Validate every referenced patch before changing the kernel source.
+     required_patches=(
+       "$KERNEL_PATCHES/common/optimized_mem_operations.patch"
+       "$KERNEL_PATCHES/common/file_struct_8bytes_align.patch"
+       "$KERNEL_PATCHES/common/reduce_cache_pressure.patch"
+       "$KERNEL_PATCHES/common/mem_opt_prefetch.patch"
+       "$KERNEL_PATCHES/common/optimise_memcmp.patch"
+       "$KERNEL_PATCHES/common/Samsung/optimise_memcmp_exynos.patch"
+       "$KERNEL_PATCHES/common/Samsung/optimise_noneon_memcmp_android12_5.10.patch"
+       "$KERNEL_PATCHES/common/int_sqrt.patch"
+       "$KERNEL_PATCHES/common/reduce_gc_thread_sleep_time.patch"
+       "$KERNEL_PATCHES/common/add_timeout_wakelocks_globally.patch"
+       "$KERNEL_PATCHES/common/f2fs_reduce_congestion.patch"
+       "$KERNEL_PATCHES/common/reduce_freeze_timeout.patch"
+       "$KERNEL_PATCHES/common/clear_page_16bytes_align.patch"
+       "$KERNEL_PATCHES/common/add_limitation_scaling_min_freq.patch"
+       "$KERNEL_PATCHES/common/re_write_limitation_scaling_min_freq.patch"
+       "$KERNEL_PATCHES/common/adjust_cpu_scan_order.patch"
+       "$KERNEL_PATCHES/common/avoid_extra_s2idle_wake_attempts.patch"
+       "$KERNEL_PATCHES/common/Samsung/avoid_extra_s2idle_wake_attempts_oneui8.5.patch"
+       "$KERNEL_PATCHES/common/disable_cache_hot_buddy.patch"
+       "$KERNEL_PATCHES/common/f2fs_enlarge_min_fsync_blocks.patch"
+       "$KERNEL_PATCHES/common/increase_ext4_default_commit_age.patch"
+       "$KERNEL_PATCHES/common/increase_sk_mem_packets.patch"
+       "$KERNEL_PATCHES/common/reduce_pci_pme_wakeups.patch"
+       "$KERNEL_PATCHES/common/silence_irq_cpu_logspam.patch"
+       "$KERNEL_PATCHES/common/silence_system_logspam.patch"
+       "$KERNEL_PATCHES/common/use_unlikely_wrap_cpufreq.patch"
+     )
+     for patch_file in "${required_patches[@]}"; do
+       [[ -s "$patch_file" ]] || { echo "::error::Missing required optimization patch: $patch_file"; exit 1; }
+     done
+     echo "All referenced optimization patch files are present in the pinned kernel_patches checkout."
+     echo "Optimization source revision: $(git -C "$KERNEL_PATCHES" rev-parse HEAD)"
      
      patch -p1 --batch --forward < "$KERNEL_PATCHES/common/optimized_mem_operations.patch"
      patch -p1 --batch --forward < "$KERNEL_PATCHES/common/file_struct_8bytes_align.patch"
