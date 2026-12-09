@@ -15,7 +15,6 @@ runs:
    - name: apply patches
      shell: bash
      run: |
-      cd "$COMMON"
       PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
       
       apply_or_skip() {
@@ -42,6 +41,7 @@ runs:
       case "$KERNEL_VER" in
         5.10|6.1)
           # 1. Apply everything in samsung/
+          cd "$COMMON"
           for p in "$PATCH_DIR/samsung"/*.patch; do
             [ -f "$p" ] || continue
             apply_or_skip "$p"
@@ -55,29 +55,31 @@ runs:
           ;;
       
         5.15)
-          # Detect if this 5.15 kernel is for SM8550 (Qualcomm codename: kalama)
-          if grep -rqE "CONFIG_ARCH_KALAMA|sm8550|kalama" arch/arm64/configs/ 2>/dev/null || \
-             [ -f "arch/arm64/boot/dts/qcom/kalama.dtsi" ]; then
-            echo "[INFO] Detected SM8550 (Kalama) 5.15 kernel"
-            for p in "$PATCH_DIR/sm8550"/*.patch; do
-              [ -f "$p" ] || continue
+         if [ -f "build_kernel_GKI.sh" ] && grep -qiE "sm8550|kalama" build_kernel_GKI.sh; then
+           echo "[INFO] Detected SM8550 (Kalama) via build_kernel_GKI.sh"
+           cd "$COMMON"
+           for p in "$PATCH_DIR/sm8550"/*.patch; do
+             [ -f "$p" ] || continue
              apply_or_skip "$p"
-            done
-            for p in "$PATCH_DIR"/*f_hid*.patch; do
-              [ -f "$p" ] || continue
-              apply_or_skip "$p"
-            done
-          else
-            echo "[INFO] Non-SM8550 5.15 kernel detected, applying root 5.15 patches"
-            for p in "$PATCH_DIR"/*.patch; do
-              [ -f "$p" ] || continue
-              apply_or_skip "$p"
-            done
-          fi
-          ;;
+           done
+           for p in "$PATCH_DIR"/*f_hid*.patch; do
+             [ -f "$p" ] || continue
+             apply_or_skip "$p"
+           done
+         else
+           echo "[INFO] Non-SM8550 5.15 kernel detected, applying root 5.15 patches"
+           cd "$COMMON"
+           for p in "$PATCH_DIR"/*.patch; do
+             [ -f "$p" ] || continue
+             apply_or_skip "$p"
+           done
+         fi
+         ;;
+
 
         6.6|*)
           # Apply everything directly in the version folder (skips any already applied)
+          cd "$COMMON"
           for p in "$PATCH_DIR"/*.patch; do
             [ -f "$p" ] || continue
             apply_or_skip "$p"
