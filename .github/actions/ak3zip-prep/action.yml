@@ -51,7 +51,7 @@ runs:
         search_roots=("kernel_platform/bazel-cache" "kernel_platform/out" "out" ".")
 
         # Prefer packaged dist output, then the mixed-tree Image used by Kleaf.
-        for priority in "dist" "kbuild_mixed_tree" "kernel_aarch64" ".user" "_user" "boot"; do
+        for priority in "sun_perf_kbuild_mixed_tree" "kbuild_mixed_tree" "dist" "kernel_aarch64" ".user" "_user" "boot"; do
           for root in "${search_roots[@]}"; do
             [[ -d "$root" ]] || continue
             file="$(find -L "$root" -type f -path "*/$priority/$target_name" \
@@ -63,8 +63,25 @@ runs:
           done
         done
 
+        # Bazel names the S25 mixed-tree output directory
+        # "sun_perf_kbuild_mixed_tree". Keep a suffix-compatible fallback
+        # for other Samsung Kleaf output directory variants.
         if [[ -z "$KERNEL_IMAGE" ]]; then
-          echo "::error::No final $target_name found in Bazel or recognized kernel output directories."
+          for root in "${search_roots[@]}"; do
+            [[ -d "$root" ]] || continue
+            file="$(find -L "$root" -type f -path "*/${target_name}" \
+              -not -path '*/.git/*' -print 2>/dev/null | while IFS= read -r candidate; do
+                [[ -s "$candidate" ]] && { printf '%s\\n' "$candidate"; break; }
+              done)"
+            if [[ -n "$file" ]]; then
+              KERNEL_IMAGE="$file"
+              break
+            fi
+          done
+        fi
+
+        if [[ -z "$KERNEL_IMAGE" || ! -s "$KERNEL_IMAGE" ]]; then
+          echo "::error::No non-empty final $target_name found in Bazel cache or recognized kernel output directories."
           find -L . -type f -name "$target_name" -not -path '*/.git/*' -print 2>/dev/null | head -n 50
           exit 1
         fi
