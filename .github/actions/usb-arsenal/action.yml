@@ -15,6 +15,7 @@ runs:
    - name: apply patches
      shell: bash
      run: |
+       cd "$COMMON"
         PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
 
         apply_or_skip() {
