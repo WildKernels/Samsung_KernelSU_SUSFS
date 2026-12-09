@@ -55,9 +55,10 @@ runs:
           ;;
       
         5.15)
+         cd "$CONFIG"
          if [ -f "build_kernel_GKI.sh" ] && grep -qiE "sm8550|kalama" build_kernel_GKI.sh; then
            echo "[INFO] Detected SM8550 (Kalama) via build_kernel_GKI.sh"
-           cd "$COMMON"
+           cd kernel_platform/common
            for p in "$PATCH_DIR/sm8550"/*.patch; do
              [ -f "$p" ] || continue
              apply_or_skip "$p"
