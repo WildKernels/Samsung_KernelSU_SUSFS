@@ -7,7 +7,7 @@ runs:
    - name: clone usb arsenal repo
      shell: bash
      run: |
-      git clone https://github.com/jimsterino98/USB-Arsenal.git
+      git clone https://github.com/ravindu644/USB-Arsenal.git
 
       USB_ARSENAL="$ROOT/USB-Arsenal"
       echo "USB_ARSENAL=$USB_ARSENAL" >> $GITHUB_ENV
