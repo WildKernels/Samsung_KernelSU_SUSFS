@@ -16,65 +16,82 @@ runs:
      shell: bash
      run: |
       cd "$COMMON"
-      if [[ $KERNEL_VER == 6.1 ]]; then
-       echo "use 5.15 dir for patches"
-       if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/5.15/"0001*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/"0001*.patch
-       else
-         echo "Primary patch failed, applying fallback patch..."
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/sm8550/"0001*.patch
-       fi
-       if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/5.15/"0002*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/"0002*.patch
-       else
-         echo "Primary patch failed, applying fallback patch..."
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/sm8550/"0002*.patch
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/sm8550/"0003*.patch
-       fi
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/"0004*.patch
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/"0005*.patch
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/5.15/"0006*.patch
-      elif [[ $KERNEL_VER != 5.15 ]]; then
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
-       if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
-       else
-         echo "skip this patch as it doesn't apply"
-       fi
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0003*.patch
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
-       if [[ -f "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch ]]; then
-        if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
-        else
-         echo "patch skipped due to failed dry run"
-        fi
-       elif [[ -f "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch ]]; then
-        if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
-        else
-         echo "failed dry run so skip"
-        fi
-       fi
-      else
-       if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0001*.patch
-       else
-         echo "Primary patch failed, applying fallback patch..."
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0001*.patch
-       fi
-       if patch -p1 --forward --dry-run < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch; then
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0002*.patch
-       else
-         echo "Primary patch failed, applying fallback patch..."
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0002*.patch
-         patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/sm8550/"0003*.patch
-       fi
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0004*.patch
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0005*.patch
-       patch -p1 --forward < "$USB_ARSENAL/kernel-patches/${KERNEL_VER}/"0006*.patch
-      fi
+      PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
+      
+      # Map fallback folder name by kernel version
+      case "$KERNEL_VER" in
+        5.15) FALLBACK_SUBDIR="sm8550" ;;
+        *)    FALLBACK_SUBDIR="samsung" ;;
+      esac
+      FALLBACK_DIR="$PATCH_DIR/$FALLBACK_SUBDIR"
+      
+      apply_or_skip() {
+        local p="$1"
+        [ -f "$p" ] || return 1
 
+        # 1. Skip if already applied
+        if patch -p1 -R -f --dry-run < "$p" >/dev/null 2>&1; then
+          echo "[SKIP] Already applied: $(basename "$p")"
+          return 0
+        fi
+      
+        # 2. Dry-run first so failed patches never leave .rej files, then apply
+        if patch -p1 -f --dry-run < "$p" >/dev/null 2>&1; then
+          patch -p1 --forward < "$p"
+          echo "[OK] Applied: $(basename "$p")"
+          return 0
+        fi
+      
+        return 1
+      }
+
+      if [[ "$KERNEL_VER" != "5.15" ]]; then
+        for p in "$PATCH_DIR"/000*.patch; do
+          [ -f "$p" ] || continue
+          num=$(basename "$p" | cut -d'-' -f1)
+          fallback=$(echo "$FALLBACK_DIR/${num}"*.patch)
+      
+          # Skip if the fallback variant was already applied earlier
+          if [ -f "$fallback" ] && patch -p1 -R -f --dry-run < "$fallback" >/dev/null 2>&1; then
+            echo "[SKIP] Already applied ($FALLBACK_SUBDIR): $(basename "$fallback")"
+            continue
+          fi
+      
+          if ! apply_or_skip "$p"; then
+            echo "Primary $num failed, trying $FALLBACK_SUBDIR fallback..."
+            apply_or_skip "$fallback" || echo "[WARN] Could not apply $num (continuing)"
+          fi
+        done
+      else
+        # 5.15: 0001 -> sm8550/0001
+        p1=$(echo "$PATCH_DIR"/0001*.patch)
+        f1=$(echo "$FALLBACK_DIR"/0001*.patch)
+        if [ -f "$f1" ] && patch -p1 -R -f --dry-run < "$f1" >/dev/null 2>&1; then
+          echo "[SKIP] Already applied ($FALLBACK_SUBDIR): $(basename "$f1")"
+        elif ! apply_or_skip "$p1"; then
+          echo "Primary 0001 failed, applying $FALLBACK_SUBDIR fallback..."
+          apply_or_skip "$f1" || echo "[WARN] Could not apply 0001 (continuing)"
+        fi
+
+        # 5.15: 0002 -> sm8550/0002 AND sm8550/0003
+        p2=$(echo "$PATCH_DIR"/0002*.patch)
+        f2=$(echo "$FALLBACK_DIR"/0002*.patch)
+        f3=$(echo "$FALLBACK_DIR"/0003*.patch)
+        if [ -f "$f2" ] && patch -p1 -R -f --dry-run < "$f2" >/dev/null 2>&1; then
+          echo "[SKIP] Already applied ($FALLBACK_SUBDIR): $(basename "$f2")"
+        elif ! apply_or_skip "$p2"; then
+          echo "Primary 0002 failed, applying $FALLBACK_SUBDIR fallbacks..."
+          apply_or_skip "$f2" || echo "[WARN] Could not apply sm8550/0002 (continuing)"
+          apply_or_skip "$f3" || echo "[WARN] Could not apply sm8550/0003 (continuing)"
+        fi
+
+        # 5.15: 0004 through 0006
+        for num in 0004 0005 0006; do
+          p=$(echo "$PATCH_DIR/${num}"*.patch)
+          apply_or_skip "$p" || echo "[WARN] Could not apply $num (continuing)"
+        done
+      fi
+      
    - name: add configs to defconfig
      shell: bash
      run: |
