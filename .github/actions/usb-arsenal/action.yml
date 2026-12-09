@@ -15,18 +15,18 @@ runs:
    - name: apply patches
      shell: bash
      run: |
-      PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
-      
-      apply_or_skip() {
+        PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
+
+        apply_or_skip() {
         local p="$1"
         [ -f "$p" ] || return 1
-      
+
         # 1. Skip if already applied/upstreamed
         if patch -p1 -R -f --dry-run < "$p" >/dev/null 2>&1; then
           echo "[SKIP] Already applied: $(basename "$p")"
           return 0
         fi
-      
+
         # 2. Dry-run first so failed patches never leave .rej files, then apply
         if patch -p1 -f --dry-run < "$p" >/dev/null 2>&1; then
           patch -p1 --forward < "$p"
@@ -34,61 +34,76 @@ runs:
           return 0
         fi
 
-        echo "[WARN] Could not apply: $(basename "$p") (continuing)"
+        echo "[WARN] Failed to apply: $(basename "$p") (continuing)"
         return 1
-      }
+        }
 
-      case "$KERNEL_VER" in
+        # Dry-run test a core set of patches (excluding f_hid)
+        test_core_set() {
+        local p
+        for p in "$@"; do
+          [ -f "$p" ] || continue
+          [[ "$(basename "$p")" == *f_hid* ]] && continue
+
+          if ! patch -p1 -R -f --dry-run < "$p" >/dev/null 2>&1 && \
+             ! patch -p1 -f --dry-run < "$p" >/dev/null 2>&1; then
+            return 1
+          fi
+        done
+        return 0
+        }
+
+        SELECTED_CORE=()
+
+        case "$KERNEL_VER" in
         5.10|6.1)
-          # 1. Apply everything in samsung/
-          cd "$COMMON"
-          for p in "$PATCH_DIR/samsung"/*.patch; do
-            [ -f "$p" ] || continue
-            apply_or_skip "$p"
-          done
-      
-          # 2. Apply f_hid patches from the root $KERNEL_VER folder (skips if upstreamed)
-          for p in "$PATCH_DIR"/*f_hid*.patch; do
-           [ -f "$p" ] || continue
-            apply_or_skip "$p"
-          done
-          ;;
-      
-        5.15)
-         cd "$CONFIG"
-         if [ -f "build_kernel_GKI.sh" ] && grep -qiE "sm8550|kalama" build_kernel_GKI.sh; then
-           echo "[INFO] Detected SM8550 (Kalama) via build_kernel_GKI.sh"
-           cd kernel_platform/common
-           for p in "$PATCH_DIR/sm8550"/*.patch; do
-             [ -f "$p" ] || continue
-             apply_or_skip "$p"
-           done
-           for p in "$PATCH_DIR"/*f_hid*.patch; do
-             [ -f "$p" ] || continue
-             apply_or_skip "$p"
-           done
-         else
-           echo "[INFO] Non-SM8550 5.15 kernel detected, applying root 5.15 patches"
-           cd "$COMMON"
-           for p in "$PATCH_DIR"/*.patch; do
-             [ -f "$p" ] || continue
-             apply_or_skip "$p"
-           done
-         fi
-         ;;
+          SAMSUNG_CORE=( "$PATCH_DIR/samsung"/*.patch )
+          ROOT_CORE=( "$PATCH_DIR"/*.patch )
 
+          if [ -d "$PATCH_DIR/samsung" ] && test_core_set "${SAMSUNG_CORE[@]}"; then
+            echo "[INFO] Selected 'samsung' core patch set for $KERNEL_VER"
+            SELECTED_CORE=( "${SAMSUNG_CORE[@]}" )
+          else
+            echo "[INFO] Selected root '$KERNEL_VER' core patch set"
+            SELECTED_CORE=( "${ROOT_CORE[@]}" )
+          fi
+          ;;
+
+        5.15)
+          ROOT_CORE=( "$PATCH_DIR"/*.patch )
+          SM8550_CORE=( "$PATCH_DIR/sm8550"/*.patch )
+
+          if test_core_set "${ROOT_CORE[@]}"; then
+            echo "[INFO] Selected root '5.15' core patch set"
+            SELECTED_CORE=( "${ROOT_CORE[@]}" )
+          elif [ -d "$PATCH_DIR/sm8550" ] && test_core_set "${SM8550_CORE[@]}"; then
+            echo "[INFO] Root 5.15 failed; selected 'sm8550' core patch set"
+            SELECTED_CORE=( "${SM8550_CORE[@]}" )
+          else
+            echo "[WARN] Neither 5.15 core set passed cleanly; falling back to root '5.15'"
+            SELECTED_CORE=( "${ROOT_CORE[@]}" )
+          fi
+          ;;
 
         6.6|*)
-          # Apply everything directly in the version folder (skips any already applied)
-          cd "$COMMON"
-          for p in "$PATCH_DIR"/*.patch; do
-            [ -f "$p" ] || continue
-            apply_or_skip "$p"
-          done
+          echo "[INFO] Selected root '$KERNEL_VER' patch set"
+          SELECTED_CORE=( "$PATCH_DIR"/*.patch )
           ;;
-      esac
+        esac
 
-      
+        # Step 1: Apply the selected core patch set (skipping f_hid here so ordering stays clean)
+        for p in "${SELECTED_CORE[@]}"; do
+          [ -f "$p" ] || continue
+          [[ "$(basename "$p")" == *f_hid* ]] && continue
+          apply_or_skip "$p"
+        done
+
+        # Step 2: Apply f_hid patches if not already upstreamed (applies sequentially in order)
+        for p in "$PATCH_DIR"/*f_hid*.patch; do
+          [ -f "$p" ] || continue
+          apply_or_skip "$p"
+        done
+
    - name: add configs to defconfig
      shell: bash
      run: |
