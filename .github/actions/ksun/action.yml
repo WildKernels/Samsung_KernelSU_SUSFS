@@ -86,6 +86,16 @@ runs:
       run: |
         set -euo pipefail
         BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
+        # Match BakaSU's own Kbuild version calculation. The source checkout
+        # starts shallow, but Kbuild unshallows it before computing KSU_VERSION.
+        # Unshallow here as well because FILE_NAME is generated before the build.
+        if [[ "$(git -C "$BAKASU_DIR" rev-parse --is-shallow-repository)" == "true" ]]; then
+          git -C "$BAKASU_DIR" fetch --unshallow origin
+        fi
+        [[ "$(git -C "$BAKASU_DIR" rev-parse --is-shallow-repository)" == "false" ]] || {
+          echo "::error::BakaSU history is still shallow; refusing to publish an incorrect KSU_VERSION."
+          exit 1
+        }
         KSU_GIT_VERSION="$(git -C "$BAKASU_DIR" rev-list --count HEAD)"
         KSU_GIT_TAG="$(git -C "$BAKASU_DIR" describe --tags --abbrev=0 HEAD 2>/dev/null || echo "v0.0.1")"
         KSU_COMMIT="$(git -C "$BAKASU_DIR" rev-parse --short=8 HEAD)"
