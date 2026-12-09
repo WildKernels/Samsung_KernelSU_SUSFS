@@ -16,94 +16,123 @@ runs:
      shell: bash
      run: |
        cd "$COMMON"
-        PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
+       PATCH_DIR="$USB_ARSENAL/kernel-patches/${KERNEL_VER}"
 
-        apply_or_skip() {
+       apply_or_skip() {
         local p="$1"
-        [ -f "$p" ] || return 1
+        [ -f "$p" ] || return 0
 
-        # 1. Skip if already applied/upstreamed
-        if patch -p1 -R -f --dry-run < "$p" >/dev/null 2>&1; then
-          echo "[SKIP] Already applied: $(basename "$p")"
-          return 0
-        fi
-
-        # 2. Dry-run first so failed patches never leave .rej files, then apply
-        if patch -p1 -f --dry-run < "$p" >/dev/null 2>&1; then
+        # 1. Check if patch applies cleanly forward (no .rej files created)
+        if patch -p1 --forward --dry-run -s < "$p" >/dev/null 2>&1; then
           patch -p1 --forward < "$p"
           echo "[OK] Applied: $(basename "$p")"
           return 0
         fi
 
-        echo "[WARN] Failed to apply: $(basename "$p") (continuing)"
-        return 1
-        }
+        # 2. If forward failed, check if it's already applied
+        if patch -p1 -R -f --dry-run -s < "$p" >/dev/null 2>&1; then
+          echo "[SKIP] Already applied: $(basename "$p")"
+          return 0
+        fi
 
-        # Dry-run test a core set of patches (excluding f_hid)
-        test_core_set() {
-        local p
+        echo "[WARN] Failed to apply: $(basename "$p") (continuing)"
+        return 0  # Return 0 so 'set -e' in GitHub Actions does not abort the job
+       }
+
+       # Accurately tests a stacked patch set against a temporary copy of only the modified files
+       test_core_set() {
+        local tmpdir p f found=0
+        tmpdir=$(mktemp -d)
+
+        # Copy only the files referenced in the patch headers into tmpdir
+        for p in "$@"; do
+          [ -f "$p" ] || continue
+          [[ "$(basename "$p")" == *f_hid* ]] && continue
+          found=1
+
+          while IFS= read -r f; do
+            if [ -f "$f" ] && [ ! -f "$tmpdir/$f" ]; then
+              mkdir -p "$tmpdir/$(dirname "$f")"
+              cp -p "$f" "$tmpdir/$f"
+            fi
+          done < <(awk '/^\+\+\+ / { sub(/^[^/]+\//, "", $2); if ($2 != "/dev/null") print $2 }' "$p")
+        done
+
+        if [ "$found" -eq 0 ]; then
+          rm -rf "$tmpdir"
+          return 1
+        fi
+
+        # Apply patches sequentially in tmpdir so stacked hunks are tested in order
         for p in "$@"; do
           [ -f "$p" ] || continue
           [[ "$(basename "$p")" == *f_hid* ]] && continue
 
-          if ! patch -p1 -R -f --dry-run < "$p" >/dev/null 2>&1 && \
-             ! patch -p1 -f --dry-run < "$p" >/dev/null 2>&1; then
+          if patch -d "$tmpdir" -p1 --forward -s < "$p" >/dev/null 2>&1; then
+            continue
+          elif patch -d "$tmpdir" -p1 -R -f -s < "$p" >/dev/null 2>&1; then
+            continue
+          else
+            rm -rf "$tmpdir"
             return 1
           fi
         done
+
+        rm -rf "$tmpdir"
         return 0
-        }
+       }
 
-        SELECTED_CORE=()
+       SELECTED_CORE=()
 
-        case "$KERNEL_VER" in
-        5.10|6.1)
-          SAMSUNG_CORE=( "$PATCH_DIR/samsung"/*.patch )
-          ROOT_CORE=( "$PATCH_DIR"/*.patch )
+       case "$KERNEL_VER" in
+       5.10|6.1)
+        SAMSUNG_CORE=( "$PATCH_DIR/samsung"/*.patch )
+        ROOT_CORE=( "$PATCH_DIR"/*.patch )
 
-          if [ -d "$PATCH_DIR/samsung" ] && test_core_set "${SAMSUNG_CORE[@]}"; then
-            echo "[INFO] Selected 'samsung' core patch set for $KERNEL_VER"
-            SELECTED_CORE=( "${SAMSUNG_CORE[@]}" )
-          else
-            echo "[INFO] Selected root '$KERNEL_VER' core patch set"
-            SELECTED_CORE=( "${ROOT_CORE[@]}" )
-          fi
-          ;;
+        if [ -d "$PATCH_DIR/samsung" ] && test_core_set "${SAMSUNG_CORE[@]}"; then
+          echo "[INFO] Selected 'samsung' core patch set for $KERNEL_VER"
+          SELECTED_CORE=( "${SAMSUNG_CORE[@]}" )
+        else
+          echo "[INFO] Selected root '$KERNEL_VER' core patch set"
+          SELECTED_CORE=( "${ROOT_CORE[@]}" )
+        fi
+        ;;
 
-        5.15)
-          ROOT_CORE=( "$PATCH_DIR"/*.patch )
-          SM8550_CORE=( "$PATCH_DIR/sm8550"/*.patch )
+       5.15)
+        ROOT_CORE=( "$PATCH_DIR"/*.patch )
+        SM8550_CORE=( "$PATCH_DIR/sm8550"/*.patch )
 
-          if test_core_set "${ROOT_CORE[@]}"; then
-            echo "[INFO] Selected root '5.15' core patch set"
-            SELECTED_CORE=( "${ROOT_CORE[@]}" )
-          elif [ -d "$PATCH_DIR/sm8550" ] && test_core_set "${SM8550_CORE[@]}"; then
-            echo "[INFO] Root 5.15 failed; selected 'sm8550' core patch set"
-            SELECTED_CORE=( "${SM8550_CORE[@]}" )
-          else
-            echo "[WARN] Neither 5.15 core set passed cleanly; falling back to root '5.15'"
-            SELECTED_CORE=( "${ROOT_CORE[@]}" )
-          fi
-          ;;
+        if test_core_set "${ROOT_CORE[@]}"; then
+          echo "[INFO] Selected root '5.15' core patch set"
+          SELECTED_CORE=( "${ROOT_CORE[@]}" )
+        elif [ -d "$PATCH_DIR/sm8550" ] && test_core_set "${SM8550_CORE[@]}"; then
+          echo "[INFO] Root 5.15 failed; selected 'sm8550' core patch set"
+          SELECTED_CORE=( "${SM8550_CORE[@]}" )
+        else
+          echo "[WARN] Neither 5.15 core set passed cleanly; falling back to root '5.15'"
+          SELECTED_CORE=( "${ROOT_CORE[@]}" )
+        fi
+        ;;
 
-        6.6|*)
-          echo "[INFO] Selected root '$KERNEL_VER' patch set"
-          SELECTED_CORE=( "$PATCH_DIR"/*.patch )
-          ;;
-        esac
+       6.6|*)
+        echo "[INFO] Selected root '$KERNEL_VER' patch set"
+        SELECTED_CORE=( "$PATCH_DIR"/*.patch )
+        ;;
+       esac
 
-        # Step 1: Apply the selected core patch set (skipping f_hid here so ordering stays clean)
-        for p in "${SELECTED_CORE[@]}"; do
-          [ -f "$p" ] || continue
-          [[ "$(basename "$p")" == *f_hid* ]] && continue
-          apply_or_skip "$p"
-        done
+       # Step 1: Apply the selected core patch set (skipping f_hid here so ordering stays clean)
+       for p in "${SELECTED_CORE[@]}"; do
+        [ -f "$p" ] || continue
+        [[ "$(basename "$p")" == *f_hid* ]] && continue
+        apply_or_skip "$p"
+       done
 
-        # Step 2: Apply f_hid patches if not already upstreamed (applies sequentially in order)
-        for p in "$PATCH_DIR"/*f_hid*.patch; do
-          [ -f "$p" ] || continue
-          apply_or_skip "$p"
-        done
+       # Step 2: Apply f_hid patches if not already upstreamed (applies sequentially in order)
+       for p in "$PATCH_DIR"/*f_hid*.patch; do
+        [ -f "$p" ] || continue
+        apply_or_skip "$p"
+       done
+
 
    - name: add configs to defconfig
      shell: bash
