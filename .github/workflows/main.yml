@@ -69,6 +69,12 @@ on:
         type: boolean
         default: true
 
+      usb-arsenal:
+        description: "USB-Arsenal"
+        required: false
+        type: boolean
+        default: true
+
       ntsync:
         description: "NTsync"
         required: false
@@ -165,6 +171,7 @@ jobs:
       # next passes no commit: root-setup resolves its own tip for the branch it picked
       root_commit: ${{ matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
       droidspace: ${{ inputs.droidspace }}
+      usb-arsenal: ${{ inputs.usb-arsenal }}
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
@@ -237,6 +244,7 @@ jobs:
          echo "BAKASU_HASH=${{ needs.resolve-roots.outputs.bakasu_commit }}" >> $GITHUB_ENV
          echo "BBG_HASH=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)" >> $GITHUB_ENV
          echo "NM_HASH=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)" >> $GITHUB_ENV
+         echo "USB_HASH=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/master | cut -f1)" >> $GITHUB_ENV
 
       - name: Set release body
         run: |
@@ -279,9 +287,9 @@ jobs:
           EOF
           fi
 
-          if [ "${{ inputs.zeromount }}" = "true" ]; then
+          if [ "${{ inputs.usb-arsenal }}" = "true" ]; then
           cat <<'EOF' >> release_body.md
-          -> Zeromount - https://github.com/Enginex0/zeromount
+          -> USB-Arsenal - https://github.com/ravindu644/USB-Arsenal
           EOF
           fi
 
@@ -372,6 +380,13 @@ jobs:
           if ${{ inputs.nomount }} == 'true' ]]; then
           cat <<'EOF' >> release_body.md
           NoMount: ${{ env.NM_HASH }}
+          
+          EOF
+          fi
+
+          if ${{ inputs.usb-arsenal }} == 'true' ]]; then
+          cat <<'EOF' >> release_body.md
+          NoMount: ${{ env.USB_HASH }}
           
           EOF
           fi
