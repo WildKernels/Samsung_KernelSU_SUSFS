@@ -223,6 +223,7 @@ jobs:
          ipv6_nat: ${{ inputs.ipv6_nat }}
          ttl: ${{ inputs.ttl }}
          unicodefix: ${{ inputs.unicodefix }}
+         usb-arsenal: ${{ inputs.usb-arsenal }}
 
       - name: configure LTO
         uses: ./.github/actions/lto
