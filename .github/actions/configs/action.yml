@@ -62,6 +62,9 @@ runs:
       "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_RKP_CFP_JOPP
       "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_RKP_CFP_ROPP
       "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_RKP_CFP
+      "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_CFP_JOPP
+      "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_CFP_ROPP
+      "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_CFP
       "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_SECURITY_DEFEX
       "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_SECURITY_DEFEX_USER
       "$COMMON/scripts/config" --file "$target_config" --disable CONFIG_SECURITY_DEFEX_DTM
