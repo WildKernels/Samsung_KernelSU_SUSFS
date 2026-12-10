@@ -45,8 +45,8 @@ body:
     validations:
       required: true
 
-  - type: textarea
-    id: source
+  - type: input
+    id: build
     attributes:
       label: Build Number
       description: the build number you're on right now
