@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { findBuildEntries, isMatchingReleaseAsset, isMatchingCiArtifact } from '../docs/app.mjs';
+
+const catalog = {
+  entries: [
+    {
+      model: 'SM-S928B',
+      sourceBranch: 'SM-S928B-Oneui8.5',
+      buildNumbers: ['S928BXXU5DZDP', 'S928BXXS6DZE1'],
+    },
+    {
+      model: 'SM-S928B',
+      sourceBranch: 'SM-S928B-Oneui7',
+      buildNumbers: ['S928BXXU4AXXX'],
+    },
+  ],
+};
+
+test('matches a build number exactly and case-insensitively', () => {
+  assert.deepEqual(findBuildEntries(catalog, '  s928bxxu5dzdp\n'), [catalog.entries[0]]);
+  assert.deepEqual(findBuildEntries(catalog, 'S928BXXU5DZ'), []);
+});
+
+test('returns every explicitly catalogued source for a shared build number', () => {
+  const shared = { ...catalog, entries: [
+    catalog.entries[0],
+    { ...catalog.entries[1], buildNumbers: ['S928BXXU5DZDP'] },
+  ] };
+  assert.deepEqual(findBuildEntries(shared, 'S928BXXU5DZDP'), shared.entries);
+});
+
+test('matches release assets only for the exact source branch and AK3 zip', () => {
+  assert.equal(isMatchingReleaseAsset('SM-S928B-Oneui8.5-KSUN33760-AnyKernel3.zip', 'SM-S928B-Oneui8.5'), true);
+  assert.equal(isMatchingReleaseAsset('SM-S928B-Oneui8.5-test-KSUN-AnyKernel3.zip', 'SM-S928B-Oneui8.5'), true);
+  assert.equal(isMatchingReleaseAsset('SM-S928B-Oneui8-KSUN-AnyKernel3.zip', 'SM-S928B-Oneui8.5'), false);
+  assert.equal(isMatchingReleaseAsset('SM-S928B-Oneui8.5-KSUN-Image.zip', 'SM-S928B-Oneui8.5'), false);
+});
+
+test('matches CI artifact names only for the exact source branch', () => {
+  assert.equal(isMatchingCiArtifact('SM-S928B-Oneui8.5-KSUN33760-SUSFS-AnyKernel3', 'SM-S928B-Oneui8.5'), true);
+  assert.equal(isMatchingCiArtifact('SM-S928B-Oneui8-KSUN33760-AnyKernel3', 'SM-S928B-Oneui8.5'), false);
+});
+
+test('catalog contains the five supplied SM-S928B One UI 8.5 build numbers', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S928BXXS6DZF3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].sourceBranch, 'SM-S928B-Oneui8.5');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S928BXXU5DZDP',
+    'S928BXXS6DZE1',
+    'S928BXXS6DZF2',
+    'S928BXXS6DZF3',
+    'S928BXXS6DZG1',
+  ]);
+});

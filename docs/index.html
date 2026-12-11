@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="Find a Wild Kernels Samsung AnyKernel3 package by your exact Samsung firmware build number.">
+  <title>Samsung Kernel Finder · Wild Kernels</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #10110f;
+      --surface: #191b18;
+      --surface-raised: #20231f;
+      --line: #343831;
+      --text: #f3f4ef;
+      --muted: #aeb2a8;
+      --accent: #d5fb68;
+      --accent-ink: #172009;
+      --warn: #f8cf72;
+      --error: #ff9f91;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(ellipse at 75% -10%, #343a23 0, transparent 38rem), var(--page);
+    }
+    a { color: var(--accent); }
+    .shell { width: min(900px, calc(100% - 36px)); margin: 0 auto; padding: 34px 0 64px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 76px; }
+    .brand { color: var(--text); font-weight: 800; letter-spacing: .13em; font-size: .82rem; text-decoration: none; }
+    .top-link { color: var(--muted); font-size: .88rem; text-decoration: none; }
+    .top-link:hover, a:hover { color: white; }
+    .eyebrow { color: var(--accent); font-size: .76rem; letter-spacing: .16em; font-weight: 750; text-transform: uppercase; margin: 0 0 15px; }
+    h1 { font-size: clamp(2.55rem, 8vw, 5.5rem); letter-spacing: -.065em; line-height: .98; max-width: 760px; margin: 0; }
+    .intro { max-width: 620px; color: var(--muted); line-height: 1.7; font-size: 1.05rem; margin: 22px 0 34px; }
+    .panel { border: 1px solid var(--line); border-radius: 18px; background: rgba(25, 27, 24, .92); padding: clamp(20px, 5vw, 34px); box-shadow: 0 22px 65px #0004; }
+    label { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 10px; }
+    .input-row { display: flex; gap: 12px; }
+    input { flex: 1; min-width: 0; height: 58px; border: 1px solid #54594e; border-radius: 10px; color: var(--text); background: #10120f; padding: 0 16px; font: 600 1rem ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .02em; outline: none; }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #d5fb6826; }
+    button, .button { border: 0; border-radius: 10px; padding: 0 19px; min-height: 54px; color: var(--accent-ink); background: var(--accent); font: 750 .93rem/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; text-decoration: none; }
+    button:hover, .button:hover { filter: brightness(1.06); color: var(--accent-ink); }
+    button:disabled { opacity: .65; cursor: wait; }
+    .helper { color: var(--muted); font-size: .83rem; line-height: 1.55; margin: 11px 0 0; }
+    .example { background: transparent; border: 1px solid var(--line); color: var(--muted); min-height: 34px; padding: 0 11px; font-size: .78rem; margin-top: 14px; }
+    .example:hover { color: var(--text); border-color: var(--muted); }
+    #results { margin-top: 20px; display: grid; gap: 14px; }
+    .loading, .notice, .match-card { padding: 19px 21px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); line-height: 1.6; }
+    .notice-warning { border-color: #746238; color: #f1dfb1; background: #302a1c; }
+    .notice-error { border-color: #734740; color: #ffd0c8; background: #2b1d1b; }
+    .match-card { padding: 22px; }
+    .match-heading { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; }
+    .model { color: var(--accent); font-size: .74rem; letter-spacing: .13em; font-weight: 800; text-transform: uppercase; }
+    h2 { font-size: 1.35rem; letter-spacing: -.025em; margin: 2px 0 0; }
+    .badge { border: 1px solid #4c5732; color: var(--accent); background: #283019; border-radius: 999px; white-space: nowrap; padding: 4px 10px; font-size: .75rem; font-weight: 700; }
+    .badge-ci { color: #acd7ff; border-color: #36516b; background: #1c2c3b; }
+    .badge-missing { color: var(--warn); border-color: #746238; background: #302a1c; }
+    .source { color: var(--muted); font-size: .87rem; margin: 13px 0 8px; }
+    code { font: .86em ui-monospace, SFMono-Regular, Consolas, monospace; color: #e1e4d9; overflow-wrap: anywhere; }
+    .notes { color: var(--muted); font-size: .87rem; }
+    .download-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 9px; }
+    .download-link { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 13px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); text-decoration: none; font-size: .84rem; font-weight: 650; overflow-wrap: anywhere; }
+    .download-link span:first-child { min-width: 0; }
+    .download-link span:last-child { color: var(--accent); font-size: 1.2rem; }
+    .small { color: var(--muted); font-size: .78rem; margin: 13px 0 0; }
+    .button-secondary { min-height: 42px; padding: 0 13px; color: #d7ecff; background: #223b50; font-size: .86rem; }
+    .caution { margin-top: 26px; padding: 17px 19px; border-left: 3px solid var(--warn); color: #d2d4cb; background: #211f19; font-size: .86rem; line-height: 1.65; }
+    .caution strong { color: var(--warn); }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); color: var(--muted); margin-top: 48px; padding-top: 19px; font-size: .79rem; }
+    footer a { text-decoration: none; }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 24px, 900px); padding-top: 23px; }
+      .topline { margin-bottom: 54px; }
+      .input-row { flex-direction: column; }
+      button[type="submit"] { min-height: 52px; }
+      .match-heading { flex-direction: column; }
+      .badge { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topline" aria-label="Main navigation">
+      <a class="brand" href="https://github.com/WildKernels/Samsung_KernelSU_SUSFS">WILD KERNELS</a>
+      <a class="top-link" href="https://github.com/WildKernels/Samsung_KernelSU_SUSFS/releases">Browse all releases ↗</a>
+    </nav>
+
+    <p class="eyebrow">Samsung · Build compatibility lookup</p>
+    <h1>Find your<br>kernel package.</h1>
+    <p class="intro">Enter your phone’s exact software build number. We’ll match it against the compatibility catalog and find the AnyKernel3 ZIP built for its kernel source.</p>
+
+    <section class="panel" aria-labelledby="form-label">
+      <form id="finder-form">
+        <label id="form-label" for="build-number">Samsung build number</label>
+        <div class="input-row">
+          <input id="build-number" name="build-number" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. S928BXXS6DZF3" aria-describedby="build-help">
+          <button id="find-button" type="submit">Find compatible kernel</button>
+        </div>
+        <p class="helper" id="build-help">Find it in Settings → About phone → Software information → Build number. Enter the full code; matching ignores letter case.</p>
+        <button class="example" type="button" id="example-button">Try example: S928BXXS6DZF3</button>
+      </form>
+    </section>
+
+    <div id="results" aria-live="polite" aria-atomic="false"></div>
+
+    <aside class="caution"><strong>Check before flashing.</strong> One UI versions can use different kernel sources, and a wrong kernel can bootloop your device. Only exact build numbers listed in the catalog are matched; this tool does not infer compatibility from a model name. Back up your data and follow the repository’s install instructions.</aside>
+
+    <footer>
+      <span>Compatibility data is curated, not guessed.</span>
+      <span><a href="https://github.com/WildKernels/Samsung_KernelSU_SUSFS">Source &amp; catalog</a> · <a href="https://github.com/WildKernels/Samsung_KernelSU_SUSFS/issues">Report a mapping issue</a></span>
+    </footer>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+  <script>
+    document.querySelector('#example-button').addEventListener('click', () => {
+      document.querySelector('#build-number').value = 'S928BXXS6DZF3';
+      document.querySelector('#build-number').focus();
+    });
+  </script>
+</body>
+</html>
