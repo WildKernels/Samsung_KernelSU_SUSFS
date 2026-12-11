@@ -110,3 +110,16 @@ test('maps the SM-S938B Android 15 source row to the One UI 7 matrix branch', as
     'S938BXXS5AYF6',
   ]);
 });
+
+test('maps the supplied SM-S936N build number to its matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S936NKSU1AYA2');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S936N');
+  assert.equal(builds[0].sourceBranch, 'SM-S936N-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, ['S936NKSU1AYA2']);
+});

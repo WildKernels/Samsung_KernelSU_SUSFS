@@ -48,6 +48,15 @@
         "S938BXXS5AYF6"
       ],
       "notes": "Mapped to the SM-S938B One UI 7 matrix source; includes the build IDs embedded in the Android 15 Samsung source archive filenames."
+    },
+    {
+      "model": "SM-S936N",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-S936N-Oneui7",
+      "buildNumbers": [
+        "S936NKSU1AYA2"
+      ],
+      "notes": "Mapped from the SM-S936N-Oneui7 matrix row and the user-provided build number."
     }
   ]
 }
