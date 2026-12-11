@@ -59,3 +59,16 @@ test('catalog contains the five supplied SM-S928B One UI 8.5 build numbers', asy
     'S928BXXS6DZG1',
   ]);
 });
+
+test('maps the supplied SM-S938B build number to its matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S938BXXUCDZIF');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S938B');
+  assert.equal(builds[0].sourceBranch, 'SM-S938B-Oneui9');
+  assert.deepEqual(builds[0].buildNumbers, ['S938BXXUCDZIF']);
+});

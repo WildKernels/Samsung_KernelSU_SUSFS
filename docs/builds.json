@@ -13,6 +13,15 @@
         "S928BXXS6DZG1"
       ],
       "notes": "Explicitly mapped to the SM-S928B One UI 8.5 kernel source. Do not infer this mapping from the model or One UI version alone."
+    },
+    {
+      "model": "SM-S938B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-S938B-Oneui9",
+      "buildNumbers": [
+        "S938BXXUCDZIF"
+      ],
+      "notes": "Explicitly mapped to the SM-S938B One UI 9 matrix source branch."
     }
   ]
 }
