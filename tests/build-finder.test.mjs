@@ -91,3 +91,22 @@ test('maps all five SM-S938B One UI 8.5 build IDs to the matrix branch', async (
     'S938BXXSBCZG3',
   ]);
 });
+
+test('maps the SM-S938B Android 15 source row to the One UI 7 matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S938BXXS5AYF6');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S938B');
+  assert.equal(builds[0].sourceBranch, 'SM-S938B-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S938BXXU1AYA1',
+    'S938BXXU1AYB4',
+    'S938BXXS1AYC2',
+    'S938BXXS3AYDA',
+    'S938BXXS5AYF6',
+  ]);
+});

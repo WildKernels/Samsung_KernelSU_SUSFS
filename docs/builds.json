@@ -35,6 +35,19 @@
         "S938BXXSBCZG3"
       ],
       "notes": "Mapped to the SM-S938B One UI 8.5 matrix source; includes the build IDs embedded in the listed Samsung source archive filename."
+    },
+    {
+      "model": "SM-S938B",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-S938B-Oneui7",
+      "buildNumbers": [
+        "S938BXXU1AYA1",
+        "S938BXXU1AYB4",
+        "S938BXXS1AYC2",
+        "S938BXXS3AYDA",
+        "S938BXXS5AYF6"
+      ],
+      "notes": "Mapped to the SM-S938B One UI 7 matrix source; includes the build IDs embedded in the Android 15 Samsung source archive filenames."
     }
   ]
 }
