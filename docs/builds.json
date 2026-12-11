@@ -102,6 +102,19 @@
         "S931BXXS5AYG2"
       ],
       "notes": "Mapped to the SM-S931B-Oneui7 matrix source; includes IDs from the Samsung Android 15 source archive filenames."
+    },
+    {
+      "model": "SM-A055M",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A055M-Oneui7",
+      "buildNumbers": [
+        "A055MUBUGDZB2",
+        "A055MUBSHDZD1",
+        "A055MUBSIDZE1",
+        "A055MUBSJDZF1",
+        "A055MUBSKDZJ3"
+      ],
+      "notes": "Mapped by model prefix to the SM-A055M-Oneui7 matrix row; the shared Samsung Android 15 archive also lists SM-A055F builds, catalogued separately."
     }
   ]
 }

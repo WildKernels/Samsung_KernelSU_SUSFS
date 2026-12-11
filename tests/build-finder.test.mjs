@@ -190,3 +190,22 @@ test('maps the SM-S931B One UI 7 archive build IDs to its matrix branch', async 
     'S931BXXS5AYG2',
   ]);
 });
+
+test('maps the A055M IDs in the shared Android 15 source archive to the M matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'A055MUBSKDZJ3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-A055M');
+  assert.equal(builds[0].sourceBranch, 'SM-A055M-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'A055MUBUGDZB2',
+    'A055MUBSHDZD1',
+    'A055MUBSIDZE1',
+    'A055MUBSJDZF1',
+    'A055MUBSKDZJ3',
+  ]);
+});
