@@ -22,6 +22,19 @@
         "S938BXXUCDZIF"
       ],
       "notes": "Explicitly mapped to the SM-S938B One UI 9 matrix source branch."
+    },
+    {
+      "model": "SM-S938B",
+      "oneUi": "One UI 8.5",
+      "sourceBranch": "SM-S938B-Oneui8.5",
+      "buildNumbers": [
+        "S938BXXU9CZDP",
+        "S938BXXS9CZE1",
+        "S938BXXUACZF1",
+        "S938BXXSACZF2",
+        "S938BXXSBCZG3"
+      ],
+      "notes": "Mapped to the SM-S938B One UI 8.5 matrix source; includes the build IDs embedded in the listed Samsung source archive filename."
     }
   ]
 }

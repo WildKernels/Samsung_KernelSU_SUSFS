@@ -72,3 +72,22 @@ test('maps the supplied SM-S938B build number to its matrix branch', async () =>
   assert.equal(builds[0].sourceBranch, 'SM-S938B-Oneui9');
   assert.deepEqual(builds[0].buildNumbers, ['S938BXXUCDZIF']);
 });
+
+test('maps all five SM-S938B One UI 8.5 build IDs to the matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S938BXXSBCZG3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S938B');
+  assert.equal(builds[0].sourceBranch, 'SM-S938B-Oneui8.5');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S938BXXU9CZDP',
+    'S938BXXS9CZE1',
+    'S938BXXUACZF1',
+    'S938BXXSACZF2',
+    'S938BXXSBCZG3',
+  ]);
+});
