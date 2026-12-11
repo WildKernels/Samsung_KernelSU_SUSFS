@@ -209,3 +209,23 @@ test('maps the A055M IDs in the shared Android 15 source archive to the M matrix
     'A055MUBSKDZJ3',
   ]);
 });
+
+test('maps A055F IDs in the shared Android 15 source archive to the F matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'A055FXXSIDZJ3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-A055F');
+  assert.equal(builds[0].sourceBranch, 'SM-A055F-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'A055FXXUEDZB2',
+    'A055FXXSFDZD1',
+    'A055FXXSGDZE1',
+    'A055FXXSGDZE2',
+    'A055FXXSHDZF1',
+    'A055FXXSIDZJ3',
+  ]);
+});

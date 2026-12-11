@@ -115,6 +115,20 @@
         "A055MUBSKDZJ3"
       ],
       "notes": "Mapped by model prefix to the SM-A055M-Oneui7 matrix row; the shared Samsung Android 15 archive also lists SM-A055F builds, catalogued separately."
+    },
+    {
+      "model": "SM-A055F",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A055F-Oneui7",
+      "buildNumbers": [
+        "A055FXXUEDZB2",
+        "A055FXXSFDZD1",
+        "A055FXXSGDZE1",
+        "A055FXXSGDZE2",
+        "A055FXXSHDZF1",
+        "A055FXXSIDZJ3"
+      ],
+      "notes": "Mapped by model prefix to the SM-A055F-Oneui7 matrix row; build IDs are listed in the shared Samsung Android 15 source archive."
     }
   ]
 }
