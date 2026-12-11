@@ -66,6 +66,19 @@
         "S931BXXUCDZIF"
       ],
       "notes": "Mapped from the SM-S931B-Oneui9 matrix row and the user-provided build number."
+    },
+    {
+      "model": "SM-S931B",
+      "oneUi": "One UI 8.5",
+      "sourceBranch": "SM-S931B-Oneui8.5",
+      "buildNumbers": [
+        "S931BXXU9CZDP",
+        "S931BXXS9CZE1",
+        "S931BXXUACZF1",
+        "S931BXXSACZF2",
+        "S931BXXSBCZG3"
+      ],
+      "notes": "Mapped to the SM-S931B One UI 8.5 matrix source; includes build IDs from the Samsung Android 16 source archive filenames."
     }
   ]
 }
