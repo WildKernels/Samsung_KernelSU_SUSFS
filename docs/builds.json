@@ -57,6 +57,15 @@
         "S936NKSU1AYA2"
       ],
       "notes": "Mapped from the SM-S936N-Oneui7 matrix row and the user-provided build number."
+    },
+    {
+      "model": "SM-S931B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-S931B-Oneui9",
+      "buildNumbers": [
+        "S931BXXUCDZIF"
+      ],
+      "notes": "Mapped from the SM-S931B-Oneui9 matrix row and the user-provided build number."
     }
   ]
 }
