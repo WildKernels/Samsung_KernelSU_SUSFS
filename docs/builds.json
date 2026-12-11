@@ -90,6 +90,18 @@
         "S931BXXS7BYK3"
       ],
       "notes": "Mapped to the SM-S931B-Oneui8 matrix source; includes IDs from the Samsung Android 16 source archive filenames."
+    },
+    {
+      "model": "SM-S931B",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-S931B-Oneui7",
+      "buildNumbers": [
+        "S931BXXU1AYA1",
+        "S931BXXS3AYDA",
+        "S931BXXS4AYF1",
+        "S931BXXS5AYG2"
+      ],
+      "notes": "Mapped to the SM-S931B-Oneui7 matrix source; includes IDs from the Samsung Android 15 source archive filenames."
     }
   ]
 }

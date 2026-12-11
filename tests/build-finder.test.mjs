@@ -172,3 +172,21 @@ test('maps the SM-S931B One UI 8 source archive build IDs to its matrix branch',
     'S931BXXS7BYK3',
   ]);
 });
+
+test('maps the SM-S931B One UI 7 archive build IDs to its matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S931BXXS5AYG2');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S931B');
+  assert.equal(builds[0].sourceBranch, 'SM-S931B-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S931BXXU1AYA1',
+    'S931BXXS3AYDA',
+    'S931BXXS4AYF1',
+    'S931BXXS5AYG2',
+  ]);
+});
