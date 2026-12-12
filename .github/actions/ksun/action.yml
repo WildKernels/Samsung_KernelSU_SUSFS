@@ -1,70 +1,123 @@
-name: Set up KernelSU-Next
-description: download and set up KSUN into the kernel source
-inputs:
- susfs:
-  description: 'susfs'
-  required: true
+name: Set up BakaSU
+description: integrate the latest selected BakaSU branch revision into the kernel source
 
+inputs:
+  bakasu_branch:
+    description: BakaSU branch (main or dev)
+    required: true
+  bakasu_commit:
+    description: Optional exact BakaSU commit override
+    required: false
+    default: ''
 
 runs:
   using: composite
   steps:
-    - name: Setup KSUN with no susfs
-      if: inputs.susfs == 'false'
+    - name: Fetch and integrate latest BakaSU
       shell: bash
       run: |
+        set -euo pipefail
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
+
+        BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
+        case "$BAKASU_BRANCH" in
+          main|dev) ;;
+          *) echo "::error::Unsupported BakaSU branch: $BAKASU_BRANCH"; exit 1 ;;
+        esac
+        BAKASU_COMMIT_OVERRIDE="${{ inputs.bakasu_commit }}"
+        if [[ -n "$BAKASU_COMMIT_OVERRIDE" ]]; then
+          [[ "$BAKASU_COMMIT_OVERRIDE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid BakaSU commit override."; exit 1; }
+          BAKASU_COMMIT="$BAKASU_COMMIT_OVERRIDE"
+          echo "Using explicitly requested BakaSU commit: $BAKASU_COMMIT"
+        else
+          BAKASU_COMMIT="$(git ls-remote "$BAKASU_REPO" "refs/heads/$BAKASU_BRANCH" | awk 'NR==1 {print $1}')"
+          [[ "$BAKASU_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve latest BakaSU $BAKASU_BRANCH revision."; exit 1; }
+          echo "Resolved latest BakaSU $BAKASU_BRANCH: $BAKASU_COMMIT"
+        fi
+
+        SETUP_SCRIPT="$RUNNER_TEMP/bakasu-setup.sh"
+        curl -fL --retry 3 --retry-delay 2 \
+          "https://raw.githubusercontent.com/Baka-SU/BakaSU/$BAKASU_COMMIT/kernel/setup.sh" \
+          -o "$SETUP_SCRIPT"
         cd "$COMMON"
-        curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s dev
+        bash "$SETUP_SCRIPT" "$BAKASU_BRANCH"
 
-    - name: Setup pershoot KSUN with susfs
-      if: inputs.susfs == 'true'
+        BAKASU_DIR="$COMMON/KernelSU"
+        test -d "$BAKASU_DIR/.git"
+        git -C "$BAKASU_DIR" fetch --depth=1 origin "$BAKASU_COMMIT"
+        git -C "$BAKASU_DIR" checkout --detach "$BAKASU_COMMIT"
+        test "$(git -C "$BAKASU_DIR" rev-parse HEAD)" = "$BAKASU_COMMIT"
+
+        # Bazel's processwrapper sandbox copies the Kbuild sources but strips
+        # the .git metadata. Point Kbuild back to the checked-out submodule
+        # source in the workspace, as BakaSU documents for Bazel builds.
+        python3 - "$BAKASU_DIR/kernel/Kbuild" "$BAKASU_DIR/kernel" <<'PY'
+        from pathlib import Path
+        import sys
+
+        path = Path(sys.argv[1])
+        kernel_dir = sys.argv[2]
+        source = path.read_text()
+        old = "KSU_SRC := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))"
+        new = f"KSU_SRC := {kernel_dir}"
+        if new not in source:
+            if source.count(old) != 1:
+                raise SystemExit("Unexpected BakaSU KSU_SRC definition; refusing an unsafe Bazel-path edit.")
+            path.write_text(source.replace(old, new, 1))
+        print(f"BakaSU Kbuild source pinned to workspace submodule: {kernel_dir}")
+        PY
+
+        echo "BAKASU_DIR=$BAKASU_DIR" >> "$GITHUB_ENV"
+        echo "BAKASU_COMMIT=$BAKASU_COMMIT" >> "$GITHUB_ENV"
+        echo "BakaSU $BAKASU_BRANCH resolved to $BAKASU_COMMIT"
+
+    - name: Configure BakaSU
       shell: bash
       run: |
-        cd "$COMMON"
-        curl -LSs "https://raw.githubusercontent.com/pershoot/KernelSU-Next/dev-susfs/kernel/setup.sh" | bash -s dev-susfs
+        set -euo pipefail
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
 
-    - name: enable in defconfig
+        if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-str CONFIG_KSU_FULL_NAME_FORMAT "BakaSU-dev-%COMMIT_SHA%"
+        fi
+
+    - name: Record BakaSU version metadata
       shell: bash
       run: |
-         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+        set -euo pipefail
+        BAKASU_BRANCH="${{ inputs.bakasu_branch }}"
+        # Match BakaSU's own Kbuild version calculation. The source checkout
+        # starts shallow, but Kbuild unshallows it before computing KSU_VERSION.
+        # Unshallow here as well because FILE_NAME is generated before the build.
+        if [[ "$(git -C "$BAKASU_DIR" rev-parse --is-shallow-repository)" == "true" ]]; then
+          git -C "$BAKASU_DIR" fetch --unshallow origin
+        fi
+        [[ "$(git -C "$BAKASU_DIR" rev-parse --is-shallow-repository)" == "false" ]] || {
+          echo "::error::BakaSU history is still shallow; refusing to publish an incorrect KSU_VERSION."
+          exit 1
+        }
+        KSU_GIT_VERSION="$(git -C "$BAKASU_DIR" rev-list --count HEAD)"
+        KSU_GIT_TAG="$(git -C "$BAKASU_DIR" describe --tags --abbrev=0 HEAD 2>/dev/null || echo "v0.0.1")"
+        KSU_COMMIT="$(git -C "$BAKASU_DIR" rev-parse --short=8 HEAD)"
+        if [[ "$BAKASU_BRANCH" == "dev" ]]; then
+          KSU_VERSION=$((30700 + KSU_GIT_VERSION - 2))
+          python3 - "$BAKASU_DIR/kernel/Kbuild" <<'PY'
+        from pathlib import Path
+        import sys
+        path = Path(sys.argv[1])
+        source = path.read_text()
+        old = "expr 30000 + $(KSU_LOCAL_VERSION) + 700"
+        new = "expr 30000 + $(KSU_LOCAL_VERSION) + 698"
+        if new not in source:
+            if source.count(old) != 1:
+                raise SystemExit("BakaSU DEV version expression changed; refusing an unsafe edit.")
+            path.write_text(source.replace(old, new, 1))
+        PY
+        else
+          KSU_VERSION=$((30700 + KSU_GIT_VERSION))
+        fi
 
-         if [[ ${{ inputs.susfs }} == 'true' ]]; then
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_KDP
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_RKP
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_DEFEX
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
-         fi
-      
-    - name: Extract KSU Version Info and inject into Kbuild
-      shell: bash
-      run: |
-        cd "$COMMON/KernelSU-Next"
-
-        # Fetch dev branch for version info (tags, commits, etc.)
-        git fetch origin dev 2>/dev/null || true
-        
-        # Extract and export KSU version info from dev branch
-        KSU_GIT_VERSION=$(git rev-list --count refs/remotes/origin/dev 2>/dev/null)
-        KSU_GIT_TAG=$(git describe --tags --abbrev=0 refs/remotes/origin/dev 2>/dev/null || echo "")
-        KSU_COMMIT=$(git rev-parse --short refs/remotes/origin/dev 2>/dev/null)
-        KSU_VERSION=$((30000 + KSU_GIT_VERSION))
-
-        cd kernel
-        sed -i "s/^KSU_VERSION_FALLBACK := 1$/KSU_VERSION_FALLBACK := ${KSU_VERSION}/" Kbuild
-        sed -i "s/^KSU_VERSION_TAG_FALLBACK := v0.0.1$/KSU_VERSION_TAG_FALLBACK := ${KSU_GIT_TAG}/" Kbuild
-        
-        echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> $GITHUB_ENV
-        echo "KSU_VERSION=$KSU_VERSION" >> $GITHUB_ENV
-        echo "KSU_COMMIT=$KSU_COMMIT" >> $GITHUB_ENV
-
-#    - name: 'Fix KernelSU-Next'
-#      if: inputs.susfs == 'true'
-#      shell: bash
-#      run: |
-#        set -euo pipefail
-#        cd "$COMMON/KernelSU-Next"
-#        sed -i \
-#        -e 's/^static int security_context_to_sid_with_policy(/int security_context_to_sid_with_policy(/' \
-#        -e 's/^static int security_sid_to_context_with_policy(/int security_sid_to_context_with_policy(/' \
-#        -e 's/^static void security_compute_av_user_with_policy(/void security_compute_av_user_with_policy(/' \
-#        kernel/feature/selinux_hide.c
+        echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
+        echo "KSU_VERSION=$KSU_VERSION" >> "$GITHUB_ENV"
+        echo "KSU_COMMIT=$KSU_COMMIT" >> "$GITHUB_ENV"
+        echo "BakaSU version $KSU_VERSION ($KSU_GIT_TAG, $KSU_COMMIT)"

@@ -1,14 +1,14 @@
-name: Build Kernels
+name: Build Samsung Galaxy S25 Kernel
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+  actions: read
 
 on:
   workflow_dispatch:
     inputs:
       release_type:
-        description: "Choose Release Type"
+        description: "Choose output type"
         required: true
         type: choice
         options:
@@ -16,85 +16,70 @@ on:
           - Pre-Release
           - Release
         default: Actions
-
       lto:
-        description: "Choose LTO build"
+        description: "LTO (GKI 6.6 uses the source default)"
         required: true
         type: choice
         options:
           - default
-          - thin
-          - full
         default: default
-
       ksun:
-        description: "KSUN"
+        description: "Build with BakaSU"
         required: false
         default: true
         type: boolean
-
       susfs:
-        description: "SUSFS"
+        description: "Build with SUSFS inline hooks"
         required: false
         type: boolean
         default: true
-
       nomount:
-        description: "NoMount"
+        description: "Build with the latest stable Original NoMount release"
         required: false
         type: boolean
         default: true
-
       bbg:
-        description: "BBG"
+        description: "Baseband Guard"
         required: false
         type: boolean
         default: true
-
       unicodefix:
-        description: "Unicode fix"
+        description: "Unicode path fix"
         required: false
         type: boolean
         default: true
-
       droidspace:
-        description: "Droidspaces"
+        description: "DroidSpaces support"
         required: false
         type: boolean
         default: true
-
       ntsync:
-        description: "NTsync"
+        description: "NTSync support"
         required: false
         type: boolean
         default: true
-        
       bbrv3:
-        description: "bbrv3"
+        description: "BBRv3 networking support"
         required: false
         type: boolean
         default: true
-
       ipv6_nat:
-       description: "IPv6_NAT & IP-SET"
-       required: false
-       default: true
-       type: boolean
-
+        description: "IPSet and IPv6 NAT"
+        required: false
+        type: boolean
+        default: true
       optimization:
-       description: "optimization patches"
-       required: false
-       default: true
-       type: boolean
-
+        description: "Device-compatible kernel patch set"
+        required: false
+        type: boolean
+        default: true
       ttl:
-       description: "TTL support"
-       required: false
-       default: true
-       type: boolean
+        description: "TTL target support"
+        required: false
+        type: boolean
+        default: true
 
 jobs:
-
   build-samsung:
     uses: ./.github/workflows/kernel-samsung.yml
     secrets: inherit
@@ -113,244 +98,154 @@ jobs:
       lto: ${{ inputs.lto }}
 
   release:
-    runs-on: ubuntu-latest
     if: inputs.release_type != 'Actions'
-    needs:
-      - build-samsung
-
+    needs: build-samsung
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_NAME: "Samsung GKI Kernels With KSUN v3.4.2 & SUSFS v2.4.0"
-      RELEASE_BODY: ""
+      RELEASE_NAME: "Samsung Galaxy S25 SM-S931B | BakaSU"
+      BAKASU_ENABLED: ${{ inputs.ksun }}
+      SUSFS_ENABLED: ${{ inputs.susfs }}
+      NOMOUNT_ENABLED: ${{ inputs.nomount }}
+      BBG_ENABLED: ${{ inputs.bbg }}
+      UNICODE_ENABLED: ${{ inputs.unicodefix }}
+      DROIDSPACES_ENABLED: ${{ inputs.droidspace }}
+      NTSYNC_ENABLED: ${{ inputs.ntsync }}
+      BBRV3_ENABLED: ${{ inputs.bbrv3 }}
+      IPV6_NAT_ENABLED: ${{ inputs.ipv6_nat }}
+      OPTIMIZATION_ENABLED: ${{ inputs.optimization }}
+      TTL_ENABLED: ${{ inputs.ttl }}
+      LTO_MODE: ${{ inputs.lto }}
     steps:
-      - name: Free Disk Space
-        if: true
-        uses: endersonmenezes/free-disk-space@v3  # Use @main for latest, @v3 for stable
-        with:
-          remove_android: true
-          remove_dotnet: true
-          remove_haskell: true
-          remove_tool_cache: true
-          remove_swap: true
-          remove_packages: "azure-cli google-cloud-cli microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* *llvm* mysql* dotnet-sdk-*"
-          remove_packages_one_command: true
-          remove_folders: "/usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/powershell /usr/local/julia /usr/local/aws-cli /usr/local/aws-sam-cli /usr/share/gradle"
-          rm_cmd: "rmz"  # Use 'rmz' for faster deletion (default: 'rm')
-          rmz_version: "3.1.1"  # Required when rm_cmd is 'rmz'
-          testing: false
-      
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Generate New Tag
-        if: inputs.release_type != 'Actions'
+      - name: Generate release tag
+        shell: bash
         run: |
-            LATEST_TAG=$(gh api repos/${{ github.repository }}/tags --jq '.[0].name' 2>/dev/null || echo "")
-            if [ -z "$LATEST_TAG" ]; then
-              LATEST_TAG="v2.4.0-r0"
-            fi
-            
-            NEW_TAG=$(echo "$LATEST_TAG" | awk -F'-r' '{suffix=$2; if (!suffix) suffix=0; suffix++; printf "%s-r%d", $1, suffix}')
-    
-            echo "New tag: $NEW_TAG"
-            echo "NEW_TAG=${NEW_TAG}" >> $GITHUB_ENV
+          set -euo pipefail
+          latest_tag="$(gh api "repos/$GITHUB_REPOSITORY/tags" --jq '.[0].name // empty' 2>/dev/null || true)"
+          if [[ -z "$latest_tag" ]]; then
+            latest_tag="v2.4.0-r0"
+          fi
+          new_tag="$(awk -F'-r' '{suffix=$2; if (suffix !~ /^[0-9]+$/) suffix=0; suffix++; printf "%s-r%d", $1, suffix}' <<< "$latest_tag")"
+          echo "NEW_TAG=$new_tag" >> "$GITHUB_ENV"
+          echo "Creating release $new_tag"
 
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
+      - name: Download build artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           path: ./downloaded-artifacts
-          pattern: '*-AnyKernel3'
+          pattern: "*"
 
-      - name: get commit hashes
+      - name: Prepare release description
+        shell: bash
         run: |
-         echo "SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)" >> $GITHUB_ENV
-         echo "SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)" >> $GITHUB_ENV
-         echo "SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | cut -f1)" >> $GITHUB_ENV
-         echo "SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | cut -f1)" >> $GITHUB_ENV
-         echo "KSUN_HASH=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git refs/heads/dev | cut -f1)" >> $GITHUB_ENV
-         echo "BBG_HASH=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)" >> $GITHUB_ENV
-         echo "NM_HASH=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)" >> $GITHUB_ENV
+          set -euo pipefail
+          {
+            echo "# Samsung Galaxy S25 (SM-S931B)"
+            echo
+            echo "Custom kernel for the Samsung Galaxy S25, One UI 8 / Android 16, Linux 6.6."
+            echo
+            echo "> Flash only on the exact supported model and firmware family. Keep a stock boot image and a recovery path."
+            echo
+            echo "## Included components"
+            if [[ "$BAKASU_ENABLED" == "true" ]]; then echo "- BakaSU (built-in kernel root)"; fi
+            if [[ "$SUSFS_ENABLED" == "true" ]]; then echo "- SUSFS inline hooks"; fi
+            if [[ "$NOMOUNT_ENABLED" == "true" ]]; then echo "- Original NoMount (kernel engine and matching metamodule ZIP from the latest stable release)"; fi
+            if [[ "$BBG_ENABLED" == "true" ]]; then echo "- Baseband Guard"; fi
+            if [[ "$UNICODE_ENABLED" == "true" ]]; then echo "- Unicode path fix"; fi
+            if [[ "$DROIDSPACES_ENABLED" == "true" ]]; then echo "- DroidSpaces kernel support"; fi
+            if [[ "$NTSYNC_ENABLED" == "true" ]]; then echo "- NTSync"; fi
+            if [[ "$BBRV3_ENABLED" == "true" ]]; then echo "- BBRv3 and related queue disciplines"; fi
+            if [[ "$IPV6_NAT_ENABLED" == "true" ]]; then echo "- IPSet and IPv6 NAT"; fi
+            if [[ "$TTL_ENABLED" == "true" ]]; then echo "- TTL target support"; fi
+            if [[ "$OPTIMIZATION_ENABLED" == "true" ]]; then echo "- Device-compatible kernel patch set"; fi
+            echo
+            echo "LTO selection: $LTO_MODE (GKI 6.6 build uses the source default)."
+            echo
+            echo "## Installation"
+            echo "1. Confirm the device is SM-S931B and the firmware matches the One UI 8 build target."
+            echo "2. Flash the matching AnyKernel3 ZIP using a compatible kernel flasher."
+            if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
+              echo "3. Install the attached latest matching Original NoMount metamodule ZIP through BakaSU, replacing the previous NoMount Suite package."
+              echo "4. Reboot and verify root, modules, and device functions before daily use."
+            else
+              echo "3. Reboot and verify root and device functions before daily use."
+            fi
+            echo
+            echo "## Source revisions"
+            echo "The Build-Diagnostics artifact contains the exact source commit manifest and kernel image SHA-256."
+          } > release_body.md
 
-      - name: Set release body
+      - name: Validate release assets before creating a release
+        shell: bash
         run: |
-          cat << 'EOF' > release_body.md
-      
-          **IMPORTANT DISCLAIMER**
-          This software is provided for testing and educational purposes only. Use at your own risk.
-          The developers are not responsible for any damage, data loss, or issues that may occur.
-          Please ensure you have proper backups before installation.
-
-          Features:
-          EOF
-
-          if [ "${{ inputs.ksun }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> KernelSU-Next v3.4.2 - https://github.com/KernelSU-Next/KernelSU-Next
-          NOTE: For kernel integration I am using pershoots fork of KernelSU-next. He has claimed that even though everything works fine, the dev has warned that this is not production ready!
-          EOF
+          set -euo pipefail
+          shopt -s nullglob
+          anykernel_dirs=(./downloaded-artifacts/*-AnyKernel3/)
+          if (( ${#anykernel_dirs[@]} == 0 )); then
+            echo "::error::No AnyKernel3 artifact was downloaded."
+            exit 1
           fi
-
-          if [ "${{ inputs.susfs }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> SUSFS ඞ v2.4.0 - https://gitlab.com/simonpunk/susfs4ksu
-          -> SUSFS Inline hooks
-          EOF
-          fi
-
-          if [ "${{ inputs.bbg }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> BBG - https://github.com/vc-teahouse/Baseband-guard
-          EOF
-          fi
-
-          if [ "${{ inputs.unicodefix }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> unicode fix - Prevent path traversal and other detections using non-printable Unicode codepoints
-          EOF
-          fi
-
-          if [ "${{ inputs.zeromount }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> Zeromount - https://github.com/Enginex0/zeromount
-          EOF
-          fi
-
-          if [ "${{ inputs.nomount }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> NoMount - https://github.com/maxsteeel/nomount
-          EOF
-          fi
-
-          if [ "${{ inputs.droidspace }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> droidspaces support - https://github.com/ravindu644/Droidspaces-OSS
-          EOF
-          fi
-
-          if [ "${{ inputs.ntsync }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> NTSync - Provide high-performance, low-latency synchronization primitives compatible with the Windows NT kernel API
-          EOF
-          fi
-
-          if [ "${{ inputs.bbrv3 }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> TCP BBRV3 (better TCP congestion and faster internet)
-          -> CAKE and PIE qdisc Support - Better Net Schedulers
-          EOF
-          fi
-
-          if [ "${{ inputs.ipv6_nat }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> IP Set & IPv6 NAT Support - Advanced firewall capabilities and IPv6 NAT Support
-          EOF
-          fi
-
-          if [ "${{ inputs.ttl }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> TTL Target Support - Network packet manipulation
-          EOF
-          fi
-
-          if [ "${{ inputs.optimization }}" = "true" ]; then
-          cat <<'EOF' >> release_body.md
-          -> Kernel Optimization - Memory, I/O, CPU scheduler, network and other general tunings
-          -> Patches for optimizations can be found here - https://github.com/WildKernels/kernel_patches/tree/main/common
-          EOF
-          fi
-
-          echo "-> Built using LTO: ${{ inputs.lto }}" >> release_body.md
-
-          cat <<'EOF' >> release_body.md
-          
-          Notes:
-          - Currently kpm ONLY works for S24U and S25U.
-          
-          Module: 
-          -> https://github.com/sidex15/ksu_module_susfs
-          -> https://github.com/rrr333nnn333/BRENE
-
-          Commit Hashes:
-          EOF
-          if ${{ inputs.ksun }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          
-          KSUN: ${{ env.KSUN_HASH }}
-          
-          EOF
-          fi
-          if ${{ inputs.susfs }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          SUSFS: 
-          android12-5.10: ${{ env.SUSFS_510 }}
-          android13-5.15: ${{ env.SUSFS_515 }}
-          android14-6.1: ${{ env.SUSFS_61 }}
-          android15-6.6: ${{ env.SUSFS_66 }}
-          
-          EOF
-          fi
-          
-          if ${{ inputs.bbg }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          BBG: ${{ env.BBG_HASH }}
-          
-          EOF
-          fi
-          
-          if ${{ inputs.nomount }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          NoMount: ${{ env.NM_HASH }}
-          
-          EOF
+          if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
+            module_dirs=(./downloaded-artifacts/*-NoMount-*-Metamodule/)
+            module_count=0
+            for dir in "${module_dirs[@]}"; do
+              for zipfile in "$dir"/*.zip; do
+                [[ -s "$zipfile" ]] && module_count=$((module_count + 1))
+              done
+            done
+            if (( module_count == 0 )); then
+              echo "::error::Original NoMount was requested but its metamodule ZIP artifact is missing."
+              exit 1
+            fi
           fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
         with:
           tag_name: ${{ env.NEW_TAG }}
           prerelease: ${{ inputs.release_type == 'Pre-Release' }}
-          files: ""
           name: ${{ env.RELEASE_NAME }}
           body_path: release_body.md
+          draft: false
 
-      - name: Upload Release Assets
+      - name: Attach AnyKernel3 and NoMount packages
+        shell: bash
         run: |
+          set -euo pipefail
           shopt -s nullglob
-          anykernel_dirs=(./downloaded-artifacts/*/)
-          if [ ${#anykernel_dirs[@]} -eq 0 ]; then
-            echo "No artifact directories found under ./downloaded-artifacts; skipping upload."
-          else
-            for dir in "${anykernel_dirs[@]}"; do
-              # Check if this is an AnyKernel3 artifact directory
-              if [[ "$(basename "$dir")" == *"-AnyKernel3" ]]; then
-                artifact_name=$(basename "$dir")
-                echo "Creating ZIP for $artifact_name..."
-                # Navigate into the directory and zip its contents directly
-                cd "$dir"
-                zip -r -9 "../../${artifact_name}.zip" ./*
-                cd - > /dev/null
-                echo "Uploading ${artifact_name}.zip..."
-                gh release upload ${{ env.NEW_TAG }} "${artifact_name}.zip"
-              fi
-            done
+
+          anykernel_dirs=(./downloaded-artifacts/*-AnyKernel3/)
+          if (( ${#anykernel_dirs[@]} == 0 )); then
+            echo "::error::No AnyKernel3 artifact was downloaded; refusing to publish an empty kernel release."
+            exit 1
           fi
-            
-#      - name: Send Telegram Notification
-#        if: inputs.release_type != 'Actions'
-#        run: |
-#          RELEASE_TYPE_TEXT=""
-#          if [ "${{ inputs.release_type }}" == "Pre-Release" ]; then
-#            RELEASE_TYPE_TEXT="🧪 *Pre-Release*"
-#          else
-#            RELEASE_TYPE_TEXT="🚀 *Release*"
-#          fi
-#          
-#          curl -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-#            -F chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
-#            -F message_thread_id="${{ secrets.TELEGRAM_TOPIC_ID_GKI }}" \
-#            -F text="
-#            🌽 *New Kernel $RELEASE_TYPE_TEXT Uploaded*  
-#            📦 *Repository:* [${{ github.repository }}](https://github.com/${{ github.repository }})  
-#            ✏️ *Commit:* [${{ github.sha }}](https://github.com/${{ github.repository }}/commit/${{ github.sha }})  
-#            [🔗 View GitHub Release](https://github.com/${{ github.repository }}/releases/tag/${{ env.NEW_TAG }})" \
-#            -F parse_mode="Markdown"
+
+          for dir in "${anykernel_dirs[@]}"; do
+            name="$(basename "$dir")"
+            asset="$GITHUB_WORKSPACE/$name.zip"
+            (cd "$dir" && zip -qr -9 "$asset" .)
+            test -s "$asset"
+            gh release upload "$NEW_TAG" "$asset" --clobber
+          done
+
+          if [[ "$NOMOUNT_ENABLED" == "true" ]]; then
+            module_dirs=(./downloaded-artifacts/*-NoMount-*-Metamodule/)
+            if (( ${#module_dirs[@]} == 0 )); then
+              echo "::error::No Original NoMount metamodule artifact was downloaded."
+              exit 1
+            fi
+            module_found=false
+            for dir in "${module_dirs[@]}"; do
+              for zipfile in "$dir"/*.zip; do
+                [[ -f "$zipfile" ]] || continue
+                asset="$GITHUB_WORKSPACE/$(basename "$zipfile")"
+                cp "$zipfile" "$asset"
+                gh release upload "$NEW_TAG" "$asset" --clobber
+                module_found=true
+              done
+            done
+            [[ "$module_found" == "true" ]] || { echo "::error::No ZIP found inside the NoMount artifact."; exit 1; }
+          fi

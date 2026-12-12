@@ -1,0 +1,468 @@
+name: Export Kernel Module Build Files
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      bakasu_branch:
+        description: "BakaSU branch used by the installed kernel"
+        required: true
+        type: choice
+        options:
+          - main
+          - dev
+        default: main
+      bakasu_commit:
+        description: "Optional exact 40-character BakaSU commit from the kernel build manifest"
+        required: false
+        type: string
+        default: ""
+      ksun:
+        description: "Build with BakaSU (must match the installed kernel)"
+        required: true
+        type: boolean
+        default: true
+      susfs:
+        description: "Build with SUSFS inline hooks"
+        required: true
+        type: boolean
+        default: true
+      nomount:
+        description: "Integrate Original NoMount"
+        required: true
+        type: boolean
+        default: true
+      bbg:
+        description: "Baseband Guard"
+        required: true
+        type: boolean
+        default: true
+      unicodefix:
+        description: "Unicode path fix"
+        required: true
+        type: boolean
+        default: true
+      droidspace:
+        description: "DroidSpaces support"
+        required: true
+        type: boolean
+        default: true
+      ntsync:
+        description: "NTSync support"
+        required: true
+        type: boolean
+        default: true
+      bbrv3:
+        description: "BBRv3 networking support"
+        required: true
+        type: boolean
+        default: true
+      ipv6_nat:
+        description: "IPSet and IPv6 NAT"
+        required: true
+        type: boolean
+        default: true
+      optimization:
+        description: "Device-compatible kernel patch set"
+        required: true
+        type: boolean
+        default: true
+      ttl:
+        description: "TTL target support"
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  export-module-build-files:
+    name: Prepare S25 kernel build tree and export module files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BRANCH: SM-S931B-Oneui8
+      BUILD_LTO: default
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Detect kernel version
+        uses: ./.github/actions/kernel-info
+
+      - name: Validate S25 target
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/.github/config/versions.env"
+          [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]]
+          [[ "$ANDROID_VER" == "android15" && "$KERNEL_VER" == "6.6" ]]
+          if [[ "${{ inputs.susfs }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::SUSFS inline hooks require BakaSU."
+            exit 1
+          fi
+          if [[ "${{ inputs.nomount }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::Original NoMount requires BakaSU."
+            exit 1
+          fi
+          CONFIG="${BRANCH}-${ANDROID_VER}_${KERNEL_VER}"
+          echo "CONFIG=$CONFIG" >> "$GITHUB_ENV"
+
+      - name: Free disk space
+        uses: endersonmenezes/free-disk-space@7901478139cff6e9d44df5972fd8ab8fcade4db1
+        with:
+          remove_android: true
+          remove_dotnet: true
+          remove_haskell: true
+          remove_tool_cache: true
+          remove_swap: true
+          remove_packages: "azure-cli google-cloud-cli microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* *llvm* mysql* dotnet-sdk-*"
+          remove_packages_one_command: true
+          remove_folders: "/usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/powershell /usr/local/julia /usr/local/aws-cli /usr/local/aws-sam-cli /usr/share/gradle"
+          rm_cmd: "rmz"
+          rmz_version: "3.1.1"
+          testing: false
+
+      - name: Add swap for kernel compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 25G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+
+      - name: Clone exact Samsung kernel branch
+        uses: ./.github/actions/clone-kernel
+
+      - name: Set build paths and defconfig
+        uses: ./.github/actions/env-variables
+
+      - name: Correct S25 build script metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$CONFIG/build_kernel_GKI.sh" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          broken = "export TARGET_BUILD_VARIANT= user"
+          fixed = "export TARGET_BUILD_VARIANT=user"
+          if source.count(broken) == 1:
+              source = source.replace(broken, fixed, 1)
+          elif fixed not in source:
+              raise SystemExit("Unexpected TARGET_BUILD_VARIANT line; refusing unsafe edit.")
+          wrong = "./build/android/prepare_vendor.sh ${CHIPSET_NAME} ${TARGET_PRODUCT} gki"
+          right = './build/android/prepare_vendor.sh "${CHIPSET_NAME}" "${TARGET_PRODUCT}"'
+          if source.count(wrong) == 1:
+              source = source.replace(wrong, right, 1)
+          elif wrong not in source and right not in source:
+              raise SystemExit("Unexpected prepare_vendor.sh invocation; refusing unsafe edit.")
+          if "BUILD_TARGET=pa1q_eur_openx" not in source or "CHIPSET_NAME=sun" not in source:
+              raise SystemExit("The checked-out source is not the expected S25 target.")
+          path.write_text(source)
+          PY
+
+      - name: Extract source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CONFIG"
+          while IFS= read -r -d '' file; do
+            tar -xf "$file"
+            rm -f "$file"
+          done < <(find . -type f -name '*.tar.xz' -print0)
+
+      - name: Resolve build dependencies
+        uses: ./.github/actions/dependencies
+
+      - name: Integrate BakaSU
+        if: inputs.ksun
+        uses: ./.github/actions/ksun
+        with:
+          bakasu_branch: ${{ inputs.bakasu_branch }}
+          bakasu_commit: ${{ inputs.bakasu_commit }}
+
+      - name: Integrate SUSFS
+        if: inputs.susfs
+        uses: ./.github/actions/susfs-patches
+
+      - name: Apply S25 KDP compatibility
+        uses: ./.github/actions/6.6-fix
+
+      - name: Integrate Original NoMount
+        if: inputs.nomount
+        uses: ./.github/actions/nomount
+
+      - name: Fix BakaSU DEV SUSFS supercall syntax
+        if: inputs.ksun && inputs.bakasu_branch == 'dev' && inputs.susfs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$COMMON/drivers/kernelsu/supercall/supercall.c" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          broken = "return ksu_handle_susfs_cmd(cmd, arg);\n#endif\n    return 0;"
+          fixed = "return ksu_handle_susfs_cmd(cmd, arg);\n    }\n#endif\n    return 0;"
+          if fixed in source:
+              print("BakaSU DEV supercall block is already fixed.")
+          elif broken in source:
+              path.write_text(source.replace(broken, fixed, 1))
+          else:
+              raise SystemExit("Expected BakaSU DEV SUSFS block was not found; refusing unsafe modification.")
+          PY
+
+      - name: Integrate Baseband Guard
+        if: inputs.bbg
+        uses: ./.github/actions/bbg
+
+      - name: Integrate Unicode path fix
+        if: inputs.unicodefix
+        uses: ./.github/actions/unicode
+
+      - name: Integrate DroidSpaces
+        if: inputs.droidspace
+        uses: ./.github/actions/droidspaces
+
+      - name: Integrate NTSync
+        if: inputs.ntsync
+        uses: ./.github/actions/ntsync
+
+      - name: Integrate BBRv3
+        if: inputs.bbrv3
+        uses: ./.github/actions/bbrv3
+
+      - name: Integrate IPSet and IPv6 NAT
+        if: inputs.ipv6_nat
+        uses: ./.github/actions/IPv6_NAT
+
+      - name: Integrate TTL target
+        if: inputs.ttl
+        uses: ./.github/actions/TTL
+
+      - name: Apply device optimization patches
+        if: inputs.optimization
+        uses: ./.github/actions/optimization
+
+      - name: Apply device performance configuration
+        uses: ./.github/actions/performance-config
+
+      - name: Apply BakaSU kernel configuration
+        if: inputs.ksun
+        uses: ./.github/actions/configs
+
+      - name: Set BakaSU kernel release suffix
+        if: inputs.ksun
+        uses: ./.github/actions/kernel-name
+        with:
+          bakasu_branch: ${{ inputs.bakasu_branch }}
+
+      - name: Remove protected ABI exports (same as kernel build)
+        uses: ./.github/actions/abi-export
+
+      - name: Configure LTO
+        uses: ./.github/actions/lto
+
+      - name: Build S25 kernel
+        uses: ./.github/actions/build
+        with:
+          build_type: Bazel
+
+      - name: Reject incomplete or rejected kernel patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t rejects < <(find "$CONFIG" -type f -name '*.rej' -not -path '*/.git/*' -print)
+          if (( ${#rejects[@]} )); then
+            printf 'Rejected patch files:\n'
+            printf '%s\n' "${rejects[@]}"
+            echo "::error::One or more kernel patches were rejected; refusing to export module build inputs."
+            exit 1
+          fi
+          echo "No rejected patch files found."
+
+      - name: Collect external-module build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/s25-module-build-inputs"
+          mkdir -p "$OUT/kernel-build-trees" "$OUT/kernel-source/drivers/firmware/arm_scmi" "$OUT/metadata"
+
+          # A usable external-module KDIR is the complete prepared output tree
+          # containing Module.symvers, not just that one file.
+          mapfile -d '' SYMVERS < <(find "$CONFIG" -type f -name Module.symvers -not -path '*/.git/*' -print0)
+          if (( ${#SYMVERS[@]} == 0 )); then
+            echo "::error::No Module.symvers was produced by the S25 build. Cannot export a valid external-module build tree."
+            find "$CONFIG" -type f \( -name '.config' -o -name 'Module.symvers' \) -print | head -n 200
+            exit 1
+          fi
+
+          index=0
+          for symvers in "${SYMVERS[@]}"; do
+            dir="$(dirname "$symvers")"
+            # Require the generated config and generated headers alongside the
+            # symbol CRCs. If absent, this is not a prepared Kbuild output.
+            if [[ ! -s "$dir/.config" ]]; then
+              echo "Skipping unprepared candidate without .config: $dir"
+              continue
+            fi
+
+            # Do not filter a kernel build tree by unrelated BakaSU/ZRAM
+            # tuning options. SunTuner's external modules need the exact S25
+            # kernel ABI/configuration, not a particular HZ or ZRAM setup.
+            # Keep the resolved .config and Module.symvers together and record
+            # config details for later compatibility checks.
+            BUILT_CONFIG="$dir/.config"
+            if [[ ! -s "$BUILT_CONFIG" ]]; then
+              echo "Skipping candidate without a non-empty resolved .config: $dir"
+              continue
+            fi
+            if ! grep -q '^CONFIG_MODULES=y
+            index=$((index + 1))
+            dest="$OUT/kernel-build-trees/tree-$index"
+            mkdir -p "$dest"
+            cp -a "$dir/." "$dest/"
+            printf 'tree_%s_original_path=%s\n' "$index" "$dir" >> "$OUT/metadata/build-tree-index.txt"
+            printf 'tree_%s_module_symvers=%s\n' "$index" "$dest/Module.symvers" >> "$OUT/metadata/build-tree-index.txt"
+          done
+
+          if (( index == 0 )); then
+            echo "::error::Found Module.symvers, but no matching prepared output tree containing .config."
+            exit 1
+          fi
+
+          SCMI_HEADERS="$COMMON/drivers/firmware/arm_scmi"
+          test -s "$SCMI_HEADERS/protocols.h"
+          cp -a "$SCMI_HEADERS/." "$OUT/kernel-source/drivers/firmware/arm_scmi/"
+
+          cp "$GKI_DEFCONFIG" "$OUT/metadata/gki_defconfig"
+          if [[ -s "$COMMON/.config" ]]; then cp "$COMMON/.config" "$OUT/metadata/source-dot-config"; fi
+          {
+            echo "device=SM-S931B"
+            echo "platform=SM8750"
+            echo "firmware_target=OneUI8"
+            echo "android_family=$ANDROID_VER"
+            echo "kernel_line=$KERNEL_VER"
+            echo "kernel_release=$(make -s -C "$COMMON" kernelrelease 2>/dev/null || true)"
+            echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD)"
+            echo "kernel_patches_commit=$(git -C "$KERNEL_PATCHES" rev-parse HEAD)"
+            echo "susfs_branch=${SUSFS_BRANCH:-disabled}"
+            echo "susfs_commit=${SUSFS_COMMIT:-disabled}"
+            echo "bbg_commit=$(git -C "$COMMON/Baseband-guard" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "nomount_commit=$(git -C "$COMMON/NoMount" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "bakasu_branch=${{ inputs.bakasu_branch }}"
+            echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD)"
+            echo "bakasu_enabled=${{ inputs.ksun }}"
+            echo "susfs=${{ inputs.susfs }}"
+            echo "nomount=${{ inputs.nomount }}"
+            echo "bbg=${{ inputs.bbg }}"
+            echo "unicodefix=${{ inputs.unicodefix }}"
+            echo "droidspace=${{ inputs.droidspace }}"
+            echo "ntsync=${{ inputs.ntsync }}"
+            echo "bbrv3=${{ inputs.bbrv3 }}"
+            echo "ipv6_nat=${{ inputs.ipv6_nat }}"
+            echo "ttl=${{ inputs.ttl }}"
+            echo "optimization=${{ inputs.optimization }}"
+            echo "build_lto=$BUILD_LTO"
+          } > "$OUT/metadata/manifest.txt"
+
+          cp "$OUT/metadata/manifest.txt" "$GITHUB_STEP_SUMMARY"
+          echo "Prepared build trees collected: $index" >> "$GITHUB_STEP_SUMMARY"
+          du -sh "$OUT"
+
+      - name: Archive prepared Kbuild trees and SCMI headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -C "$RUNNER_TEMP/s25-module-build-inputs" -I 'zstd -T0 -3' -cf "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst" .
+          sha256sum "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst" > "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst.sha256"
+
+      - name: Upload S25 module build inputs
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: S25-SM8750-Kbuild-Inputs
+          path: |
+            ${{ runner.temp }}/S25-SM8750-Kbuild-Inputs.tar.zst
+            ${{ runner.temp }}/S25-SM8750-Kbuild-Inputs.tar.zst.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+ "$BUILT_CONFIG"; then
+              echo "Skipping candidate: CONFIG_MODULES is not enabled in $BUILT_CONFIG"
+              continue
+            fi
+
+            index=$((index + 1))
+            dest="$OUT/kernel-build-trees/tree-$index"
+            mkdir -p "$dest"
+            cp -a "$dir/." "$dest/"
+            printf 'tree_%s_original_path=%s\n' "$index" "$dir" >> "$OUT/metadata/build-tree-index.txt"
+            printf 'tree_%s_module_symvers=%s\n' "$index" "$dest/Module.symvers" >> "$OUT/metadata/build-tree-index.txt"
+          done
+
+          if (( index == 0 )); then
+            echo "::error::Found Module.symvers, but no matching prepared output tree containing .config."
+            exit 1
+          fi
+
+          SCMI_HEADERS="$COMMON/drivers/firmware/arm_scmi"
+          test -s "$SCMI_HEADERS/protocols.h"
+          cp -a "$SCMI_HEADERS/." "$OUT/kernel-source/drivers/firmware/arm_scmi/"
+
+          cp "$GKI_DEFCONFIG" "$OUT/metadata/gki_defconfig"
+          if [[ -s "$COMMON/.config" ]]; then cp "$COMMON/.config" "$OUT/metadata/source-dot-config"; fi
+          {
+            echo "device=SM-S931B"
+            echo "platform=SM8750"
+            echo "firmware_target=OneUI8"
+            echo "android_family=$ANDROID_VER"
+            echo "kernel_line=$KERNEL_VER"
+            echo "kernel_release=$(make -s -C "$COMMON" kernelrelease 2>/dev/null || true)"
+            echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD)"
+            echo "kernel_patches_commit=$(git -C "$KERNEL_PATCHES" rev-parse HEAD)"
+            echo "susfs_branch=${SUSFS_BRANCH:-disabled}"
+            echo "susfs_commit=${SUSFS_COMMIT:-disabled}"
+            echo "bbg_commit=$(git -C "$COMMON/Baseband-guard" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "nomount_commit=$(git -C "$COMMON/NoMount" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "bakasu_branch=${{ inputs.bakasu_branch }}"
+            echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD)"
+            echo "bakasu_enabled=${{ inputs.ksun }}"
+            echo "susfs=${{ inputs.susfs }}"
+            echo "nomount=${{ inputs.nomount }}"
+            echo "bbg=${{ inputs.bbg }}"
+            echo "unicodefix=${{ inputs.unicodefix }}"
+            echo "droidspace=${{ inputs.droidspace }}"
+            echo "ntsync=${{ inputs.ntsync }}"
+            echo "bbrv3=${{ inputs.bbrv3 }}"
+            echo "ipv6_nat=${{ inputs.ipv6_nat }}"
+            echo "ttl=${{ inputs.ttl }}"
+            echo "optimization=${{ inputs.optimization }}"
+            echo "build_lto=$BUILD_LTO"
+          } > "$OUT/metadata/manifest.txt"
+
+          cp "$OUT/metadata/manifest.txt" "$GITHUB_STEP_SUMMARY"
+          echo "Prepared build trees collected: $index" >> "$GITHUB_STEP_SUMMARY"
+          du -sh "$OUT"
+
+      - name: Archive prepared Kbuild trees and SCMI headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -C "$RUNNER_TEMP/s25-module-build-inputs" -I 'zstd -T0 -3' -cf "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst" .
+          sha256sum "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst" > "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst.sha256"
+
+      - name: Upload S25 module build inputs
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: S25-SM8750-Kbuild-Inputs
+          path: |
+            ${{ runner.temp }}/S25-SM8750-Kbuild-Inputs.tar.zst
+            ${{ runner.temp }}/S25-SM8750-Kbuild-Inputs.tar.zst.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

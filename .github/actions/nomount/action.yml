@@ -1,16 +1,99 @@
-name: add nomount
-description: add and configure nomount
+name: add Original NoMount
+description: integrate the official NoMount kernel setup and fetch its matching metamodule
 
 runs:
   using: composite
   steps:
-   - name: run setup script
-     shell: bash
-     run: |
-      cd "$COMMON"
-      curl https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh | bash -
+    - name: Resolve latest stable Original NoMount release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -Eeuo pipefail
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
 
-   - name: add to defconfig
-     shell: bash
-     run: |
-      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NOMOUNT
+        RELEASE_JSON="$RUNNER_TEMP/nomount-latest-release.json"
+        API_URL="https://api.github.com/repos/maxsteeel/nomount/releases/latest"
+
+        # Use the workflow token to avoid anonymous GitHub API rate limits.
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+          -H "Accept: application/vnd.github+json" \
+          -H "X-GitHub-Api-Version: 2022-11-28" \
+          -H "Authorization: Bearer $GH_TOKEN" \
+          "$API_URL" -o "$RELEASE_JSON"
+
+        NOMOUNT_TAG="$(jq -er '.tag_name' "$RELEASE_JSON")"
+        NOMOUNT_ASSET="$(jq -cer '[.assets[] | select(.name | test("^NoMount-.*\\.zip$"))][0]' "$RELEASE_JSON")"
+        NOMOUNT_ZIP_NAME="$(jq -er '.name' <<< "$NOMOUNT_ASSET")"
+        NOMOUNT_RELEASE_URL="$(jq -er '.browser_download_url' <<< "$NOMOUNT_ASSET")"
+        NOMOUNT_DIGEST="$(jq -er '.digest | select(startswith("sha256:")) | sub("^sha256:"; "")' <<< "$NOMOUNT_ASSET")"
+
+        [[ "$NOMOUNT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+          echo "::error::Latest NoMount release is not a stable semantic version: $NOMOUNT_TAG"
+          exit 1
+        }
+        [[ "$NOMOUNT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || {
+          echo "::error::Latest NoMount release has no valid SHA-256 asset digest."
+          exit 1
+        }
+        [[ "$NOMOUNT_RELEASE_URL" == https://github.com/maxsteeel/nomount/releases/download/* ]] || {
+          echo "::error::Unexpected NoMount release asset URL."
+          exit 1
+        }
+
+        NOMOUNT_DIR="$COMMON/NoMount"
+        rm -rf "$NOMOUNT_DIR"
+        git init "$NOMOUNT_DIR"
+        git -C "$NOMOUNT_DIR" remote add origin "$NOMOUNT_REPO"
+        git -C "$NOMOUNT_DIR" fetch --depth=1 origin "refs/tags/$NOMOUNT_TAG"
+        git -C "$NOMOUNT_DIR" checkout --detach FETCH_HEAD
+        NOMOUNT_COMMIT="$(git -C "$NOMOUNT_DIR" rev-parse HEAD)"
+        [[ "$NOMOUNT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+
+        # Extract the setup script from the exact release commit, rather than
+        # executing an unpinned script from the moving dev branch.
+        git -C "$NOMOUNT_DIR" show "$NOMOUNT_COMMIT:kernel/setup.sh" > "$RUNNER_TEMP/nomount-setup.sh"
+        test -s "$RUNNER_TEMP/nomount-setup.sh"
+        chmod 700 "$RUNNER_TEMP/nomount-setup.sh"
+
+        {
+          echo "NOMOUNT_DIR=$NOMOUNT_DIR"
+          echo "NOMOUNT_COMMIT=$NOMOUNT_COMMIT"
+          echo "NOMOUNT_TAG=$NOMOUNT_TAG"
+          echo "NOMOUNT_VERSION=${NOMOUNT_TAG#v}"
+          echo "NOMOUNT_ZIP_NAME=$NOMOUNT_ZIP_NAME"
+          echo "NOMOUNT_RELEASE_URL=$NOMOUNT_RELEASE_URL"
+          echo "NOMOUNT_RELEASE_SHA256=$NOMOUNT_DIGEST"
+          echo "NOMOUNT_SETUP_SCRIPT=$RUNNER_TEMP/nomount-setup.sh"
+        } >> "$GITHUB_ENV"
+
+        echo "Resolved NoMount $NOMOUNT_TAG ($NOMOUNT_COMMIT) and matching metamodule $NOMOUNT_ZIP_NAME"
+
+    - name: Integrate Original NoMount using upstream setup.sh
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+
+        test -d "$COMMON/fs"
+        test -s "$NOMOUNT_SETUP_SCRIPT"
+        test -d "$NOMOUNT_DIR/.git"
+
+        # Follow the upstream integration procedure, pinned to the release
+        # commit resolved above. The script creates fs/nomount and Kconfig/
+        # Makefile entries; the matching ZIP is packaged in a separate step.
+        (
+          cd "$COMMON"
+          sh "$NOMOUNT_SETUP_SCRIPT" "$NOMOUNT_TAG"
+        )
+
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_NOMOUNT
+
+        test -L "$COMMON/fs/nomount"
+        test -f "$COMMON/fs/nomount/nomount.c"
+        grep -Fq 'obj-$(CONFIG_NOMOUNT) += nomount/' "$COMMON/fs/Makefile"
+        grep -Fq 'source "fs/nomount/Kconfig"' "$COMMON/fs/Kconfig"
+        grep -Fq 'config NOMOUNT' "$COMMON/fs/nomount/Kconfig"
+        grep -Fq 'obj-$(CONFIG_NOMOUNT) += nomount.o' "$COMMON/fs/nomount/Makefile"
+        grep -qx 'CONFIG_NOMOUNT=y' "$GKI_DEFCONFIG"
+
+        echo "Original NoMount $NOMOUNT_TAG integrated via upstream setup.sh; CONFIG_NOMOUNT=y verified."

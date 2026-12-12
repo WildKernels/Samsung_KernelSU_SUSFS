@@ -1,18 +1,48 @@
 name: set kernel name
-description: add wild and remove dirty from kernel name
+description: identify the selected BakaSU build in the kernel release
+
+inputs:
+  bakasu_branch:
+    description: 'BakaSU branch (main or dev)'
+    required: false
+    default: 'main'
 
 runs:
- using: composite
- steps:
-  - name: add wild to kernel name
-    shell: bash
-    run: |
-     cd "$COMMON"
+  using: composite
+  steps:
+    - name: Set kernel release suffix
+      shell: bash
+      run: |
+        cd "$COMMON"
 
-     sed -i '$s|echo "\$res"|echo "\$res-Wild"|' ./scripts/setlocalversion
+        if [[ "${{ inputs.bakasu_branch }}" == "dev" ]]; then
+          KERNEL_SUFFIX="-BakaSU-dev"
+        else
+          KERNEL_SUFFIX="-BakaSU"
+        fi
 
-  - name: remove dirty flag
-    shell: bash
-    run: |
-     cd "$COMMON"
-     sed -i 's/-dirty//' ./scripts/setlocalversion
+        python3 - "$COMMON/scripts/setlocalversion" "$KERNEL_SUFFIX" <<'PY'
+        from pathlib import Path
+        import sys
+
+        path = Path(sys.argv[1])
+        suffix = sys.argv[2]
+        lines = path.read_text().splitlines()
+
+        for index in range(len(lines) - 1, -1, -1):
+            if 'echo "$res"' in lines[index]:
+                lines[index] = lines[index].replace(
+                    'echo "$res"', f'echo "$res{suffix}"', 1
+                )
+                path.write_text("\n".join(lines) + "\n")
+                print(f"Kernel release suffix set to {suffix}")
+                break
+        else:
+            raise SystemExit('Could not find the final echo "$res" in setlocalversion')
+        PY
+
+    - name: Remove dirty marker
+      shell: bash
+      run: |
+        cd "$COMMON"
+        sed -i 's/-dirty//g' ./scripts/setlocalversion

@@ -11,13 +11,12 @@ runs:
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_TMPFS_XATTR
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_TMPFS_POSIX_ACL
      
-  - name: enable KPM support
+  - name: enable BakaSU symbol lookup support
     shell: bash
     run: |
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KALLSYMS
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KALLSYMS_ALL
-     "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KPM
-     
+
   - name: nuke securities for root access
     shell: bash
     run: |

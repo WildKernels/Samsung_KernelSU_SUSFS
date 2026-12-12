@@ -8,11 +8,11 @@ runs:
      shell: bash
      run: |
       cd "$COMMON"
-      patch -p1 < "$KERNEL_PATCHES/common/ntsync/ntsync_base.patch"
+      patch -p1 --batch --forward < "$KERNEL_PATCHES/common/ntsync/ntsync_base.patch"
       if [[ $BRANCH == SM-X800-Oneui6.1.1 ]]; then
-       patch -p1 < "$KERNEL_PATCHES/common/ntsync/ntsync_compat_$ANDROID_VER-${KERNEL_VER}_A14.patch"
+       patch -p1 --batch --forward < "$KERNEL_PATCHES/common/ntsync/ntsync_compat_$ANDROID_VER-${KERNEL_VER}_A14.patch"
       else
-       patch -p1 < "$KERNEL_PATCHES/common/ntsync/ntsync_compat_$ANDROID_VER-$KERNEL_VER.patch"
+       patch -p1 --batch --forward < "$KERNEL_PATCHES/common/ntsync/ntsync_compat_$ANDROID_VER-$KERNEL_VER.patch"
       fi
       
    - name: enable ntsync config

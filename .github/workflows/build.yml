@@ -1,7 +1,7 @@
 name: Kernel Build Process
 permissions:
-  contents: write
-  actions: write 
+  contents: read
+  actions: read
 
 on:
   workflow_call:
@@ -10,41 +10,49 @@ on:
         required: true
         type: string
       build_type:
-        required: false
+        required: true
         type: string
       susfs:
         required: true
+        type: boolean
+      bakasu_branch:
+        required: false
         type: string
+        default: 'main'
+      bakasu_commit:
+        required: false
+        type: string
+        default: ''
       bbg:
         required: true
-        type: string
+        type: boolean
       unicodefix:
         required: true
-        type: string
+        type: boolean
       nomount:
         required: true
-        type: string
+        type: boolean
       ksun:
         required: true
-        type: string
+        type: boolean
       droidspace:
         required: true
-        type: string
+        type: boolean
       ntsync:
         required: true
-        type: string
+        type: boolean
       bbrv3:
         required: true
-        type: string
+        type: boolean
       ipv6_nat:
         required: true
-        type: string
+        type: boolean
       optimization:
         required: true
-        type: string
+        type: boolean
       ttl:
         required: true
-        type: string
+        type: boolean
       lto:
         required: true
         type: string
@@ -52,19 +60,35 @@ on:
 jobs:
   build-samsung-gki:
     name: "${{ inputs.branch }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
        
       - name: Store branch as env variable
         run: BRANCH=${{ inputs.branch }} && echo "BRANCH=$BRANCH" >> $GITHUB_ENV
 
       - name: get kernel version before cloning
         uses: ./.github/actions/kernel-info
+
+      - name: Validate Galaxy S25 build target and integration dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/.github/config/versions.env"
+          [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]] || { echo "::error::Unsupported device branch: $BRANCH"; exit 1; }
+          [[ "$ANDROID_VER" == "android15" && "$KERNEL_VER" == "6.6" ]] || { echo "::error::SM-S931B One UI 8 requires the Android 15 / GKI 6.6 source family."; exit 1; }
+          if [[ "${{ inputs.susfs }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::SUSFS inline hooks require BakaSU to be enabled."
+            exit 1
+          fi
+          if [[ "${{ inputs.nomount }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::The NoMount metamodule is installed through BakaSU; enable BakaSU when building NoMount."
+            exit 1
+          fi
 
       - name: Store LTO as env variable
         run: |
@@ -76,7 +100,7 @@ jobs:
         
       - name: Free Disk Space
         if: true
-        uses: endersonmenezes/free-disk-space@v3  # Use @main for latest, @v3 for stable
+        uses: endersonmenezes/free-disk-space@7901478139cff6e9d44df5972fd8ab8fcade4db1
         with:
           remove_android: true
           remove_dotnet: true
@@ -90,11 +114,17 @@ jobs:
           rmz_version: "3.1.1"  # Required when rm_cmd is 'rmz'
           testing: false
 
-      - name: Setup more Swap (for LTO)
-        uses: pierotofy/set-swap-space@master # or thejerrybao/setup-swap-space@v1
-        with:
-          swap-size-gb: 25          # 10-24 GB is common for heavy LTO
-        # swap-space-path: /mnt/swapfile   # optional
+      - name: Setup additional swap for kernel compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 25G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
         
       - name: Set CONFIG Environment Variable
         run: |
@@ -112,6 +142,45 @@ jobs:
             
       - name: Set Path Environment Variables
         uses: ./.github/actions/env-variables
+
+      - name: Correct and validate S25 build target metadata
+        if: env.BRANCH == 'SM-S931B-Oneui8'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$CONFIG/build_kernel_GKI.sh" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          broken = "export TARGET_BUILD_VARIANT= user"
+          fixed = "export TARGET_BUILD_VARIANT=user"
+          if source.count(broken) == 1:
+              source = source.replace(broken, fixed, 1)
+              print("Corrected TARGET_BUILD_VARIANT to user for the SM-S931B build.")
+          elif fixed in source and broken not in source:
+              print("TARGET_BUILD_VARIANT is already correct.")
+          else:
+              raise SystemExit("Unexpected TARGET_BUILD_VARIANT line in build_kernel_GKI.sh; refusing an unsafe edit.")
+
+          # prepare_vendor.sh accepts [KERNEL_TARGET [KERNEL_VARIANT [OUT_DIR]]].
+          # The upstream call passed "gki" as OUT_DIR, so the post-build stage
+          # searched gki/dist/Image instead of the generated kernel output.
+          wrong_call = "./build/android/prepare_vendor.sh ${CHIPSET_NAME} ${TARGET_PRODUCT} gki"
+          correct_call = './build/android/prepare_vendor.sh "' + "${CHIPSET_NAME}" + '" "' + "${TARGET_PRODUCT}" + '"'
+          if source.count(wrong_call) == 1:
+              source = source.replace(wrong_call, correct_call, 1)
+              print("Removed the unintended third OUT_DIR argument from prepare_vendor.sh.")
+          elif correct_call in source and wrong_call not in source:
+              print("prepare_vendor.sh arguments are already correct.")
+          else:
+              raise SystemExit("Unexpected prepare_vendor.sh invocation; refusing an unsafe edit.")
+
+          path.write_text(source)
+          if "BUILD_TARGET=pa1q_eur_openx" not in source or "CHIPSET_NAME=sun" not in source:
+              raise SystemExit("The pinned build script does not match the expected SM-S931B platform.")
+          PY
           
       - name: Extract all tar.xz files and delete them
         run: |
@@ -123,62 +192,94 @@ jobs:
             rm "$file"
           done
 
-      - name: Add KernelSU-Next
-        if: inputs.ksun == 'true'
+      - name: Add BakaSU
+        if: inputs.ksun
         uses: ./.github/actions/ksun
         with:
-          susfs: ${{ inputs.susfs }}
+          bakasu_branch: ${{ inputs.bakasu_branch }}
+          bakasu_commit: ${{ inputs.bakasu_commit }}
         
+      # SUSFS is applied independently. Original NoMount adds its own fs/nomount
+      # source tree and Kconfig/Makefile entries; it does not patch task_mmu.c.
       - name: Add SUSFS
-        if: inputs.susfs == 'true'
+        if: inputs.susfs
         uses: ./.github/actions/susfs-patches
 
-      - name: add nomount
-        if: inputs.nomount == 'true'
+      - name: Fix S25 Wi-Fi and Bluetooth KDP compatibility
+        if: env.BRANCH == 'SM-S931B-Oneui8' && env.KERNEL_VER == '6.6'
+        uses: ./.github/actions/6.6-fix
+
+      - name: Add latest Original NoMount release
+        if: inputs.nomount
         uses: ./.github/actions/nomount
 
+      - name: Fix BakaSU DEV SUSFS supercall syntax
+        if: inputs.bakasu_branch == 'dev' && inputs.susfs
+        shell: bash
+        run: |
+          python3 - "$COMMON/drivers/kernelsu/supercall/supercall.c" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          broken = "return ksu_handle_susfs_cmd(cmd, arg);\n#endif\n    return 0;"
+          fixed = "return ksu_handle_susfs_cmd(cmd, arg);\n    }\n#endif\n    return 0;"
+
+          if fixed in source:
+              print("BakaSU DEV supercall block is already fixed.")
+          elif broken in source:
+              path.write_text(source.replace(broken, fixed, 1))
+              print("Applied DEV-only missing-brace fix in supercall.c.")
+          else:
+              raise SystemExit("Expected broken BakaSU DEV SUSFS block was not found; refusing to modify source.")
+          PY
+
+
       - name: Add BBG
-        if: inputs.bbg == 'true'
+        if: inputs.bbg
         uses: ./.github/actions/bbg
 
       - name: Add unicodefix
-        if: inputs.unicodefix == 'true'
+        if: inputs.unicodefix
         uses: ./.github/actions/unicode
 
       - name: Add droidspace support
-        if: inputs.droidspace == 'true'
+        if: inputs.droidspace
         uses: ./.github/actions/droidspaces
 
       - name: Add ntsync
-        if: inputs.ntsync == 'true'
+        if: inputs.ntsync
         uses: ./.github/actions/ntsync
         
       - name: Add bbrv3
-        if: inputs.bbrv3 == 'true'
+        if: inputs.bbrv3
         uses: ./.github/actions/bbrv3
 
       - name: Add IP-SET and IPv6_NAT support
-        if: inputs.ipv6_nat == 'true'
+        if: inputs.ipv6_nat
         uses: ./.github/actions/IPv6_NAT
 
       - name: Add TTL support
-        if: inputs.ttl == 'true'
+        if: inputs.ttl
         uses: ./.github/actions/TTL
 
       - name: add optimization patches
-        if: inputs.optimization == 'true' && !startsWith(env.BRANCH, 'SM-S711')
+        if: inputs.optimization && !startsWith(env.BRANCH, 'SM-S711')
         uses: ./.github/actions/optimization
 
-#      - name: Fix WiFi and Bluetooth on Samsung 6.6 GKI devices
-#        if: ${{ env.KERNEL_VER == '6.6' }}
-#        uses: ./.github/actions/6.6-fix
+      - name: Apply device performance configuration (independent of root)
+        uses: ./.github/actions/performance-config
 
       - name: Set Kernel Configuration Variables
-        if: inputs.ksun == 'true'
+        if: inputs.ksun
         uses: ./.github/actions/configs
          
       - name: Change Kernel Name and clean dirty
+        if: inputs.ksun
         uses: ./.github/actions/kernel-name
+        with:
+          bakasu_branch: ${{ inputs.bakasu_branch }}
 
       - name: remove protected exports
         uses: ./.github/actions/abi-export
@@ -197,6 +298,15 @@ jobs:
          ttl: ${{ inputs.ttl }}
          unicodefix: ${{ inputs.unicodefix }}
 
+      - name: Mark BakaSU DEV artifacts
+        if: inputs.ksun && inputs.bakasu_branch == 'dev'
+        run: echo "FILE_NAME=${FILE_NAME}-BakaSU-dev" >> $GITHUB_ENV
+
+      - name: Resolve final artifact name
+        id: artifact_name
+        shell: bash
+        run: echo "name=$FILE_NAME" >> "$GITHUB_OUTPUT"
+
       - name: configure LTO
         uses: ./.github/actions/lto
         
@@ -205,14 +315,45 @@ jobs:
         with:
          build_type: ${{ inputs.build_type }}
           
-      - name: Prepare AnyKernel3
+      - name: Download matching Original NoMount metamodule
+        if: inputs.nomount
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/.github/config/versions.env"
+          NOMOUNT_ZIP="$RUNNER_TEMP/$NOMOUNT_ZIP_NAME"
+          curl -fL --retry 3 --retry-delay 2 "$NOMOUNT_RELEASE_URL" -o "$NOMOUNT_ZIP"
+          echo "$NOMOUNT_RELEASE_SHA256  $NOMOUNT_ZIP" | sha256sum -c -
+          unzip -tq "$NOMOUNT_ZIP"
+          echo "NOMOUNT_ZIP=$NOMOUNT_ZIP" >> "$GITHUB_ENV"
+
+      - name: Upload Original NoMount metamodule
+        if: inputs.nomount
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ steps.artifact_name.outputs.name }}-NoMount-${{ env.NOMOUNT_VERSION }}-Metamodule
+          path: ${{ env.NOMOUNT_ZIP }}
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Prepare and validate AnyKernel3
         uses: ./.github/actions/ak3zip-prep
+        with:
+          bakasu: ${{ inputs.ksun }}
+          susfs: ${{ inputs.susfs }}
+          nomount: ${{ inputs.nomount }}
+          bbg: ${{ inputs.bbg }}
+          droidspaces: ${{ inputs.droidspace }}
+          ntsync: ${{ inputs.ntsync }}
+          bbrv3: ${{ inputs.bbrv3 }}
+          ipv6_nat: ${{ inputs.ipv6_nat }}
+          ttl: ${{ inputs.ttl }}
 
       - name: Upload AnyKernel3 Artifacts
         id: upload_ak3
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: ${{ env.FILE_NAME }}-AnyKernel3
+          name: ${{ steps.artifact_name.outputs.name }}-AnyKernel3
           path: |
             ./AnyKernel3/**
           compression-level: 9
@@ -247,98 +388,103 @@ jobs:
             done
           fi
 
-      - name: Generate Build Summary
-        if: ${{ always() }}
+      - name: Upload rejected patch diagnostics
+        if: ${{ always() && env.REJ_COUNT != '0' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ steps.artifact_name.outputs.name }}-Rejected-Patches
+          path: ./patch-rejects/**
+          if-no-files-found: error
+          compression-level: 6
+
+      - name: Fail build when any patch was rejected
+        if: ${{ always() && env.REJ_COUNT != '0' }}
+        shell: bash
         run: |
-          # Create build summary file for inclusion in Misc artifact
-          echo "# Kernel Build Summary" > build_summary.md
-          
-          # Add build variant header
-          echo "## ${{ env.FILE_NAME }}" >> build_summary.md
-          
-          # Add build info
-          echo "## Build Information" >> build_summary.md
-          echo "- **Android Version**: ${{ inputs.android_version }}" >> build_summary.md
-          echo "- **Kernel Version**: ${{ inputs.kernel_version }}.${{ inputs.sub_level }}" >> build_summary.md
-          echo "- **BBG**: Installed" >> build_summary.md
-          echo "" >> build_summary.md
+          echo "::error::One or more patches were rejected. See the Rejected-Patches artifact; refusing to report a clean build."
+          exit 1
 
-          # Get KernelSU-Next commit
-          if [ -d "$CONFIG/KernelSU-Next" ]; then
-            cd "$CONFIG/KernelSU-Next"
-            KSUN_COMMIT=$(git rev-parse HEAD)
-            KSUN_URL="https://github.com/WildKernels/KernelSU-Next/commit/$KSUN_COMMIT"
-            echo "- **KernelSU-Next**: [$KSUN_COMMIT]($KSUN_URL)" >> "$GITHUB_WORKSPACE/build_summary.md"
-            cd "$GITHUB_WORKSPACE"
-          else
-            echo "- **KernelSU-Next**: not present" >> build_summary.md
-          fi
-          
-          # Get Baseband-guard commit
-          if [ -d "$CONFIG/Baseband-guard" ]; then
-            cd "$CONFIG/Baseband-guard"
-            BBG_COMMIT=$(git rev-parse HEAD)
-            BBG_URL="https://github.com/vc-teahouse/Baseband-guard/commit/$BBG_COMMIT"
-            echo "- **Baseband-guard**: [$BBG_COMMIT]($BBG_URL)" >> "$GITHUB_WORKSPACE/build_summary.md"
-            cd "$GITHUB_WORKSPACE"
-          else
-            echo "- **Baseband-guard**: not present" >> build_summary.md
-          fi
-          
-          # Get SUSFS4KSU commit
-          if [ -d "$GITHUB_WORKSPACE/susfs4ksu" ]; then
-            cd "$GITHUB_WORKSPACE/susfs4ksu"
-            SUSFS_COMMIT=$(git rev-parse HEAD)
-            SUSFS_URL="https://gitlab.com/simonpunk/susfs4ksu/-/commit/$SUSFS_COMMIT"
-            echo "- **SUSFS4KSU (v2.1.0)**: [$SUSFS_COMMIT]($SUSFS_URL)" >> "$GITHUB_WORKSPACE/build_summary.md"
-            cd "$GITHUB_WORKSPACE"
-          else
-            echo "- **SUSFS4KSU (v2.1.0)**: not present" >> build_summary.md
-          fi
-          echo "" >> build_summary.md
-          
-          # Add artifact summary with presence verification
-          echo "## Build Artifacts" >> build_summary.md
-
-          # Verify AnyKernel3 contents - check if kernel Image was actually copied (indicates successful build)
-          if [ -d "AnyKernel3" ] && [ -f "AnyKernel3/Image" ]; then
-            AK3_STATUS="✅"
-          else
-            AK3_STATUS="❌"
-          fi
-          echo "- **AnyKernel3**: $AK3_STATUS ${{ env.FILE_NAME }}-AnyKernel3" >> build_summary.md
-
-          echo "### Misc (uploaded files)" >> build_summary.md
-          FILES_PRESENT=0
-          for f in "${{ env.FILE_NAME }}-Image" "${{ env.FILE_NAME }}-Image.gz" "${{ env.FILE_NAME }}-Image.lz4" "${{ env.FILE_NAME }}-boot.img" "${{ env.FILE_NAME }}-boot-gz.img" "${{ env.FILE_NAME }}-boot-lz4.img"; do
-            if [ -f "$f" ]; then FILES_PRESENT=$((FILES_PRESENT+1)); fi
-          done
-          if [ "$FILES_PRESENT" -gt 0 ]; then
-            MISC_STATUS="✅"
-          else
-            MISC_STATUS="❌"
-          fi
-          echo "- **Set**: $MISC_STATUS ${{ env.FILE_NAME }}-Misc" >> build_summary.md
-          if [ "$MISC_STATUS" = "✅" ]; then
-            echo "  Included:" >> build_summary.md
-            for f in "${{ env.FILE_NAME }}-Image" "${{ env.FILE_NAME }}-Image.gz" "${{ env.FILE_NAME }}-Image.lz4" "${{ env.FILE_NAME }}-boot.img" "${{ env.FILE_NAME }}-boot-gz.img" "${{ env.FILE_NAME }}-boot-lz4.img"; do
-              if [ -f "$f" ]; then
-                echo "  - $f" >> build_summary.md
-              fi
-            done
-          fi
-
-          echo "### Diagnostics" >> build_summary.md
-          echo "- **Rejected Patches**: ${{ env.FILE_NAME }}-Rejected-Patches" >> build_summary.md
-          if [ -f patch-rejects/index.txt ]; then
-            if [ -s patch-rejects/index.txt ]; then
-              echo "  Rejected files:" >> build_summary.md
-              while IFS= read -r line; do
-                echo "    - $line" >> build_summary.md
-              done < patch-rejects/index.txt
+      - name: Generate Build Summary and source manifest
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          BRANCH="${BRANCH:-unknown}"
+          ANDROID_VER="${ANDROID_VER:-unknown}"
+          KERNEL_VER="${KERNEL_VER:-unknown}"
+          BUILD_LTO="${BUILD_LTO:-unknown}"
+          CONFIG="${CONFIG:-}"
+          COMMON="${COMMON:-}"
+          ROOT="${ROOT:-$GITHUB_WORKSPACE}"
+          KERNEL_PATCHES="${KERNEL_PATCHES:-$GITHUB_WORKSPACE/kernel_patches}"
+          ANYKERNEL3="${ANYKERNEL3:-$GITHUB_WORKSPACE/AnyKernel3}"
+          {
+            echo "# Kernel Build Summary"
+            echo
+            echo "- Device: Samsung Galaxy S25 (SM-S931B)"
+            echo "- Source branch: $BRANCH"
+            echo "- Android family: $ANDROID_VER"
+            echo "- Kernel line: $KERNEL_VER"
+            echo "- BakaSU branch: ${{ inputs.bakasu_branch }}"
+            echo "- BakaSU enabled: ${{ inputs.ksun }}"
+            echo "- SUSFS enabled: ${{ inputs.susfs }}"
+            echo "- Original NoMount enabled: ${{ inputs.nomount }}"
+            echo "- BBG enabled: ${{ inputs.bbg }}"
+            echo "- LTO: $BUILD_LTO"
+            echo
+            echo "## Exact source revisions"
+            echo "- Samsung kernel: $(git -C "$CONFIG" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "- BakaSU: $(git -C "$COMMON/KernelSU" rev-parse HEAD 2>/dev/null || echo not-integrated)"
+            echo "- S25 KDP compatibility: $([[ -f "$COMMON/drivers/min_kdp.c" ]] && echo integrated || echo not-integrated)"
+            echo "- SUSFS: $(git -C "$ROOT/susfs4ksu" rev-parse HEAD 2>/dev/null || echo not-integrated)"
+            echo "- Kernel patches: $(git -C "$KERNEL_PATCHES" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "- AnyKernel3: $(git -C "$ANYKERNEL3" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "- BBG: $(git -C "$COMMON/Baseband-guard" rev-parse HEAD 2>/dev/null || echo not-integrated)"
+            echo "- Original NoMount: $(git -C "$COMMON/NoMount" rev-parse HEAD 2>/dev/null || echo not-integrated)"
+            echo
+            echo "## Output"
+            if [ -s "$ANYKERNEL3/Image" ]; then
+              echo "- AnyKernel3/Image: present ($(stat -c '%s bytes' "$ANYKERNEL3/Image"))"
+              echo "- SHA-256: $(sha256sum "$ANYKERNEL3/Image" | awk '{print $1}')"
             else
-              echo "  Rejected file list is empty." >> build_summary.md
+              echo "- AnyKernel3/Image: missing"
             fi
-          else
-            echo "  No rejected patches found." >> build_summary.md
-          fi
+            if [ -f patch-rejects/index.txt ] && [ -s patch-rejects/index.txt ]; then
+              echo "- Rejected patches: present (see diagnostic artifact)"
+            else
+              echo "- Rejected patches: none recorded"
+            fi
+          } > build_summary.md
+
+          {
+            echo "device=SM-S931B"
+            echo "firmware_target=OneUI8"
+            echo "android_family=$ANDROID_VER"
+            echo "kernel_line=$KERNEL_VER"
+            echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "bakasu_branch=${{ inputs.bakasu_branch }}"
+            echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "s25_min_kdp=$([[ -f "$COMMON/drivers/min_kdp.c" ]] && echo enabled || echo disabled)"
+            echo "susfs_branch=${SUSFS_BRANCH:-disabled}"
+            echo "susfs_commit=$(git -C "$ROOT/susfs4ksu" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "kernel_patches_commit=$(git -C "$KERNEL_PATCHES" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "anykernel3_commit=$(git -C "$ANYKERNEL3" rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "bbg_commit=$(git -C "$COMMON/Baseband-guard" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "nomount_commit=$(git -C "$COMMON/NoMount" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "lto=$BUILD_LTO"
+            if [ -s "$ANYKERNEL3/Image" ]; then
+              echo "image_sha256=$(sha256sum "$ANYKERNEL3/Image" | awk '{print $1}')"
+            fi
+          } > build-manifest.txt
+
+      - name: Upload build summary and manifest
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ steps.artifact_name.outputs.name }}-Build-Diagnostics
+          path: |
+            build_summary.md
+            build-manifest.txt
+            ${{ env.CONFIG }}/build.log
+          if-no-files-found: warn
+          compression-level: 6

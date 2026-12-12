@@ -1,29 +1,35 @@
-name: Add bbg
-description: add and enable bbg into the kernel
+name: Add Baseband Guard
+description: integrate the latest Baseband Guard revision
 
 runs:
   using: composite
   steps:
-   - name: add bbg into kernel
-     shell: bash
-     run: |
-      cd "$COMMON"
-      echo "Adding BBG..."
-      curl -LSs https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh | bash
-      
-   - name: enable bbg in defconfig
-     shell: bash
-     run: |
-      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BBG
+    - name: Fetch and integrate latest BBG
+      shell: bash
+      run: |
+        set -euo pipefail
+        source "$GITHUB_WORKSPACE/.github/config/versions.env"
+        BBG_DIR="$COMMON/Baseband-guard"
+        BBG_COMMIT="$(git ls-remote "$BBG_REPO" HEAD | awk 'NR==1 {print $1}')"
+        [[ "$BBG_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Could not resolve latest Baseband Guard revision."; exit 1; }
+        rm -rf "$BBG_DIR"
+        git init "$BBG_DIR"
+        git -C "$BBG_DIR" remote add origin "$BBG_REPO"
+        git -C "$BBG_DIR" fetch --depth=1 origin "$BBG_COMMIT"
+        git -C "$BBG_DIR" checkout --detach FETCH_HEAD
+        [[ "$(git -C "$BBG_DIR" rev-parse HEAD)" == "$BBG_COMMIT" ]]
 
-   - name: add bbg into kconfig
-     shell: bash
-     run: |
-       cd "$COMMON"
-       sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' security/Kconfig
+        SETUP_SCRIPT="$RUNNER_TEMP/bbg-setup.sh"
+        curl -fL --retry 3 --retry-delay 2 \
+          "https://raw.githubusercontent.com/vc-teahouse/Baseband-guard/$BBG_COMMIT/setup.sh" \
+          -o "$SETUP_SCRIPT"
+        cd "$COMMON"
+        bash "$SETUP_SCRIPT" "$BBG_COMMIT"
 
-   - name: if config_lsm is in defconfig, add bbg
-     shell: bash
-     run: |
-      cd "$GITHUB_WORKSPACE"
-      sed -i '/^CONFIG_LSM=/ s/"$/,baseband_guard"/' "$GKI_DEFCONFIG"
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_BBG
+        sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' "$COMMON/security/Kconfig"
+
+        if grep -q '^CONFIG_LSM=' "$GKI_DEFCONFIG"; then
+          sed -i '/^CONFIG_LSM=/ s/"$/,baseband_guard"/' "$GKI_DEFCONFIG"
+        fi
+        echo "BBG_COMMIT=$BBG_COMMIT" >> "$GITHUB_ENV"

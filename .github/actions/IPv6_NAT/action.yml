@@ -31,5 +31,5 @@ runs:
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_IP6_NF_NAT
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_IP6_NF_TARGET_MASQUERADE
 
-     cd "$COMMON"
-     patch -p1 < "$KERNEL_PATCHES/common/IPv6_NAT_FIX.patch"
+     # Do not rewrite config_data to report IP6_NF_NAT as disabled.
+     # Keep /proc/config.gz truthful about the feature actually built.

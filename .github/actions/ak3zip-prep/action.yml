@@ -1,153 +1,157 @@
-name: prepare ak3
-description: copy kernel image to ak3 folder
+name: prepare and validate AnyKernel3 package
+description: select the final S25 kernel image and verify embedded root/filesystem configs
+
+inputs:
+  bakasu:
+    description: BakaSU enabled
+    required: true
+  susfs:
+    description: SUSFS enabled
+    required: true
+  nomount:
+    description: Original NoMount enabled
+    required: true
+  bbg:
+    description: Baseband Guard enabled
+    required: true
+  droidspaces:
+    description: DroidSpaces enabled
+    required: true
+  ntsync:
+    description: NTSync enabled
+    required: true
+  bbrv3:
+    description: BBRv3 enabled
+    required: true
+  ipv6_nat:
+    description: IPSet and IPv6 NAT enabled
+    required: true
+  ttl:
+    description: TTL targets enabled
+    required: true
 
 runs:
- using: composite
- steps:
-     
-  - name: copy image to ak3 folder depending on branch
-    shell: bash
-    run: |
-     cd "$CONFIG"
-     # 1. Determine target file name based on branch structure
-     if [[ "$BRANCH" == SM-A055* || "$BRANCH" == SM-X926* || "$BRANCH" == "SM-A075M-Oneui7" ]]; then
-         target_name="Image.gz"
-     else
-         target_name="Image"
-     fi
-     
-     shopt -s globstar
-     shopt -s nocaseglob
+  using: composite
+  steps:
+    - name: Select final kernel image
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$CONFIG"
+        if [[ "$BRANCH" == SM-A055* || "$BRANCH" == SM-X926* || "$BRANCH" == "SM-A075M-Oneui7" ]]; then
+          target_name="Image.gz"
+        else
+          target_name="Image"
+        fi
 
-     KERNEL_IMAGE=""
-     priority_found=false
-     fallback_images=()
-     search_roots=("." "kernel_platform/out" "out")
+        KERNEL_IMAGE=""
+        # Bazel's S25 output is under kernel_platform/bazel-cache rather than
+        # kernel_platform/out. Search it explicitly first; find -L also follows
+        # Bazel's output-tree symlinks, which shell globbing can miss.
+        search_roots=("kernel_platform/bazel-cache" "kernel_platform/out" "out" ".")
 
-     # ==========================================
-     # PHASE 1: DIRECT BAZEL DEPENDENCY QUERY (SMART)
-     # ==========================================
-     for priority in "kbuild_mixed_tree" "dist" "kernel_aarch64" ".user" "_user" "boot"; do
-      for root in "${search_roots[@]}"; do
-       if [ -d "$root" ]; then
-            
-        # Place the wildcard * directly in the path syntax so Bash expands it natively
-         for file in "$root"/**/*"$priority"/"$target_name"; do
-           if [ -f "$file" ] && [[ "$file" != *".git"* ]]; then
-               KERNEL_IMAGE="$file"
-               priority_found=true
-               cp "$KERNEL_IMAGE" "$ANYKERNEL3/$target_name"
-               break 3 # Lock in and break out of all three loops immediately
-           fi
+        # Prefer packaged dist output, then the mixed-tree Image used by Kleaf.
+        for priority in "sun_perf_kbuild_mixed_tree" "kbuild_mixed_tree" "dist" "kernel_aarch64" ".user" "_user" "boot"; do
+          for root in "${search_roots[@]}"; do
+            [[ -d "$root" ]] || continue
+            file="$(find -L "$root" -type f -path "*/$priority/$target_name" \
+              -not -path '*/.git/*' -print -quit 2>/dev/null || true)"
+            if [[ -n "$file" && -s "$file" ]]; then
+              KERNEL_IMAGE="$file"
+              break 2
+            fi
+          done
+        done
+
+        # Bazel names the S25 mixed-tree output directory
+        # "sun_perf_kbuild_mixed_tree". Keep a suffix-compatible fallback
+        # for other Samsung Kleaf output directory variants.
+        if [[ -z "$KERNEL_IMAGE" ]]; then
+          for root in "${search_roots[@]}"; do
+            [[ -d "$root" ]] || continue
+            file="$(find -L "$root" -type f -path "*/${target_name}" \
+              -not -path '*/.git/*' -print 2>/dev/null | while IFS= read -r candidate; do
+                [[ -s "$candidate" ]] && { printf '%s\\n' "$candidate"; break; }
+              done)"
+            if [[ -n "$file" ]]; then
+              KERNEL_IMAGE="$file"
+              break
+            fi
           done
         fi
-       done
-      done
 
+        if [[ -z "$KERNEL_IMAGE" || ! -s "$KERNEL_IMAGE" ]]; then
+          echo "::error::No non-empty final $target_name found in Bazel cache or recognized kernel output directories."
+          find -L . -type f -name "$target_name" -not -path '*/.git/*' -print 2>/dev/null | head -n 50
+          exit 1
+        fi
 
-     # ==========================================
-     # PHASE 3: DEEP WORKSPACE FALLBACK DISCOVERY
-     # ==========================================
-     if [ "$priority_found" = false ]; then
-         echo "Priority folder target missing. Running complete disk scan..."
-         for root in "${search_roots[@]}"; do
-             if [ -d "$root" ]; then
-                 for file in "$root"/**/"$target_name"; do
-                     if [ -f "$file" ] && [[ "$file" != *".git"* ]]; then
-                         if [[ ! " ${fallback_images[*]} " =~ " ${file} " ]]; then
-                             fallback_images+=("$file")
-                         fi
-                    fi
-                 done
-             fi
-         done
-         
-         if [ ${#fallback_images[@]} -gt 0 ]; then
-             KERNEL_IMAGE="${fallback_images[0]}"
-         fi
-     fi
-     
-     shopt -u nocaseglob
-     
-     # ==========================================
-     # VALIDATION AND LOGGING OUTPUT
-     # ==========================================
-     if [ "$priority_found" = true ]; then
-         echo "========================================================"
-         echo "SUCCESS: Selected kernel binary path:"
-         echo "  -> $KERNEL_IMAGE"
-         echo "KERNEL_IMAGE=$KERNEL_IMAGE" >> $GITHUB_ENV
-         echo "========================================================"
-     else
-         echo "WARNING: Could not locate '$target_name' inside specified priority targets!"
-         
-         if [ ${#fallback_images[@]} -eq 0 ]; then
-             echo "ERROR: The file was not found ANYWHERE in the workspace. Compilation likely failed."
-             exit 1
-         else
-             echo "--------------------------------------------------------"
-             echo "DISCOVERY MODE: Found the following alternative locations:"
-             echo "--------------------------------------------------------"
-             for fallback in "${fallback_images[@]}"; do
-                 echo "  -> $fallback"
-             done
-             echo "--------------------------------------------------------"
-             echo "Action Required: Update your script matching rules using a parent folder named above."
-             exit 1
-         fi
-     fi
+        mkdir -p "$ANYKERNEL3"
+        cp "$KERNEL_IMAGE" "$ANYKERNEL3/$target_name"
+        test -s "$ANYKERNEL3/$target_name"
+        echo "KERNEL_IMAGE=$KERNEL_IMAGE" >> "$GITHUB_ENV"
+        echo "KERNEL_IMAGE_NAME=$target_name" >> "$GITHUB_ENV"
+        echo "Selected final kernel image: $KERNEL_IMAGE"
+        stat -c 'Image size: %s bytes' "$ANYKERNEL3/$target_name"
+        sha256sum "$ANYKERNEL3/$target_name"
 
-  - name: check IKCONFIG
-    shell: bash
-    run: |
-     "$COMMON/scripts/extract-ikconfig" "$CONFIG/$KERNEL_IMAGE" | grep -E 'CONFIG_UH|CONFIG_UH_RKP|CONFIG_UH_LKMAUTH|CONFIG_UH_LKM_BLOCK|CONFIG_RKP|CONFIG_RKP_CFP_JOPP|CONFIG_RKP_CFP_ROPP|CONFIG_RKP_CFP|CONFIG_SECURITY_DEFEX|CONFIG_PROCA|CONFIG_FIVE|CONFIG_KDP|CONFIG_KDP_NS|CONFIG_LTO|CONFIG_KNOX'
+    - name: Validate embedded kernel configuration
+      shell: bash
+      run: |
+        set -euo pipefail
+        CONFIG_DUMP="$RUNNER_TEMP/final-kernel.config"
+        "$COMMON/scripts/extract-ikconfig" "$ANYKERNEL3/$KERNEL_IMAGE_NAME" > "$CONFIG_DUMP"
+        test -s "$CONFIG_DUMP"
 
+        require_config() {
+          local symbol="$1"
+          if ! grep -qx "$symbol=y" "$CONFIG_DUMP"; then
+            echo "::error::Final kernel is missing required configuration: $symbol=y"
+            exit 1
+          fi
+        }
 
-     #if [[ $BRANCH == SM-S928B* || $BRANCH == SM-S931* || $BRANCH == SM-F741* ]]; then
-     # KERNEL_IMAGE=$(find kernel_platform/out -type f -path "*_kbuild_mixed_tree/Image" | head -n1)
-     # echo "$KERNEL_IMAGE"
-     # cp "$KERNEL_IMAGE" "$ANYKERNEL3/Image"
-     #elif [[ -f ./kernel_platform/bazel-bin/common/kernel_aarch64/Image ]]; then
-     #  cp ./kernel_platform/bazel-bin/common/kernel_aarch64/Image "$ANYKERNEL3/Image"
-     #elif [[ -f ./bazel-bin/kernel/kernel_aarch64/Image ]]; then
-     #cp ./bazel-bin/kernel/kernel_aarch64/Image "$ANYKERNEL3/Image"
-     #elif [[ "$BRANCH" == "SM-S928B-Oneui7" || "$BRANCH" == "SM-S928B-Oneui8-bit4" || "$BRANCH" == "SM-S928B-Oneui8-bit5" || "$BRANCH" == "SM-F741B-Oneui8" ]]; then
-     #  cp ./kernel_platform/sec/dist/Image "$ANYKERNEL3/Image"
-     #elif [[ "$BRANCH" == "SM-S928B-Oneui6.1" ]]; then
-     #  cp ./out/msm-pineapple-pineapple-gki/dist/Image "$ANYKERNEL3/Image"
-     #elif [[ "$BRANCH" == "SM-S938B-Oneui7" || "$BRANCH" == "SM-S931B-Oneui8" || "$BRANCH" == "SM-M556B-Oneui8" ]]; then
-     #  cp ./kernel_platform/gki/dist/Image "$ANYKERNEL3/Image"
-     #elif [[ "$BRANCH" == "SM-X916B" || "$BRANCH" == "SM-F946N-Oneui7" || "$BRANCH" == "SM-F946B-Oneui8" || "$BRANCH" == "SM-S916B-Oneui8" || "$BRANCH" == "SM-S918B-Oneui8" || $BRANCH == SM-S911B* || "$BRANCH" == "SM-X710-Oneui6.1.1" ]]; then
-     #  cp ./out/msm-kalama-kalama-gki/dist/Image "$ANYKERNEL3/Image"
-     #elif [[ $BRANCH == SM-A546* || "$BRANCH" == "SM-M146B-Oneui7-ADYJ2" || "$BRANCH" == "SM-S908B-Oneui8-bitK" || "$BRANCH" == "SM-X610-Oneui6.1.1-bit7" || "$BRANCH" == "SM-A166B-Oneui7" ]]; then
-     #  cp ./arch/arm64/boot/Image "$ANYKERNEL3/Image"
-     #elif [[ "$BRANCH" == "SM-A566B" ]]; then
-     #  cp ./kernel-6.6/out/arch/arm64/boot/Image "$ANYKERNEL3/Image"
-     #elif [[ $BRANCH == SM-S926B* ]]; then
-     #  #cp ./out/s5e9945_user/dist/Image "$ANYKERNEL3/Image"
-     #  KERNEL_IMAGE=$(find out -type f -name "Image" | head -n1)
-     #  echo "$KERNEL_IMAGE"
-     #  cp "$KERNEL_IMAGE" "$ANYKERNEL3/Image"
-     #elif [[ $BRANCH == SM-A556* ]]; then
-     #  #cp ./out/s5e8845_user/dist/Image "$ANYKERNEL3/Image"
-     #  KERNEL_IMAGE=$(find out -type f -name "Image" | head -n1)
-     #  echo "$KERNEL_IMAGE"
-     #  cp "$KERNEL_IMAGE" "$ANYKERNEL3/Image"
-     #elif [[ "$BRANCH" == "SM-S901E-Oneui8" || "$BRANCH" == "SM-X800-Oneui8" ]]; then
-     #  cp ./out/msm-waipio-waipio-gki/dist/Image "$ANYKERNEL3/Image"
-     #elif [[ $BRANCH == SM-A055* ]]; then
-     #  #cp ./out/target/product/a05m/obj/KLEAF_OBJ/dist/kernel_device_modules-6.6/mgk_64_k66_kernel_aarch64.user/Image.gz "$ANYKERNEL3/Image.gz"
-     #  KERNEL_IMAGE=$(find out -type f -name "Image.gz" | head -n1)
-     #  echo "$KERNEL_IMAGE"
-     #  cp "$KERNEL_IMAGE" "$ANYKERNEL3/Image.gz"
-     #elif [[ "$BRANCH" == "SM-A075M-Oneui7" ]]; then
-     #  cp ./out/target/product/a07/obj/KERNEL_OBJ/kernel-5.10/arch/arm64/boot/Image.gz "$ANYKERNEL3/Image.gz"
-     #elif [[ $BRANCH == SM-X926* ]]; then
-     #  #cp ./out/target/product/gts10u/obj/KLEAF_OBJ/dist/kernel_device_modules-6.1/mgk_64_k61_kernel_aarch64.user/Image.gz "$ANYKERNEL3/Image.gz"
-     #  KERNEL_IMAGE=$(find out -type f -name "Image.gz" | head -n1)
-     #  echo "$KERNEL_IMAGE"
-     #  cp "$KERNEL_IMAGE" "$ANYKERNEL3/Image.gz"
-     #else
-     #  echo "Error: Image file not found in any expected location"
-     #  exit 1
-     #fi
+        if [[ "${{ inputs.bakasu }}" == "true" ]]; then
+          require_config CONFIG_KSU
+        fi
+        if [[ "${{ inputs.susfs }}" == "true" ]]; then
+          require_config CONFIG_KSU_SUSFS
+        fi
+        if [[ "${{ inputs.bakasu }}" == "true" && "${{ inputs.susfs }}" != "true" ]]; then
+          require_config CONFIG_KSU_TRACEPOINT_HOOK
+        fi
+        if [[ "${{ inputs.nomount }}" == "true" ]]; then
+          require_config CONFIG_NOMOUNT
+        fi
+        if [[ "${{ inputs.bbg }}" == "true" ]]; then
+          require_config CONFIG_BBG
+          if ! grep -Eq '^CONFIG_LSM="[^"]*baseband_guard' "$CONFIG_DUMP"; then
+            echo "::error::BBG is selected but baseband_guard is absent from CONFIG_LSM."
+            exit 1
+          fi
+        fi
+        if [[ "${{ inputs.droidspaces }}" == "true" ]]; then
+          require_config CONFIG_SYSVIPC
+          require_config CONFIG_USER_NS
+        fi
+        if [[ "${{ inputs.ntsync }}" == "true" ]]; then
+          require_config CONFIG_NTSYNC
+        fi
+        if [[ "${{ inputs.bbrv3 }}" == "true" ]]; then
+          require_config CONFIG_TCP_CONG_BBR3
+        fi
+        if [[ "${{ inputs.ipv6_nat }}" == "true" ]]; then
+          require_config CONFIG_IP_SET
+          require_config CONFIG_IP6_NF_NAT
+        fi
+        if [[ "${{ inputs.ttl }}" == "true" ]]; then
+          require_config CONFIG_IP_NF_TARGET_TTL
+          require_config CONFIG_IP6_NF_TARGET_HL
+        fi
+        if [[ "${{ inputs.bakasu }}" == "true" ]]; then
+          require_config CONFIG_HZ_300
+          grep -qx 'CONFIG_HZ=300' "$CONFIG_DUMP" || { echo "::error::Final kernel does not use the requested 300 Hz timer."; exit 1; }
+        fi
+
+        echo "Final kernel configuration checks passed."
+        grep -E '^(CONFIG_KSU|CONFIG_KSU_SUSFS|CONFIG_NOMOUNT|CONFIG_BBG|CONFIG_NTSYNC)=' "$CONFIG_DUMP" || true

@@ -1,145 +1,122 @@
 name: build kernel
-description: each samsung kernel has its own way of building the kernel, they are sorted here.
+description: build the selected Samsung kernel and fail immediately on compiler errors
+
 inputs:
- ccache:
-  description: 'build with ccache'
-  required: true
- build_type:
-  description: 'make or bazel'
-  required: true
+  build_type:
+    description: Bazel or make
+    required: true
 
 runs:
- using: composite
- steps:
-  - name: start bazel build
-    if: inputs.build_type == 'Bazel'
-    shell: bash
-    run: |
-     set -e
-     set -x
-     cd "$CONFIG"
-     echo "Building the kernel..."
+  using: composite
+  steps:
+    - name: Start Bazel build
+      if: inputs.build_type == 'Bazel'
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+        set -x
+        cd "$CONFIG"
 
-     # 1. Initialize variables as empty (clears them out for "default")
-     BAZEL_LTO=""
-     SCRIPT_LTO=""
+        BAZEL_ARGS=()
+        BUILD_ENV=()
+        if [[ "$BUILD_LTO" == "thin" || "$BUILD_LTO" == "full" ]]; then
+          BAZEL_ARGS+=("--lto=$BUILD_LTO")
+          BUILD_ENV+=("LTO=$BUILD_LTO")
+        fi
 
-     # 2. Only populate if explicit modifications are requested
-     if [[ "$BUILD_LTO" == "thin" || "$BUILD_LTO" == "full" ]]; then
-       BAZEL_LTO="--lto=$BUILD_LTO"
-       SCRIPT_LTO="LTO=$BUILD_LTO"
-     fi
+        if [[ "$BRANCH" == SM-A055* || "$BRANCH" == SM-X926B* || "$BRANCH" == SM-A146P* ]]; then
+          test -f build_kernel.sh
+          chmod +x build_kernel.sh
+          sed -i '1a set -eo pipefail' build_kernel.sh
+          env "${BUILD_ENV[@]}" ./build_kernel.sh
+        elif [[ "$BRANCH" == SM-S926* ]]; then
+          tools/bazel build --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I "${BAZEL_ARGS[@]}" //projects/s5e9945:s5e9945_user
+        elif [[ "$BRANCH" == SM-A556* ]]; then
+          tools/bazel build --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I "${BAZEL_ARGS[@]}" //projects/s5e8845:s5e8845_user
+        elif [[ "$BRANCH" == SM-A566* ]]; then
+          ln -sfn "$PWD/kernel-6.6" common
+          tools/bazel build --config=stamp --config=mx8855_user //exynos/device/mx/mx8855:mx8855
+        elif [[ "$BRANCH" == SM-S938B* ]]; then
+          sed -i '/drivers\/net\/usb\/smsc75xx\.ko/d;/drivers\/net\/usb\/smsc95xx\.ko/d' kernel_platform/common/modules.bzl
+          test -f build_kernel_GKI.sh
+          chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
+          env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
+        elif [[ "$BRANCH" == "SM-S931B-Oneui8" ]]; then
+          test -f build_kernel_GKI.sh
+          chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
 
-     if [[ $BRANCH == SM-A055* || $BRANCH == SM-X926B* || $BRANCH == SM-A146P* ]]; then
-      chmod +x build_kernel.sh
-      env $SCRIPT_LTO ./build_kernel.sh || true
-     elif [[ $BRANCH == SM-S926* ]]; then
-       #tools/bazel run --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I //projects/s5e9945:s5e9945_user_dist
-       tools/bazel build --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I $BAZEL_LTO //projects/s5e9945:s5e9945_user
-      elif [[ $BRANCH == SM-A556* ]]; then
-       #tools/bazel run --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I //projects/s5e8845:s5e8845_user_dist
-       tools/bazel build --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I $BAZEL_LTO //projects/s5e8845:s5e8845_user
-     elif [[ $BRANCH == SM-A566* ]]; then
-       ln -s "$PWD/kernel-6.6" common
-       #tools/bazel run --config=stamp --config=mx8855_user //exynos/device/mx/mx8855:mx8855_dist
-       tools/bazel build --config=stamp --config=mx8855_user //exynos/device/mx/mx8855:mx8855
-     elif [[ $BRANCH == SM-S938B* ]]; then
-      sed -i '/drivers\/net\/usb\/smsc75xx\.ko/d;/drivers\/net\/usb\/smsc95xx\.ko/d' kernel_platform/common/modules.bzl
-      chmod +x build_kernel_GKI.sh
-      env $SCRIPT_LTO ./build_kernel_GKI.sh || true
-     elif [[ $KERNEL_VER == 6.* ]]; then
-      chmod +x build_kernel_GKI.sh
-      env $SCRIPT_LTO ./build_kernel_GKI.sh || true
-     elif [[ -d kernel_platform ]]; then
-      cd kernel_platform
-      tools/bazel build $BAZEL_LTO //common:kernel_aarch64
-     fi
-      
-  - name: start make build
-    if: inputs.build_type == 'make'
-    shell: bash
-    run: |
-     set -e
-     set -x
-     # 1. Initialize variables as empty (clears them out for "default")
-     SCRIPT_LTO=""
+          # Match WildKernels' Samsung flow: the wrapper can return non-zero
+          # for non-fatal KMI/output-copy diagnostics after Bazel has built
+          # the Image. Do not let that wrapper status block packaging.
+          # The AnyKernel3 preparation step is the authoritative gate: it
+          # must locate a non-empty Image, otherwise packaging still fails.
+          if ! env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh; then
+            echo "::warning::Samsung build wrapper returned non-zero; continuing to the S25 Image discovery/validation step, as in WildKernels Samsung."
+          fi
 
-     # 2. Only populate if explicit modifications are requested
-     if [[ "$BUILD_LTO" == "thin" || "$BUILD_LTO" == "full" ]]; then
-       SCRIPT_LTO="LTO=$BUILD_LTO"
-     fi
-     
-     cd "$CONFIG"
-     if [[ -f build_kernel_GKI.sh ]]; then
-      chmod +x build_kernel_GKI.sh
-      env $SCRIPT_LTO ./build_kernel_GKI.sh || true
-     elif [[ -f build_kernel.sh ]]; then
-      sudo apt update
-      sudo apt-get install -y libyaml-dev
-      chmod +x build_kernel.sh
-      env $SCRIPT_LTO ./build_kernel.sh || true
-     elif [[ $BRANCH == *LOS* ]]; then
-      CONFIGS=(${{ env.CONFIG_ARRAY }})
-      TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$PWD/toolchain/clang/host/linux-x86/aosp-clang/$CLANG_VER}"
-      OUT_DIR="${OUT_DIR:-$PWD/out}"
-      JOBS="${JOBS:-$(nproc)}"
-      export ARCH=arm64
-      export SUBARCH=arm64
-      export LLVM=1
-      export LLVM_IAS=1
-      export CLANG_TRIPLE=aarch64-linux-gnu
-      export CROSS_COMPILE=aarch64-linux-gnu
-      export PATH="$TOOLCHAIN_DIR/bin:$PATH"
-      export CC=clang
-      mkdir -p "$OUT_DIR"
-      sudo apt-get install -y libelf-dev libssl-dev bc bison flex dwarves
-      if [ "${#CONFIGS[@]}" -eq 1 ]; then
-       echo "Applying single config: ${CONFIGS[0]}"
-       make O="$OUT_DIR" ARCH=arm64 "${CONFIGS[0]}"
-      else
-       echo "Applying base config: ${CONFIGS[0]}"
-       make O="$OUT_DIR" ARCH=arm64 "${CONFIGS[0]}"
+          if [[ -f build.log ]] && grep -Eq 'KMI or sublevel mismatch|Unrecognized kernel release' build.log; then
+            echo "::warning::KMI mismatch diagnostic is non-fatal for S25 Image packaging; the diagnostic remains visible above."
+          fi
+        elif [[ "$KERNEL_VER" == 6.* ]]; then
+          test -f build_kernel_GKI.sh
+          chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
+          env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
+        elif [[ -d kernel_platform ]]; then
+          cd kernel_platform
+          tools/bazel build "${BAZEL_ARGS[@]}" //common:kernel_aarch64
+        else
+          echo "::error::No supported Bazel build entry point found for $BRANCH"
+          exit 1
+        fi
 
-       echo "Merging remaining configs: ${CONFIGS[*]:1}"
-       FRAGMENTS=()
+    - name: Start Make build
+      if: inputs.build_type == 'make'
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+        set -x
+        cd "$CONFIG"
 
-       for config in "${CONFIGS[@]:1}"; do
-          FRAGMENTS+=("arch/arm64/configs/$config")
-       done
+        BUILD_ENV=()
+        if [[ "$BUILD_LTO" == "thin" || "$BUILD_LTO" == "full" ]]; then
+          BUILD_ENV+=("LTO=$BUILD_LTO")
+        fi
 
-       "$PWD/scripts/kconfig/merge_config.sh" \
-          -O "$OUT_DIR" \
-          -m \
-          "$OUT_DIR/.config" \
-          "${FRAGMENTS[@]}"
-
-       make O="$OUT_DIR" ARCH=arm64 olddefconfig
-      fi
-      echo "Building Kernel"
-      make O="$OUT_DIR" ARCH=arm64 -j"$JOBS" Image
-     fi
-     
-     #if [[ $BRANCH == SM-S928B* || "$BRANCH" == "SM-S938B-Oneui7" || "$BRANCH" == "SM-S931B-Oneui8" || "$BRANCH" == "SM-F741B-Oneui8" || "$BRANCH" == "SM-X710-Oneui6.1.1" ]]; then
-       #cd kernel_platform
-       #tools/bazel build //common:kernel_aarch64
-       #chmod +x build_kernel_GKI.sh
-       #./build_kernel_GKI.sh || true
-     #elif [[ "$BRANCH" == "SM-X916B" || "$BRANCH" == "SM-F946N-Oneui7" || "$BRANCH" == "SM-S916B-Oneui8" || "$BRANCH" == "SM-S918B-Oneui8" || "$BRANCH" == "SM-F946B-Oneui8" || "$BRANCH" == "SM-S901E-Oneui8" || "$BRANCH" == "SM-X800-Oneui8" || $BRANCH == SM-S911B* || "$BRANCH" == "SM-M556B-Oneui8" ]]; then
-       #cd kernel_platform
-       #tools/bazel build //common:kernel_aarch64
-       #chmod +x build_kernel_GKI.sh
-       #./build_kernel_GKI.sh || true
-     #elif [[ $BRANCH == SM-A546* || "$BRANCH" == "SM-M146B-Oneui7-ADYJ2" || "$BRANCH" == "SM-S908B-Oneui8-bitK" || $BRANCH == SM-A055* || "$BRANCH" == "SM-X610-Oneui6.1.1-bit7" || "$BRANCH" == "SM-A166B-Oneui7" ]]; then
-       #sudo apt update
-       #sudo apt-get install -y libyaml-dev
-       #chmod +x build_kernel.sh
-       #./build_kernel.sh || true
-     #elif [[ "$BRANCH" == "SM-A566B" ]]; then
-       #chmod +x build_script.sh
-       #touch ./kernel-6.6/abi_symbollist.raw
-       #touch ./kernel-6.6/abi_symbollist
-       #./build_script.sh || true
-     #elif [[ "$BRANCH" == "SM-A075M-Oneui7" ]]; then
-       #chmod +x build_kernel.sh
-       #./build_kernel.sh
-     #fi
+        if [[ -f build_kernel_GKI.sh ]]; then
+          chmod +x build_kernel_GKI.sh
+          sed -i '1a set -eo pipefail' build_kernel_GKI.sh
+          env "${BUILD_ENV[@]}" ./build_kernel_GKI.sh
+        elif [[ -f build_kernel.sh ]]; then
+          sudo apt-get update
+          sudo apt-get install -y libyaml-dev
+          chmod +x build_kernel.sh
+          sed -i '1a set -eo pipefail' build_kernel.sh
+          env "${BUILD_ENV[@]}" ./build_kernel.sh
+        elif [[ "$BRANCH" == *LOS* ]]; then
+          read -r -a CONFIGS <<< "$CONFIG_ARRAY"
+          test "${#CONFIGS[@]}" -gt 0
+          TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$PWD/toolchain/clang/host/linux-x86/aosp-clang/$CLANG_VER}"
+          OUT_DIR="${OUT_DIR:-$PWD/out}"
+          JOBS="${JOBS:-$(nproc)}"
+          export ARCH=arm64 SUBARCH=arm64 LLVM=1 LLVM_IAS=1
+          export CLANG_TRIPLE=aarch64-linux-gnu CROSS_COMPILE=aarch64-linux-gnu
+          export PATH="$TOOLCHAIN_DIR/bin:$PATH" CC=clang
+          mkdir -p "$OUT_DIR"
+          sudo apt-get install -y libelf-dev libssl-dev bc bison flex dwarves
+          make O="$OUT_DIR" ARCH=arm64 "${CONFIGS[0]}"
+          if (( ${#CONFIGS[@]} > 1 )); then
+            FRAGMENTS=()
+            for config in "${CONFIGS[@]:1}"; do
+              FRAGMENTS+=("arch/arm64/configs/$config")
+            done
+            "$PWD/scripts/kconfig/merge_config.sh" -O "$OUT_DIR" -m "$OUT_DIR/.config" "${FRAGMENTS[@]}"
+            make O="$OUT_DIR" ARCH=arm64 olddefconfig
+          fi
+          make O="$OUT_DIR" ARCH=arm64 -j"$JOBS" Image
+        else
+          echo "::error::No supported Make build entry point found for $BRANCH"
+          exit 1
+        fi

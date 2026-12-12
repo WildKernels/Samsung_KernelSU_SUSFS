@@ -1,33 +1,57 @@
-name: Fix wifi and BT
-description: fix wifi and BT on samsung 6.6 devices
+name: Verify S25 Wi-Fi and Bluetooth KDP compatibility
+description: ensure the source-provided minimal KDP shim is built and exported for SM-S931B vendor modules
 
 runs:
- using: composite
- steps:
-  - name: fix wifi and BT for 6.6 samsung
-    shell: bash
-    run: |
-     cd "$COMMON"
-     patch -p1 < "$KERNEL_PATCHES/samsung/$BRANCH/kdp/add_min_kdp.patch"
-         
-     SYMBOL_LIST=android/abi_gki_aarch64_galaxy
-     echo "kdp_set_cred_non_rcu" >> $SYMBOL_LIST
-     echo "kdp_usecount_dec_and_test" >> $SYMBOL_LIST
-     echo "kdp_usecount_inc" >> $SYMBOL_LIST
+  using: composite
+  steps:
+    - name: Enable and validate the source-provided minimal KDP shim
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$COMMON"
 
-     if [[ "$BRANCH" == "SM-S931B-Oneui8" ]]; then
-       echo "snd_soc_find_dai" >> $SYMBOL_LIST
-       sed -i '
-       /"kernel_aarch64": {/,/},/ {
-       s/"kmi_symbol_list_strict_mode": True/"kmi_symbol_list_strict_mode": False/
-       s/"trim_nonlisted_kmi": True/"trim_nonlisted_kmi": False/
-       }
-       /"kernel_aarch64_16k": {/,/},/ {
-       s/"kmi_symbol_list_strict_mode": True/"kmi_symbol_list_strict_mode": False/
-       s/"trim_nonlisted_kmi": True/"trim_nonlisted_kmi": False/
-       }
-       ' BUILD.bazel
-     fi
+        KDP_SOURCE="drivers/min_kdp.c"
+        SYMBOL_LIST="android/abi_gki_aarch64_galaxy"
+        ABI_STG="android/abi_gki_aarch64.stg"
+        test -s "$KDP_SOURCE"
+        test -s "$SYMBOL_LIST"
+        test -s "$ABI_STG"
+        test -f BUILD.bazel
+        test -f drivers/Makefile
 
-     cp "$KERNEL_PATCHES/samsung/min_kdp/min_kdp.c" drivers/min_kdp.c
-     echo "obj-y += min_kdp.o" >> drivers/Makefile
+        # This Samsung source revision already carries min_kdp.c and its ABI
+        # symbol records. Do not apply the older add_min_kdp.patch: it would
+        # duplicate entries in abi_gki_aarch64.stg.
+        for symbol in kdp_set_cred_non_rcu kdp_usecount_dec_and_test kdp_usecount_inc snd_soc_find_dai; do
+          grep -q "$symbol" "$ABI_STG"
+          grep -qxF "$symbol" "$SYMBOL_LIST" || printf '%s\n' "$symbol" >> "$SYMBOL_LIST"
+        done
+
+        if ! grep -q '^obj-y[[:space:]]*+=[[:space:]]*min_kdp\.o$' drivers/Makefile; then
+          printf '\nobj-y += min_kdp.o\n' >> drivers/Makefile
+        fi
+
+        python3 - BUILD.bazel <<'PY'
+        from pathlib import Path
+        import sys
+
+        text = Path(sys.argv[1]).read_text()
+        for target in ('"kernel_aarch64": {', '"kernel_aarch64_16k": {'):
+            start = text.find(target)
+            if start < 0:
+                raise SystemExit(f"Missing expected Bazel target: {target}")
+            end = text.find("\n    },", start)
+            if end < 0:
+                raise SystemExit(f"Missing closing block for Bazel target: {target}")
+            block = text[start:end]
+            if '"kmi_symbol_list_strict_mode": False' not in block:
+                raise SystemExit(f"{target} must retain non-strict KMI symbol checking.")
+            if '"trim_nonlisted_kmi": False' not in block:
+                raise SystemExit(f"{target} must retain untrimmed additional KMI symbols.")
+        PY
+
+        grep -q '^obj-y[[:space:]]*+=[[:space:]]*min_kdp\.o$' drivers/Makefile
+        for symbol in kdp_set_cred_non_rcu kdp_usecount_dec_and_test kdp_usecount_inc snd_soc_find_dai; do
+          grep -qxF "$symbol" "$SYMBOL_LIST"
+        done
+        echo "S25 minimal KDP shim is already present and now included in the kernel build."
