@@ -197,6 +197,16 @@
         "A146PXXSKEZI2"
       ],
       "notes": "All listed A146P, A146U1, A146U, and A146W variants are mapped to this shared kernel source as confirmed by the user."
+    },
+    {
+      "model": "SM-A366B",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A366B-Oneui7",
+      "buildNumbers": [
+        "A366BXXU1AYB9",
+        "A366BXXU2AYE3"
+      ],
+      "notes": "Mapped from the SM-A366B-Oneui7 matrix row and the two user-provided build IDs."
     }
   ]
 }
