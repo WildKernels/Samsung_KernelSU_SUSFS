@@ -47,11 +47,8 @@ jobs:
           source "$GITHUB_WORKSPACE/.github/config/versions.env"
           [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]]
           [[ "$ANDROID_VER" == "android15" && "$KERNEL_VER" == "6.6" ]]
-          echo "CONFIG=$BRANCH"
-          echo "CONFIG=$BRANCH" >> "$GITHUB_ENV"
-
-      - name: Set build paths and defconfig
-        uses: ./.github/actions/env-variables
+          CONFIG="${BRANCH}-${ANDROID_VER}_${KERNEL_VER}"
+          echo "CONFIG=$CONFIG" >> "$GITHUB_ENV"
 
       - name: Free disk space
         uses: endersonmenezes/free-disk-space@7901478139cff6e9d44df5972fd8ab8fcade4db1
@@ -81,6 +78,9 @@ jobs:
 
       - name: Clone exact Samsung kernel branch
         uses: ./.github/actions/clone-kernel
+
+      - name: Set build paths and defconfig
+        uses: ./.github/actions/env-variables
 
       - name: Correct S25 build script metadata
         shell: bash
