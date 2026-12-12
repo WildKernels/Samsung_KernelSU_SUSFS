@@ -338,6 +338,27 @@ test('maps the A146P, U1, U, and W shared-source builds to the MediaTek matrix b
   ]);
 });
 
+test('maps SM-S928B One UI 8 source builds to its matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S928BXXS5CZB2');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S928B');
+  assert.equal(builds[0].sourceBranch, 'SM-S928B-Oneui8');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S928BXXU4CYI7',
+    'S928BXXS4CYJ1',
+    'S928BXXS4CYJ7',
+    'S928BXXS4CYK2',
+    'S928BXXS4CYK8',
+    'S928BXXS4CZA1',
+    'S928BXXS5CZB2',
+  ]);
+});
+
 test('maps the SM-A366B One UI 7 builds from source filenames to its matrix branch', async () => {
   const { readFile } = await import('node:fs/promises');
   const { fileURLToPath } = await import('node:url');

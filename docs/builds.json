@@ -242,6 +242,21 @@
         "S928USQS6EZK1"
       ],
       "notes": "Includes all S928B, S9280, S928N, S928U/U1, S928W, S928Q, SC52E, and SCG26 variants confirmed by the user to share this kernel source."
+    },
+    {
+      "model": "SM-S928B",
+      "oneUi": "One UI 8",
+      "sourceBranch": "SM-S928B-Oneui8",
+      "buildNumbers": [
+        "S928BXXU4CYI7",
+        "S928BXXS4CYJ1",
+        "S928BXXS4CYJ7",
+        "S928BXXS4CYK2",
+        "S928BXXS4CYK8",
+        "S928BXXS4CZA1",
+        "S928BXXS5CZB2"
+      ],
+      "notes": "Mapped to the SM-S928B-Oneui8 matrix source from the user-provided Samsung Android 16 source archive list."
     }
   ]
 }
