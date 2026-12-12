@@ -312,25 +312,88 @@ jobs:
               continue
             fi
 
-            # Verify the *resolved build output*, not only the source defconfig.
-            # These settings must survive Kleaf/Bazel configuration merging.
+            # Do not filter a kernel build tree by unrelated BakaSU/ZRAM
+            # tuning options. SunTuner's external modules need the exact S25
+            # kernel ABI/configuration, not a particular HZ or ZRAM setup.
+            # Keep the resolved .config and Module.symvers together and record
+            # config details for later compatibility checks.
             BUILT_CONFIG="$dir/.config"
-            config_ok=true
-            for expected in \
-              'CONFIG_HZ_300=y' \
-              'CONFIG_HZ=300' \
-              'CONFIG_CRYPTO_LZ4=y' \
-              'CONFIG_ZRAM_DEF_COMP_LZ4=y' \
-              'CONFIG_LRU_GEN=y' \
-              'CONFIG_LRU_GEN_ENABLED=y' \
-              'CONFIG_ZRAM=m'; do
-              if ! grep -qxF "$expected" "$BUILT_CONFIG"; then
-                echo "Skipping non-matching Module.symvers tree ($dir): missing $expected"
-                config_ok=false
-                break
-              fi
-            done
-            if [[ "$config_ok" != "true" ]]; then
+            if [[ ! -s "$BUILT_CONFIG" ]]; then
+              echo "Skipping candidate without a non-empty resolved .config: $dir"
+              continue
+            fi
+            if ! grep -q '^CONFIG_MODULES=y
+            index=$((index + 1))
+            dest="$OUT/kernel-build-trees/tree-$index"
+            mkdir -p "$dest"
+            cp -a "$dir/." "$dest/"
+            printf 'tree_%s_original_path=%s\n' "$index" "$dir" >> "$OUT/metadata/build-tree-index.txt"
+            printf 'tree_%s_module_symvers=%s\n' "$index" "$dest/Module.symvers" >> "$OUT/metadata/build-tree-index.txt"
+          done
+
+          if (( index == 0 )); then
+            echo "::error::Found Module.symvers, but no matching prepared output tree containing .config."
+            exit 1
+          fi
+
+          SCMI_HEADERS="$COMMON/drivers/firmware/arm_scmi"
+          test -s "$SCMI_HEADERS/protocols.h"
+          cp -a "$SCMI_HEADERS/." "$OUT/kernel-source/drivers/firmware/arm_scmi/"
+
+          cp "$GKI_DEFCONFIG" "$OUT/metadata/gki_defconfig"
+          if [[ -s "$COMMON/.config" ]]; then cp "$COMMON/.config" "$OUT/metadata/source-dot-config"; fi
+          {
+            echo "device=SM-S931B"
+            echo "platform=SM8750"
+            echo "firmware_target=OneUI8"
+            echo "android_family=$ANDROID_VER"
+            echo "kernel_line=$KERNEL_VER"
+            echo "kernel_release=$(make -s -C "$COMMON" kernelrelease 2>/dev/null || true)"
+            echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD)"
+            echo "kernel_patches_commit=$(git -C "$KERNEL_PATCHES" rev-parse HEAD)"
+            echo "susfs_branch=${SUSFS_BRANCH:-disabled}"
+            echo "susfs_commit=${SUSFS_COMMIT:-disabled}"
+            echo "bbg_commit=$(git -C "$COMMON/Baseband-guard" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "nomount_commit=$(git -C "$COMMON/NoMount" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "bakasu_branch=${{ inputs.bakasu_branch }}"
+            echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD)"
+            echo "bakasu_enabled=${{ inputs.ksun }}"
+            echo "susfs=${{ inputs.susfs }}"
+            echo "nomount=${{ inputs.nomount }}"
+            echo "bbg=${{ inputs.bbg }}"
+            echo "unicodefix=${{ inputs.unicodefix }}"
+            echo "droidspace=${{ inputs.droidspace }}"
+            echo "ntsync=${{ inputs.ntsync }}"
+            echo "bbrv3=${{ inputs.bbrv3 }}"
+            echo "ipv6_nat=${{ inputs.ipv6_nat }}"
+            echo "ttl=${{ inputs.ttl }}"
+            echo "optimization=${{ inputs.optimization }}"
+            echo "build_lto=$BUILD_LTO"
+          } > "$OUT/metadata/manifest.txt"
+
+          cp "$OUT/metadata/manifest.txt" "$GITHUB_STEP_SUMMARY"
+          echo "Prepared build trees collected: $index" >> "$GITHUB_STEP_SUMMARY"
+          du -sh "$OUT"
+
+      - name: Archive prepared Kbuild trees and SCMI headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -C "$RUNNER_TEMP/s25-module-build-inputs" -I 'zstd -T0 -3' -cf "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst" .
+          sha256sum "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst" > "$RUNNER_TEMP/S25-SM8750-Kbuild-Inputs.tar.zst.sha256"
+
+      - name: Upload S25 module build inputs
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: S25-SM8750-Kbuild-Inputs
+          path: |
+            ${{ runner.temp }}/S25-SM8750-Kbuild-Inputs.tar.zst
+            ${{ runner.temp }}/S25-SM8750-Kbuild-Inputs.tar.zst.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+ "$BUILT_CONFIG"; then
+              echo "Skipping candidate: CONFIG_MODULES is not enabled in $BUILT_CONFIG"
               continue
             fi
 
