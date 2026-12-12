@@ -169,6 +169,34 @@
         "A566BXXS6AYGH"
       ],
       "notes": "Catalogued to SM-A566B-Oneui7 per user direction; the listed Samsung Android 15 packages include A566B, A566B2, A566BE, A566E, and A5660 variants."
+    },
+    {
+      "model": "SM-A146P",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A146P-Oneui7-Mediatek",
+      "buildNumbers": [
+        "A146U1UEUJEZD1",
+        "A146PXXUHEZB1",
+        "A146PZHUFEZB1",
+        "A146PXXUHEZB3",
+        "A146U1UEUJEZC1",
+        "A146USQUHEZC1",
+        "A146WVLUFEZC1",
+        "A146U1UESKEZF1",
+        "A146PXXSIEZE1",
+        "A146PZHSGEZE1",
+        "A146PXXSIEZE2",
+        "A146USQSIEZE5",
+        "A146WVLSGEZE5",
+        "A146U1UESKEZE6",
+        "A146U1UESLEZH3",
+        "A146PXXSIEZF3",
+        "A146USQSJEZH3",
+        "A146WVLSHEZH3",
+        "A146U1UESLEZH5",
+        "A146PXXSKEZI2"
+      ],
+      "notes": "All listed A146P, A146U1, A146U, and A146W variants are mapped to this shared kernel source as confirmed by the user."
     }
   ]
 }

@@ -275,3 +275,37 @@ test('maps the supplied A566-series firmware and archive IDs to SM-A566B-Oneui7'
     'A566BXXS6AYGH',
   ]);
 });
+
+test('maps the A146P, U1, U, and W shared-source builds to the MediaTek matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'A146PXXSKEZI2');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-A146P');
+  assert.equal(builds[0].sourceBranch, 'SM-A146P-Oneui7-Mediatek');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'A146U1UEUJEZD1',
+    'A146PXXUHEZB1',
+    'A146PZHUFEZB1',
+    'A146PXXUHEZB3',
+    'A146U1UEUJEZC1',
+    'A146USQUHEZC1',
+    'A146WVLUFEZC1',
+    'A146U1UESKEZF1',
+    'A146PXXSIEZE1',
+    'A146PZHSGEZE1',
+    'A146PXXSIEZE2',
+    'A146USQSIEZE5',
+    'A146WVLSGEZE5',
+    'A146U1UESKEZE6',
+    'A146U1UESLEZH3',
+    'A146PXXSIEZF3',
+    'A146USQSJEZH3',
+    'A146WVLSHEZH3',
+    'A146U1UESLEZH5',
+    'A146PXXSKEZI2',
+  ]);
+});
