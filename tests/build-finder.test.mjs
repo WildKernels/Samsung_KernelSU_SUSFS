@@ -57,6 +57,7 @@ test('catalog contains the five supplied SM-S928B One UI 8.5 build numbers', asy
     'S928BXXS6DZF2',
     'S928BXXS6DZF3',
     'S928BXXS6DZG1',
+    'S928BXXS6DZH2',
   ]);
 });
 

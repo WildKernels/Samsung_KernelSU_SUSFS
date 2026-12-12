@@ -10,7 +10,8 @@
         "S928BXXS6DZE1",
         "S928BXXS6DZF2",
         "S928BXXS6DZF3",
-        "S928BXXS6DZG1"
+        "S928BXXS6DZG1",
+        "S928BXXS6DZH2"
       ],
       "notes": "Explicitly mapped to the SM-S928B One UI 8.5 kernel source. Do not infer this mapping from the model or One UI version alone."
     },
