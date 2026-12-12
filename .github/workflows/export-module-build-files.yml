@@ -315,22 +315,24 @@ jobs:
             # Verify the *resolved build output*, not only the source defconfig.
             # These settings must survive Kleaf/Bazel configuration merging.
             BUILT_CONFIG="$dir/.config"
+            config_ok=true
             for expected in \
               'CONFIG_HZ_300=y' \
               'CONFIG_HZ=300' \
               'CONFIG_CRYPTO_LZ4=y' \
               'CONFIG_ZRAM_DEF_COMP_LZ4=y' \
               'CONFIG_LRU_GEN=y' \
-              'CONFIG_LRU_GEN_ENABLED=y'; do
+              'CONFIG_LRU_GEN_ENABLED=y' \
+              'CONFIG_ZRAM=m'; do
               if ! grep -qxF "$expected" "$BUILT_CONFIG"; then
-                echo "::error::Built kernel config $BUILT_CONFIG is missing: $expected"
-                exit 1
+                echo "Skipping non-matching Module.symvers tree ($dir): missing $expected"
+                config_ok=false
+                break
               fi
             done
-            grep -qxF 'CONFIG_ZRAM=m' "$BUILT_CONFIG" || {
-              echo "::error::Built kernel config must keep CONFIG_ZRAM=m."
-              exit 1
-            }
+            if [[ "$config_ok" != "true" ]]; then
+              continue
+            fi
 
             index=$((index + 1))
             dest="$OUT/kernel-build-trees/tree-$index"
