@@ -273,6 +273,19 @@ jobs:
         with:
           build_type: Bazel
 
+      - name: Reject incomplete or rejected kernel patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t rejects < <(find "$CONFIG" -type f -name '*.rej' -not -path '*/.git/*' -print)
+          if (( ${#rejects[@]} )); then
+            printf 'Rejected patch files:\n'
+            printf '%s\n' "${rejects[@]}"
+            echo "::error::One or more kernel patches were rejected; refusing to export module build inputs."
+            exit 1
+          fi
+          echo "No rejected patch files found."
+
       - name: Collect external-module build inputs
         shell: bash
         run: |
@@ -298,6 +311,27 @@ jobs:
               echo "Skipping unprepared candidate without .config: $dir"
               continue
             fi
+
+            # Verify the *resolved build output*, not only the source defconfig.
+            # These settings must survive Kleaf/Bazel configuration merging.
+            BUILT_CONFIG="$dir/.config"
+            for expected in \
+              'CONFIG_HZ_300=y' \
+              'CONFIG_HZ=300' \
+              'CONFIG_CRYPTO_LZ4=y' \
+              'CONFIG_ZRAM_DEF_COMP_LZ4=y' \
+              'CONFIG_LRU_GEN=y' \
+              'CONFIG_LRU_GEN_ENABLED=y'; do
+              if ! grep -qxF "$expected" "$BUILT_CONFIG"; then
+                echo "::error::Built kernel config $BUILT_CONFIG is missing: $expected"
+                exit 1
+              fi
+            done
+            grep -qxF 'CONFIG_ZRAM=m' "$BUILT_CONFIG" || {
+              echo "::error::Built kernel config must keep CONFIG_ZRAM=m."
+              exit 1
+            }
+
             index=$((index + 1))
             dest="$OUT/kernel-build-trees/tree-$index"
             mkdir -p "$dest"
@@ -325,6 +359,11 @@ jobs:
             echo "kernel_line=$KERNEL_VER"
             echo "kernel_release=$(make -s -C "$COMMON" kernelrelease 2>/dev/null || true)"
             echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD)"
+            echo "kernel_patches_commit=$(git -C "$KERNEL_PATCHES" rev-parse HEAD)"
+            echo "susfs_branch=${SUSFS_BRANCH:-disabled}"
+            echo "susfs_commit=${SUSFS_COMMIT:-disabled}"
+            echo "bbg_commit=$(git -C "$COMMON/Baseband-guard" rev-parse HEAD 2>/dev/null || echo disabled)"
+            echo "nomount_commit=$(git -C "$COMMON/NoMount" rev-parse HEAD 2>/dev/null || echo disabled)"
             echo "bakasu_branch=${{ inputs.bakasu_branch }}"
             echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD)"
             echo "bakasu_enabled=${{ inputs.ksun }}"
