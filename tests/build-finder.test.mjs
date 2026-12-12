@@ -229,3 +229,49 @@ test('maps A055F IDs in the shared Android 15 source archive to the F matrix bra
     'A055FXXSIDZJ3',
   ]);
 });
+
+test('maps the supplied A566-series firmware and archive IDs to SM-A566B-Oneui7', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'A566BXXS6AYGH');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-A566B');
+  assert.equal(builds[0].sourceBranch, 'SM-A566B-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'A566BXXU1AYB7',
+    'A566EXXU1AYB7',
+    'A5660ZHU1AYB7',
+    'A566BXXS2AYD3',
+    'A5660ZHS2AYD3',
+    'A566EXXS2AYD3',
+    'A566EXXS2AYD4',
+    'A566BXXU3AYDK',
+    'A5660ZHU3AYDK',
+    'A566EXXU3AYDK',
+    'A566BXXU3AYE2',
+    'A5660ZHS4AYE3',
+    'A566BXXS4AYE5',
+    'A566EXXS4AYE5',
+    'A566BXXS4AYE6',
+    'A566EXXS4AYE6',
+    'A566BXXU4AYE7',
+    'A566BXXU4AYF2',
+    'A566BXXS5AYFA',
+    'A5660ZHS5AYFA',
+    'A566EXXS5AYFA',
+    'A566BXXS5AYFB',
+    'A566EXXS5AYFB',
+    'A566BXXS5AYFC',
+    'A566BXXS5AYFD',
+    'A566BXXS6AYGE',
+    'A5660ZHS6AYGE',
+    'A566EXXS6AYGE',
+    'A566BXXS6AYGF',
+    'A566EXXS6AYGF',
+    'A566BXXS6AYGG',
+    'A566BXXS6AYGH',
+  ]);
+});
