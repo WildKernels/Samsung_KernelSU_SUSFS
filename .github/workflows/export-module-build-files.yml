@@ -19,8 +19,58 @@ on:
         required: false
         type: string
         default: ""
+      ksun:
+        description: "Build with BakaSU (must match the installed kernel)"
+        required: true
+        type: boolean
+        default: true
       susfs:
-        description: "Enable SUSFS (match the installed kernel build)"
+        description: "Build with SUSFS inline hooks"
+        required: true
+        type: boolean
+        default: true
+      nomount:
+        description: "Integrate Original NoMount"
+        required: true
+        type: boolean
+        default: true
+      bbg:
+        description: "Baseband Guard"
+        required: true
+        type: boolean
+        default: true
+      unicodefix:
+        description: "Unicode path fix"
+        required: true
+        type: boolean
+        default: true
+      droidspace:
+        description: "DroidSpaces support"
+        required: true
+        type: boolean
+        default: true
+      ntsync:
+        description: "NTSync support"
+        required: true
+        type: boolean
+        default: true
+      bbrv3:
+        description: "BBRv3 networking support"
+        required: true
+        type: boolean
+        default: true
+      ipv6_nat:
+        description: "IPSet and IPv6 NAT"
+        required: true
+        type: boolean
+        default: true
+      optimization:
+        description: "Device-compatible kernel patch set"
+        required: true
+        type: boolean
+        default: true
+      ttl:
+        description: "TTL target support"
         required: true
         type: boolean
         default: true
@@ -122,6 +172,7 @@ jobs:
         uses: ./.github/actions/dependencies
 
       - name: Integrate BakaSU
+        if: inputs.ksun
         uses: ./.github/actions/ksun
         with:
           bakasu_branch: ${{ inputs.bakasu_branch }}
@@ -134,10 +185,51 @@ jobs:
       - name: Apply S25 KDP compatibility
         uses: ./.github/actions/6.6-fix
 
+      - name: Integrate Original NoMount
+        if: inputs.nomount
+        uses: ./.github/actions/nomount
+
+      - name: Integrate Baseband Guard
+        if: inputs.bbg
+        uses: ./.github/actions/bbg
+
+      - name: Integrate Unicode path fix
+        if: inputs.unicodefix
+        uses: ./.github/actions/unicode
+
+      - name: Integrate DroidSpaces
+        if: inputs.droidspace
+        uses: ./.github/actions/droidspaces
+
+      - name: Integrate NTSync
+        if: inputs.ntsync
+        uses: ./.github/actions/ntsync
+
+      - name: Integrate BBRv3
+        if: inputs.bbrv3
+        uses: ./.github/actions/bbrv3
+
+      - name: Integrate IPSet and IPv6 NAT
+        if: inputs.ipv6_nat
+        uses: ./.github/actions/IPv6_NAT
+
+      - name: Integrate TTL target
+        if: inputs.ttl
+        uses: ./.github/actions/TTL
+
+      - name: Apply device optimization patches
+        if: inputs.optimization
+        uses: ./.github/actions/optimization
+
+      - name: Apply device performance configuration
+        uses: ./.github/actions/performance-config
+
       - name: Apply BakaSU kernel configuration
+        if: inputs.ksun
         uses: ./.github/actions/configs
 
       - name: Set BakaSU kernel release suffix
+        if: inputs.ksun
         uses: ./.github/actions/kernel-name
         with:
           bakasu_branch: ${{ inputs.bakasu_branch }}
@@ -207,7 +299,17 @@ jobs:
             echo "kernel_source_commit=$(git -C "$CONFIG" rev-parse HEAD)"
             echo "bakasu_branch=${{ inputs.bakasu_branch }}"
             echo "bakasu_commit=$(git -C "$COMMON/KernelSU" rev-parse HEAD)"
+            echo "bakasu_enabled=${{ inputs.ksun }}"
             echo "susfs=${{ inputs.susfs }}"
+            echo "nomount=${{ inputs.nomount }}"
+            echo "bbg=${{ inputs.bbg }}"
+            echo "unicodefix=${{ inputs.unicodefix }}"
+            echo "droidspace=${{ inputs.droidspace }}"
+            echo "ntsync=${{ inputs.ntsync }}"
+            echo "bbrv3=${{ inputs.bbrv3 }}"
+            echo "ipv6_nat=${{ inputs.ipv6_nat }}"
+            echo "ttl=${{ inputs.ttl }}"
+            echo "optimization=${{ inputs.optimization }}"
             echo "build_lto=$BUILD_LTO"
           } > "$OUT/metadata/manifest.txt"
 
