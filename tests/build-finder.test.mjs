@@ -60,17 +60,44 @@ test('catalog contains the five supplied SM-S928B One UI 8.5 build numbers', asy
   ]);
 });
 
-test('maps the supplied SM-S938B build number to its matrix branch', async () => {
+test('maps all S928-family One UI 9 builds to the confirmed shared matrix branch', async () => {
   const { readFile } = await import('node:fs/promises');
   const { fileURLToPath } = await import('node:url');
   const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
   const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
-  const builds = findBuildEntries(actualCatalog, 'S938BXXUCDZIF');
+  const builds = findBuildEntries(actualCatalog, 'S928QOPU1EZK4');
 
   assert.equal(builds.length, 1);
-  assert.equal(builds[0].model, 'SM-S938B');
-  assert.equal(builds[0].sourceBranch, 'SM-S938B-Oneui9');
-  assert.deepEqual(builds[0].buildNumbers, ['S938BXXUCDZIF']);
+  assert.equal(builds[0].model, 'SM-S928B');
+  assert.equal(builds[0].sourceBranch, 'SM-S928B-Oneui9');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S928BXXUCDZIF',
+    'S928BXXU6EZIF',
+    'S9280ZHU6EZIF',
+    'S928NKSU6EZIF',
+    'S928U1UEU6EZIF',
+    'S928USQU6EZIF',
+    'S928WVLU6EZIF',
+    'SC52EOMU1EZIF',
+    'SCG26KDU1EZIF',
+    'S928QOPU1EZK2',
+    'S928BXXS6EZJ1',
+    'S9280ZHS6EZJ1',
+    'S928NKSS6EZJ1',
+    'S928U1UES6EZJ1',
+    'S928USQS6EZJ1',
+    'S928BXXU6EZJB',
+    'S928NKSU6EZJB',
+    'SC52EOMU1EZJC',
+    'S9280ZHU6EZJD',
+    'S928U1UEU6EZJD',
+    'S928USQU6EZJD',
+    'S928QOPU1EZK4',
+    'S928BXXS6EZK1',
+    'S9280ZHS6EZK1',
+    'S928NKSS6EZK1',
+    'S928USQS6EZK1',
+  ]);
 });
 
 test('maps all five SM-S938B One UI 8.5 build IDs to the matrix branch', async () => {

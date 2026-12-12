@@ -207,6 +207,40 @@
         "A366BXXU2AYE3"
       ],
       "notes": "Mapped from the SM-A366B-Oneui7 matrix row and the two user-provided build IDs."
+    },
+    {
+      "model": "SM-S928B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-S928B-Oneui9",
+      "buildNumbers": [
+        "S928BXXUCDZIF",
+        "S928BXXU6EZIF",
+        "S9280ZHU6EZIF",
+        "S928NKSU6EZIF",
+        "S928U1UEU6EZIF",
+        "S928USQU6EZIF",
+        "S928WVLU6EZIF",
+        "SC52EOMU1EZIF",
+        "SCG26KDU1EZIF",
+        "S928QOPU1EZK2",
+        "S928BXXS6EZJ1",
+        "S9280ZHS6EZJ1",
+        "S928NKSS6EZJ1",
+        "S928U1UES6EZJ1",
+        "S928USQS6EZJ1",
+        "S928BXXU6EZJB",
+        "S928NKSU6EZJB",
+        "SC52EOMU1EZJC",
+        "S9280ZHU6EZJD",
+        "S928U1UEU6EZJD",
+        "S928USQU6EZJD",
+        "S928QOPU1EZK4",
+        "S928BXXS6EZK1",
+        "S9280ZHS6EZK1",
+        "S928NKSS6EZK1",
+        "S928USQS6EZK1"
+      ],
+      "notes": "Includes all S928B, S9280, S928N, S928U/U1, S928W, S928Q, SC52E, and SCG26 variants confirmed by the user to share this kernel source."
     }
   ]
 }
