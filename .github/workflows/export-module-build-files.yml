@@ -97,6 +97,14 @@ jobs:
           source "$GITHUB_WORKSPACE/.github/config/versions.env"
           [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" ]]
           [[ "$ANDROID_VER" == "android15" && "$KERNEL_VER" == "6.6" ]]
+          if [[ "${{ inputs.susfs }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::SUSFS inline hooks require BakaSU."
+            exit 1
+          fi
+          if [[ "${{ inputs.nomount }}" == "true" && "${{ inputs.ksun }}" != "true" ]]; then
+            echo "::error::Original NoMount requires BakaSU."
+            exit 1
+          fi
           CONFIG="${BRANCH}-${ANDROID_VER}_${KERNEL_VER}"
           echo "CONFIG=$CONFIG" >> "$GITHUB_ENV"
 
@@ -188,6 +196,26 @@ jobs:
       - name: Integrate Original NoMount
         if: inputs.nomount
         uses: ./.github/actions/nomount
+
+      - name: Fix BakaSU DEV SUSFS supercall syntax
+        if: inputs.ksun && inputs.bakasu_branch == 'dev' && inputs.susfs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$COMMON/drivers/kernelsu/supercall/supercall.c" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          broken = "return ksu_handle_susfs_cmd(cmd, arg);\\n#endif\\n    return 0;"
+          fixed = "return ksu_handle_susfs_cmd(cmd, arg);\\n    }\\n#endif\\n    return 0;"
+          if fixed in source:
+              print("BakaSU DEV supercall block is already fixed.")
+          elif broken in source:
+              path.write_text(source.replace(broken, fixed, 1))
+          else:
+              raise SystemExit("Expected BakaSU DEV SUSFS block was not found; refusing unsafe modification.")
+          PY
 
       - name: Integrate Baseband Guard
         if: inputs.bbg
