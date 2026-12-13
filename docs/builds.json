@@ -296,6 +296,21 @@
         "A556BXXS9BYF3"
       ],
       "notes": "Only A556B-prefixed IDs from the mixed-variant source list are mapped here; the other variant IDs remain unmapped pending source confirmation."
+    },
+    {
+      "model": "SM-A556E",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A556E-Oneui7",
+      "buildNumbers": [
+        "A556EXXU7BYDB",
+        "A556EXXS8BYE1",
+        "A556EXXU8BYF3",
+        "A556EXXU8BYG2",
+        "A556EXXS9BYF3",
+        "A556EXXS9BYG1",
+        "A556EXXS9BYG3"
+      ],
+      "notes": "Mapped E-prefixed IDs from the shared source list to the separate SM-A556E-Oneui7 matrix row."
     }
   ]
 }

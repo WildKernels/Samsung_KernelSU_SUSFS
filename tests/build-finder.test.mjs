@@ -431,3 +431,24 @@ test('maps only A556B-prefixed builds to the SM-A556B One UI 7 matrix branch', a
     'A556BXXS9BYF3',
   ]);
 });
+
+test('maps A556E-prefixed builds to the SM-A556E One UI 7 matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'A556EXXS9BYG3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-A556E');
+  assert.equal(builds[0].sourceBranch, 'SM-A556E-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'A556EXXU7BYDB',
+    'A556EXXS8BYE1',
+    'A556EXXU8BYF3',
+    'A556EXXU8BYG2',
+    'A556EXXS9BYF3',
+    'A556EXXS9BYG1',
+    'A556EXXS9BYG3',
+  ]);
+});
