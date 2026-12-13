@@ -272,6 +272,19 @@
         "S928BXXS4BYH2"
       ],
       "notes": "Mapped to the SM-S928B-Oneui7 matrix source from the user-provided Samsung Android 15 source archive list."
+    },
+    {
+      "model": "SM-S928B",
+      "oneUi": "One UI 6.1",
+      "sourceBranch": "SM-S928B-Oneui6.1",
+      "buildNumbers": [
+        "S928BXXU4AXK4",
+        "S928BXXS4AXKA",
+        "S928BXXS4AYA1",
+        "S928BXXU4AYA5",
+        "S928BXXS4AYB6"
+      ],
+      "notes": "Mapped to the SM-S928B-Oneui6.1 matrix source from the user-provided Samsung Android 14 source archive list."
     }
   ]
 }
