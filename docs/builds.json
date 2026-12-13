@@ -327,6 +327,20 @@
         "S926NKSSJEZK1"
       ],
       "notes": "S926B and S926N build IDs mapped to their shared kernel source as confirmed by the user."
+    },
+    {
+      "model": "SM-S926B",
+      "oneUi": "One UI 8.5",
+      "sourceBranch": "SM-S926B-Oneui8.5",
+      "buildNumbers": [
+        "S926BXXUEDZDR",
+        "S926BXXSFDZE1",
+        "S926BXXSFDZF2",
+        "S926BXXSFDZF3",
+        "S926BXXSGDZG1",
+        "S926BXXSHDZH3"
+      ],
+      "notes": "Mapped to the SM-S926B-Oneui8.5 matrix source from the user-provided Samsung Android 16 source archive list."
     }
   ]
 }

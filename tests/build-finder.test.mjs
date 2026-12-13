@@ -474,3 +474,23 @@ test('maps shared S926B and S926N builds to SM-S926B-Oneui9', async () => {
     'S926NKSSJEZK1',
   ]);
 });
+
+test('maps SM-S926B One UI 8.5 build IDs to its matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S926BXXSHDZH3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S926B');
+  assert.equal(builds[0].sourceBranch, 'SM-S926B-Oneui8.5');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S926BXXUEDZDR',
+    'S926BXXSFDZE1',
+    'S926BXXSFDZF2',
+    'S926BXXSFDZF3',
+    'S926BXXSGDZG1',
+    'S926BXXSHDZH3',
+  ]);
+});
