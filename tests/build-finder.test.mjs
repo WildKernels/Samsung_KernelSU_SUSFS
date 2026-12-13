@@ -359,6 +359,27 @@ test('maps SM-S928B One UI 8 source builds to its matrix branch', async () => {
   ]);
 });
 
+test('maps SM-S928B One UI 7 source archive builds to its matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S928BXXS4BYH2');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S928B');
+  assert.equal(builds[0].sourceBranch, 'SM-S928B-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S928BXXU4BYCG',
+    'S928BXXU4BYD9',
+    'S928BXXS4BYE3',
+    'S928BXXU4BYE7',
+    'S928BXXS4BYEC',
+    'S928BXXS4BYG2',
+    'S928BXXS4BYH2',
+  ]);
+});
+
 test('maps the SM-A366B One UI 7 builds from source filenames to its matrix branch', async () => {
   const { readFile } = await import('node:fs/promises');
   const { fileURLToPath } = await import('node:url');
