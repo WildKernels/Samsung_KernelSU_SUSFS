@@ -171,8 +171,6 @@ jobs:
             build_type: "Bazel"
           - branch: "SM-S911B-Oneui8"
             build_type: "Bazel"
-          - branch: "SM-S911B-Oneui8"
-            build_type: "Bazel"
           - branch: "SM-S911B-Oneui7"
             build_type: "Bazel"
           - branch: "SM-S911B-Oneui6.1"
