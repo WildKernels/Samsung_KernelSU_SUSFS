@@ -452,3 +452,25 @@ test('maps A556E-prefixed builds to the SM-A556E One UI 7 matrix branch', async 
     'A556EXXS9BYG3',
   ]);
 });
+
+test('maps shared S926B and S926N builds to SM-S926B-Oneui9', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'S926NKSSJEZK1');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-S926B');
+  assert.equal(builds[0].sourceBranch, 'SM-S926B-Oneui9');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'S926BXXUHEZIF',
+    'S926NKSUHEZIF',
+    'S926BXXSIEZJ1',
+    'S926NKSSIEZJ1',
+    'S926BXXUIEZJB',
+    'S926NKSUIEZJB',
+    'S926BXXSJEZK1',
+    'S926NKSSJEZK1',
+  ]);
+});

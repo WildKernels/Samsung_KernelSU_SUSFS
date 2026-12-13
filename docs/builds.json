@@ -311,6 +311,22 @@
         "A556EXXS9BYG3"
       ],
       "notes": "Mapped E-prefixed IDs from the shared source list to the separate SM-A556E-Oneui7 matrix row."
+    },
+    {
+      "model": "SM-S926B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-S926B-Oneui9",
+      "buildNumbers": [
+        "S926BXXUHEZIF",
+        "S926NKSUHEZIF",
+        "S926BXXSIEZJ1",
+        "S926NKSSIEZJ1",
+        "S926BXXUIEZJB",
+        "S926NKSUIEZJB",
+        "S926BXXSJEZK1",
+        "S926NKSSJEZK1"
+      ],
+      "notes": "S926B and S926N build IDs mapped to their shared kernel source as confirmed by the user."
     }
   ]
 }
