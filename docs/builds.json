@@ -285,6 +285,17 @@
         "S928BXXS4AYB6"
       ],
       "notes": "Mapped to the SM-S928B-Oneui6.1 matrix source from the user-provided Samsung Android 14 source archive list."
+    },
+    {
+      "model": "SM-A556B",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A556B-Oneui7",
+      "buildNumbers": [
+        "A556BXXU7BYDB",
+        "A556BXXS8BYE1",
+        "A556BXXS9BYF3"
+      ],
+      "notes": "Only A556B-prefixed IDs from the mixed-variant source list are mapped here; the other variant IDs remain unmapped pending source confirmation."
     }
   ]
 }

@@ -414,3 +414,20 @@ test('maps SM-S928B One UI 6.1 source archive builds to its matrix branch', asyn
     'S928BXXS4AYB6',
   ]);
 });
+
+test('maps only A556B-prefixed builds to the SM-A556B One UI 7 matrix branch', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const catalogPath = fileURLToPath(new URL('../docs/builds.json', import.meta.url));
+  const actualCatalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  const builds = findBuildEntries(actualCatalog, 'A556BXXS9BYF3');
+
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].model, 'SM-A556B');
+  assert.equal(builds[0].sourceBranch, 'SM-A556B-Oneui7');
+  assert.deepEqual(builds[0].buildNumbers, [
+    'A556BXXU7BYDB',
+    'A556BXXS8BYE1',
+    'A556BXXS9BYF3',
+  ]);
+});
