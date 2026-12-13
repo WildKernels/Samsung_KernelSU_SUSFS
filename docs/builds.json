@@ -341,6 +341,23 @@
         "S926BXXSHDZH3"
       ],
       "notes": "Mapped to the SM-S926B-Oneui8.5 matrix source from the user-provided Samsung Android 16 source archive list."
+    },
+    {
+      "model": "SM-S926B",
+      "oneUi": "One UI 8",
+      "sourceBranch": "SM-S926B-Oneui8",
+      "buildNumbers": [
+        "S926BXXU9CYI5",
+        "S926BXXSACYJ1",
+        "S926BXXSACYJ7",
+        "S926BXXSBCYK2",
+        "S926BXXSBCYK8",
+        "S926BXXSCCZA1",
+        "S926BXXSDCZB2",
+        "S926BXXUDCZC2",
+        "S926BXXSECZD1"
+      ],
+      "notes": "Mapped to the SM-S926B-Oneui8 matrix source from the user-provided Samsung Android 16 source archive list."
     }
   ]
 }
