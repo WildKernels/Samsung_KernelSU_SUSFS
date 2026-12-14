@@ -41,7 +41,7 @@ on:
       ipv6_nat:
         required: true
         type: string
-      securities:
+      bore:
        required: true
        type: string
       optimization:
@@ -229,7 +229,7 @@ jobs:
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
-      securities: ${{ inputs.securities }}
+      bore: ${{ inputs.bore }}
       optimization: ${{ inputs.optimization }}
       ttl: ${{ inputs.ttl }}
       lto: ${{ inputs.lto }}
