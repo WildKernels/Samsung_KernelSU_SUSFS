@@ -12,7 +12,6 @@ runs:
   using: 'composite'
   steps:
     - name: clone BORE repo
-      id: pick
       shell: bash
       run: |
        git clone https://github.com/firelzrd/bore-scheduler.git
@@ -21,7 +20,6 @@ runs:
        echo "BORE=$BORE" >> $GITHUB_ENV
       
     - name: apply BORE patches
-      id: pick
       shell: bash
       run: |
         cd "$COMMON"
@@ -38,7 +36,6 @@ runs:
         fi
 
     - name: apply BORE configs to defconfig
-      id: pick
       shell: bash
       run: |
         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_SCHED_BORE
