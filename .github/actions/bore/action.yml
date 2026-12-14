@@ -1,0 +1,52 @@
+name: 'Apply BORE Scheduler'
+description: 'Download and apply the BORE scheduler patch with kABI/KMI preservation'
+
+inputs:
+  kernel_version:
+    description: 'Kernel version (e.g. 5.10, 6.1)'
+    required: false
+    type: string
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - name: clone BORE repo
+      id: pick
+      shell: bash
+      run: |
+       git clone https://github.com/firelzrd/bore-scheduler.git
+
+       BORE="$ROOT/bore-scheduler"
+       echo "BORE=$BORE" >> $GITHUB_ENV
+      
+    - name: apply BORE patches
+      id: pick
+      shell: bash
+      run: |
+        cd "$COMMON"
+        if [[ $KERNEL_VER == 5.10 ]]; then
+         patch -p1 < ".github/actions/bore/patches/0001-linux5.15.y-bore5.1.0.patch"
+        elif [[ $KERNEL_VER == 5.15 ]]; then
+         patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch"
+         patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0002-constgran-vanilla-max.patch"
+        elif [[ $KERNEL_VER == 6.1 ]]; then
+         patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0001-linux6.1.y-bore5.1.0.patch"
+         patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0002-constgran-vanilla-max.patch"
+        elif [[ $KERNEL_VER == 6.6 ]]; then
+          patch -p1 < ".github/actions/bore/patches/0001-linux6.6.67-bore-5.9.6.patch"
+        fi
+
+    - name: apply BORE configs to defconfig
+      id: pick
+      shell: bash
+      run: |
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_SCHED_BORE
+
+        cd "$COMMON"
+        if grep -q "CONFIG_MIN_BASE_SLICE_NS" "$COMMON/init/Kconfig" 2>/dev/null || grep -q "MIN_BASE_SLICE_NS" "$COMMON/kernel/sched/fair.c" 2>/dev/null; then
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-val CONFIG_MIN_BASE_SLICE_NS 2000000 || true
+        fi
+
+        echo "CONFIG_SCHED_BORE enabled in $GKI_DEFCONFIG"
+      
