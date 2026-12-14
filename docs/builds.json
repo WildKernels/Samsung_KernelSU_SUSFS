@@ -1786,6 +1786,49 @@
         "A155MUBS6BYE2"
       ],
       "notes": "Mapped to the SM-A155M-Oneui6.1 matrix source from the user-provided Samsung Android 14 source archive list."
+    },
+    {
+      "model": "SM-X716B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-X716B-Oneui9",
+      "buildNumbers": [
+		"X710XXU6FZK2",
+		"X716BXXU6FZK2",
+		"X716NKOU6FZK2",
+		"X710XXS6FZL2",
+		"X716NKOS6FZL2"
+      ],
+      "notes": "Mapped to the SM-X716B-Oneui9 matrix source from the user-provided Samsung Android 17 source archive list."
+    },
+    {
+      "model": "SM-A057M",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A057M-Oneui7-DZF1",
+      "buildNumbers": [
+		"A057FXXUCDZB1",
+		"A057MUBUDDZB1",
+		"A057FXXSDDZB3",
+		"A057MUBSEDZB3",
+		"A057GXXUADZB6",
+		"A057FXXSEDZE2",
+		"A057GXXSBDZE1",
+		"A057MUBSFDZE2",
+		"A057FXXSEDZF1"
+      ],
+      "notes": "Mapped to the SM-A057M-Oneui7-DZF1 matrix source from the user-provided Samsung Android 15 source archive list."
+    },
+    {
+      "model": "SM-A057M",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A057M-Oneui7-DZH1",
+      "buildNumbers": [
+		"A057FXXUFDZH2",
+		"A057MUBUGDZH1",
+		"A057GXXUCDZH2",
+		"A057FXXSGDZK2",
+		"A057GXXSDDZK3"
+      ],
+      "notes": "Mapped to the SM-A057M-Oneui7-DZH1 matrix source from the user-provided Samsung Android 15 source archive list."
     }
   ]
 }
