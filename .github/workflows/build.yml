@@ -43,7 +43,7 @@ on:
       bbrv3:
         required: true
         type: string
-      securities:
+      bore:
        required: true
        type: string
       ipv6_nat:
@@ -195,6 +195,10 @@ jobs:
         if: inputs.ttl == 'true'
         uses: ./.github/actions/TTL
 
+      - name: Add BORE scheduler
+        if: inputs.bore == 'true'
+        uses: ./.github/actions/bore
+        
       - name: add optimization patches
         if: inputs.optimization == 'true' && !startsWith(env.BRANCH, 'SM-S711')
         uses: ./.github/actions/optimization
@@ -206,8 +210,6 @@ jobs:
       - name: Set Kernel Configuration Variables
         if: inputs.root_flavor != 'none'
         uses: ./.github/actions/configs
-        with:
-         securities: ${{ inputs.securities }}
          
       - name: Change Kernel Name and clean dirty
         uses: ./.github/actions/kernel-name
