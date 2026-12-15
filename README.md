@@ -6,6 +6,7 @@
 [![Third-Party Notices](https://img.shields.io/badge/notices-THIRD__PARTY_NOTICES-lightgrey.svg)](https://github.com/WildKernels/GKI_KernelSU_SUSFS/blob/main/THIRD_PARTY_NOTICES.md)
 [![KernelSU](https://img.shields.io/badge/KernelSU-Supported-green)](https://kernelsu.org/)
 [![SUSFS](https://img.shields.io/badge/SUSFS-Integrated-orange)](https://gitlab.com/simonpunk/susfs4ksu)
+[![Kernel Finder](https://img.shields.io/badge/Kernel-Finder-orange?logo=android&logoColor=white)](https://wildkernels.dev/Samsung_KernelSU_SUSFS)
 
 </div>
 
@@ -39,6 +40,17 @@ Samsung kernels built on Samsung's open sources from [opensource.samsung.com/mai
 ## Installation
 
 See **[Installation Guide](https://github.com/WildKernels/GKI_KernelSU_SUSFS/blob/main/docs/installation.md)**.
+
+---
+
+## 🔎 Find Your Kernel
+
+Not sure which kernel to download? Use the **[Wild Kernels Compatibility Checker](https://wildkernels.dev/Samsung_KernelSU_SUSFS)** to find the correct kernel for your Samsung device.
+
+Simply enter your device's software build number, and the checker will identify the compatible kernel and provide a download link.
+
+> [!TIP]
+> Make sure the selected kernel matches your device model and One UI version before flashing.
 
 ---
 
