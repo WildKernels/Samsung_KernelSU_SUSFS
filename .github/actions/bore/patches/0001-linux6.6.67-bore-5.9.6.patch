@@ -181,11 +181,12 @@ diff --git a/kernel/sched/Makefile b/kernel/sched/Makefile
 index 976092b7..293aad67 100644
 --- a/kernel/sched/Makefile
 +++ b/kernel/sched/Makefile
-@@ -32,3 +32,4 @@ obj-y += core.o
+@@ -32,4 +32,5 @@ obj-y += core.o
  obj-y += fair.o
  obj-y += build_policy.o
  obj-y += build_utility.o
 +obj-y += bore.o
+ obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
 diff --git a/kernel/sched/bore.c b/kernel/sched/bore.c
 new file mode 100644
 index 00000000..b63dc175
@@ -1050,13 +1051,6 @@ index d48c6a29..75acf2f6 100644
  
  #ifdef CONFIG_SCHED_DEBUG
  extern int sysctl_resched_latency_warn_ms;
-diff --git a/localversion b/localversion
-new file mode 100644
-index 00000000..17bfa4bc
---- /dev/null
-+++ b/localversion
-@@ -0,0 +1 @@
-+-bore
 diff --git a/scripts/setlocalversion b/scripts/setlocalversion
 index 5818465a..584b0d12 100755
 --- a/scripts/setlocalversion
