@@ -24,7 +24,7 @@ runs:
       run: |
         cd "$COMMON"
         if [[ $KERNEL_VER == 5.10 ]]; then
-          patch -p1 < "$BORE/patches/legacy/linux-5.10-bore/0001-linux5.10.y-bore5.1.0.patch"
+          patch -p1 < "${{ github.action_path }}/patches/0001-linux5.15.y-bore5.1.0.patch"
         elif [[ $KERNEL_VER == 5.15 ]]; then
          patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch"
          patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0002-constgran-vanilla-max.patch"
