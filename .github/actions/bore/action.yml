@@ -24,15 +24,19 @@ runs:
       run: |
         cd "$COMMON"
         if [[ $KERNEL_VER == 5.10 ]]; then
-         patch -p1 < "${{ github.action_path }}/patches/0001-linux5.15.y-bore5.1.0.patch" || true
+         if patch -p1 --dry-drun < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch"; then
+          patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch"
+         else
+          patch -p1 < "${{ github.action_path }}/patches/0001-linux5.15.y-bore5.1.0.patch"
+         fi
         elif [[ $KERNEL_VER == 5.15 ]]; then
-         patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch" || true
+         patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch"
          patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0002-constgran-vanilla-max.patch"
         elif [[ $KERNEL_VER == 6.1 ]]; then
-         patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0001-linux6.1.y-bore5.1.0.patch" || true
+         patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0001-linux6.1.y-bore5.1.0.patch"
          patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0002-constgran-vanilla-max.patch"
         elif [[ $KERNEL_VER == 6.6 ]]; then
-          patch -p1 < "${{ github.action_path }}/patches/0001-linux6.6.67-bore-5.9.6.patch" || true
+          patch -p1 < "${{ github.action_path }}/patches/0001-linux6.6.67-bore-5.9.6.patch"
         fi
 
     - name: apply BORE configs to defconfig
