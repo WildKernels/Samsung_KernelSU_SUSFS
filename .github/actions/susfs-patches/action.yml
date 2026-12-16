@@ -19,6 +19,17 @@ runs:
       git config --global user.email "41898282+github-actions[bot]@://github.com"
       
       cd susfs4ksu
+      if [[ "$ANDROID_VER-$KERNEL_VER" == "android12-5.10" ]]; then
+        COMMIT="$SUSFS_510_COMMIT"
+      elif [[ "$ANDROID_VER-$KERNEL_VER" == "android13-5.15" ]]; then
+        COMMIT="$SUSFS_515_COMMIT"
+      elif [[ "$ANDROID_VER-$KERNEL_VER" == "android14-6.1" ]]; then
+        COMMIT="$SUSFS_61_COMMIT"
+      elif [[ "$ANDROID_VER-$KERNEL_VER" == "android15-6.6" ]]; then
+        COMMIT="$SUSFS_66_COMMIT"
+      fi
+      git checkout "$COMMIT"
+      
       # pershoot's gki-android14-6.1-dev commits are KernelSU-Next (dev-susfs)
       # only; other flavors take the simonpunk checkout as-is.
       if [ "${{ inputs.flavor }}" = "next" ]; then
@@ -41,17 +52,7 @@ runs:
        fi
       fi
       
-      #cd susfs4ksu
-      #if [[ "$ANDROID_VER-$KERNEL_VER" == "android12-5.10" ]]; then
-        #COMMIT=ce2c2b2dea28c89d33f61af898cc18a93bf65ae9
-      #elif [[ "$ANDROID_VER-$KERNEL_VER" == "android13-5.15" ]]; then
-       # COMMIT=529919fbc9f8aee6ee70eb3a8890ef33af0a109c
-      #elif [[ "$ANDROID_VER-$KERNEL_VER" == "android14-6.1" ]]; then
-        #COMMIT=d1327b62e0854603cfc26e2226e0a993ec9b0656
-      #elif [[ "$ANDROID_VER-$KERNEL_VER" == "android15-6.6" ]]; then
-        #COMMIT=676d202ed2cc322a2f90bcb2b56bc4f6a864acb8
-      #fi
-      #git checkout "$COMMIT"
+      
 
       SUSFS4KSU="$ROOT/susfs4ksu"
       echo "SUSFS4KSU=$SUSFS4KSU" >> $GITHUB_ENV
