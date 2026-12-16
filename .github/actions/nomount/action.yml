@@ -8,7 +8,10 @@ runs:
      shell: bash
      run: |
       cd "$COMMON"
-      curl https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh | bash -
+      #curl https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh | bash -
+      git clone https://github.com/maxsteeel/nomount.git
+      git -C nomount checkout -q "$NOMOUNT_COMMIT"
+      sh nomount/kernel/setup.sh "$NOMOUNT_COMMIT"
 
    - name: add to defconfig
      shell: bash
