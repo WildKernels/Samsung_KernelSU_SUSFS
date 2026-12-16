@@ -9,7 +9,10 @@ runs:
      run: |
       cd "$COMMON"
       echo "Adding BBG..."
-      curl -LSs https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh | bash
+      #curl -LSs https://github.com/vc-teahouse/Baseband-guard/raw/main/setup.sh | bash
+      git clone https://github.com/vc-teahouse/Baseband-guard.git
+      git -C Baseband-guard checkout -q $BBG_COMMIT
+      sh Baseband-guard/setup.sh $BBG_COMMIT
       
    - name: enable bbg in defconfig
      shell: bash
