@@ -32,10 +32,10 @@ runs:
          patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0001-linux6.1.y-bore5.1.0.patch"
          patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0002-constgran-vanilla-max.patch"
         elif [[ $KERNEL_VER == 6.6 ]]; then
-          if patch -p1 --dry-run < "${{ github.action_path }}/patches/0001-linux6.6.67-bore-5.3.0.patch"; then
-           patch -p1 < "${{ github.action_path }}/patches/0001-linux6.6.67-bore-5.3.0.patch"
+          if patch -p1 --dry-run < "${{ github.action_path }}/patches/0001-linux6.6y-bore-5.3.0.patch"; then
+           patch -p1 < "${{ github.action_path }}/patches/0001-linux6.6y-bore-5.3.0.patch"
           else
-           patch -p1 < "${{ github.action_path }}/patches/0002-linux6.6.67-bore-5.3.0.patch"
+           patch -p1 < "${{ github.action_path }}/patches/0002-linux6.6y-bore-5.3.0.patch"
           fi
         fi
 
