@@ -108,6 +108,18 @@ jobs:
           BUILD_LTO="default" && echo "BUILD_LTO=$BUILD_LTO" >> $GITHUB_ENV
          fi
         
+      - name: Store commits as env variable
+        run: |
+         SUSFS_510_COMMIT=${{ inputs.susfs_510_commit }} && echo "SUSFS_510_COMMIT=$SUSFS_510_COMMIT" >> $GITHUB_ENV
+         SUSFS_515_COMMIT=${{ inputs.susfs_515_commit }} && echo "SUSFS_515_COMMIT=$SUSFS_515_COMMIT" >> $GITHUB_ENV
+         SUSFS_61_COMMIT=${{ inputs.susfs_61_commit }} && echo "SUSFS_61_COMMIT=$SUSFS_61_COMMIT" >> $GITHUB_ENV
+         SUSFS_66_COMMIT=${{ inputs.susfs_66_commit }} && echo "SUSFS_66_COMMIT=$SUSFS_66_COMMIT" >> $GITHUB_ENV
+         ROOT_COMMIT=${{ inputs.root_commit }} && echo "ROOT_COMMIT=$ROOT_COMMIT" >> $GITHUB_ENV
+         NOMOUNT_COMMIT=${{ inputs.nomount_commit }} && echo "NOMOUNT_COMMIT=$NOMOUNT_COMMIT" >> $GITHUB_ENV
+         USB_COMMIT=${{ inputs.usb_arsenal_commit }} && echo "USB_COMMIT=$USB_COMMIT" >> $GITHUB_ENV
+         DS_COMMIT=${{ inputs.droidspace_commit }} && echo "DS_COMMIT=$DS_COMMIT" >> $GITHUB_ENV
+         BBG_COMMIT=${{ inputs.bbg_commit }} && echo "BBG_COMMIT=$BBG_COMMIT" >> $GITHUB_ENV
+        
       - name: Free Disk Space
         if: true
         uses: endersonmenezes/free-disk-space@v3  # Use @main for latest, @v3 for stable
