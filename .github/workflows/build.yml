@@ -15,13 +15,31 @@ on:
       susfs:
         required: true
         type: string
+      susfs_510_commit:
+        required: true
+        type: string
+      susfs_515_commit:
+        required: true
+        type: string
+      susfs_61_commit:
+        required: true
+        type: string
+      susfs_66_commit:
+        required: true
+        type: string
       bbg:
+        required: true
+        type: string
+      bbg_commit:
         required: true
         type: string
       unicodefix:
         required: true
         type: string
       nomount:
+        required: true
+        type: string
+      nomount_commit:
         required: true
         type: string
       root_flavor:
@@ -34,7 +52,13 @@ on:
       droidspace:
         required: true
         type: string
-      usb-arsenal:
+      droidspace_commit:
+        required: true
+        type: string
+      usb_arsenal:
+        required: true
+        type: string
+      usb_arsenal_commit:
         required: true
         type: string
       ntsync:
@@ -43,12 +67,12 @@ on:
       bbrv3:
         required: true
         type: string
-      securities:
-       required: true
-       type: string
       ipv6_nat:
         required: true
         type: string
+      securities:
+       required: true
+       type: string
       optimization:
         required: true
         type: string
