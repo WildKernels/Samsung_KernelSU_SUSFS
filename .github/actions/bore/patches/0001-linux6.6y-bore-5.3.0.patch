@@ -874,30 +874,30 @@ index f770168230..87464a97d0 100644
  /*
 diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
 index 35c38daa2d..c234d2c77a 100644
---- a/kernel/sched/sched.h
-+++ b/kernel/sched/sched.h
-@@ -1947,7 +1947,11 @@ static inline void dirty_sched_domain_sysctl(int cpu)
- }
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -580,10 +580,23 @@ struct sched_entity {
+ 	struct sched_avg		avg;
  #endif
  
 +#ifdef CONFIG_SCHED_BORE
-+extern void sched_update_min_base_slice(void);
-+#else // !CONFIG_SCHED_BORE
- extern int sched_update_scaling(void);
-+#endif // CONFIG_SCHED_BORE
++	ANDROID_KABI_USE(1, u64 burst_time);
++	ANDROID_KABI_USE(2, u64 child_burst_last_cached);
++	ANDROID_KABI_USE(3, struct {
++		u32 child_burst_cnt;
++		u8 prev_burst_penalty;
++		u8 curr_burst_penalty;
++		u8 burst_penalty;
++		u8 burst_score;
++	});
++	ANDROID_KABI_USE(4, u8 child_burst);
++#else
+ 	ANDROID_KABI_RESERVE(1);
+ 	ANDROID_KABI_RESERVE(2);
+ 	ANDROID_KABI_RESERVE(3);
+ 	ANDROID_KABI_RESERVE(4);
++#endif
+ };
  
- static inline const struct cpumask *task_user_cpus(struct task_struct *p)
- {
-@@ -2527,6 +2531,9 @@ extern const_debug unsigned int sysctl_sched_nr_migrate;
- extern const_debug unsigned int sysctl_sched_migration_cost;
- 
- extern unsigned int sysctl_sched_base_slice;
-+#ifdef CONFIG_SCHED_BORE
-+extern unsigned int sysctl_sched_min_base_slice;
-+#endif // CONFIG_SCHED_BORE
- 
- #ifdef CONFIG_SCHED_DEBUG
- extern int sysctl_resched_latency_warn_ms;
--- 
-2.34.1
+ struct sched_rt_entity {
 
