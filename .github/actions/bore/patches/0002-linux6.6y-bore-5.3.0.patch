@@ -885,7 +885,11 @@ index 35c38daa2d..c234d2c77a 100644
  };
  
  struct sched_rt_entity {
- @@ -1947,7 +1947,11 @@ static inline void dirty_sched_domain_sysctl(int cpu)
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 35c38daa2d..c234d2c77a 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -1947,7 +1947,11 @@ static inline void dirty_sched_domain_sysctl(int cpu)
  }
  #endif
  
