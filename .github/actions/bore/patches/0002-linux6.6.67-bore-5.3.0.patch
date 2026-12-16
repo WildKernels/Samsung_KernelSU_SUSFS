@@ -20,7 +20,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
 index 77f01ac385..d5c2d09516 100644
 --- a/include/linux/sched.h
 +++ b/include/linux/sched.h
-@@ -553,12 +553,23 @@ struct sched_entity {
+@@ -553,7 +553,8 @@ struct sched_entity {
  	u64				min_deadline;
  
  	struct list_head		group_node;
@@ -29,21 +29,6 @@ index 77f01ac385..d5c2d09516 100644
 +	unsigned char			rel_deadline;
  
  	u64				exec_start;
- 	u64				sum_exec_runtime;
- 	u64				prev_sum_exec_runtime;
- 	u64				vruntime;
-+#ifdef CONFIG_SCHED_BORE
-+	u64				burst_time;
-+	u8				prev_burst_penalty;
-+	u8				curr_burst_penalty;
-+	u8				burst_penalty;
-+	u8				burst_score;
-+	u8				child_burst;
-+	u32				child_burst_cnt;
-+	u64				child_burst_last_cached;
-+#endif // CONFIG_SCHED_BORE
- 	s64				vlag;
- 	u64				slice;
  
 diff --git a/include/linux/sched/task.h b/include/linux/sched/task.h
 index a23af225c8..1d46b22ad2 100644
