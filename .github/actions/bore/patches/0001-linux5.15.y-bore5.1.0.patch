@@ -475,6 +475,8 @@ index 8946ee8..e092f41 100644
  	{
  		.procname	= "sched_child_runs_first",
  		.data		= &sysctl_sched_child_runs_first,
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 35c38daa2d..c234d2c77a 100644
 --- a/include/linux/sched.h
 +++ b/include/linux/sched.h
 @@ -580,10 +580,23 @@ struct sched_entity {
