@@ -69,7 +69,7 @@ on:
         type: boolean
         default: true
 
-      usb-arsenal:
+      usb_arsenal:
         description: "USB-Arsenal"
         required: false
         type: boolean
@@ -126,6 +126,7 @@ jobs:
       bbg_commit: ${{ steps.pins.outputs.bbg_commit }}
       nm_commit: ${{ steps.pins.outputs.nm_commit }}
       usb_commit: ${{ steps.pins.outputs.usb_commit }}
+      ds_commit: ${{ steps.pins.outputs.ds_commit }}
     steps:
       - name: Resolve root commits
         id: pins
@@ -158,6 +159,7 @@ jobs:
           TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
           # USB-Arsenal default branch is 'main', not 'master'
           TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
+          TIP_DS=$(git ls-remote https://github.com/ravindu644/Droidspaces-OSS.git refs/heads/main | cut -f1)
 
           emit ksun_commit "$TIP_KSUN"
           emit ksu_commit "$TIP_KSU"
@@ -169,6 +171,7 @@ jobs:
           emit bbg_commit "$TIP_BBG"
           emit nm_commit "$TIP_NM"
           emit usb_commit "$TIP_USB"
+          emit ds_commit "$TIP_DS"
 
   build-samsung:
     needs: resolve-roots
@@ -193,7 +196,8 @@ jobs:
       root_flavor: ${{ matrix.flavor }}
       root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
       droidspace: ${{ inputs.droidspace }}
-      usb-arsenal: ${{ inputs.usb-arsenal }}
+      droidspace_commit: ${{ needs.resolve-roots.outputs.ds_commit }}
+      usb_arsenal: ${{ inputs.usb_arsenal }}
       usb_arsenal_commit: ${{ needs.resolve-roots.outputs.usb_commit }}
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
