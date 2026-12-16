@@ -116,8 +116,16 @@ jobs:
   resolve-roots:
     runs-on: ubuntu-latest
     outputs:
+      ksun_commit: ${{ steps.pins.outputs.ksun_commit }}
       ksu_commit: ${{ steps.pins.outputs.ksu_commit }}
       bakasu_commit: ${{ steps.pins.outputs.bakasu_commit }}
+      susfs_510: ${{ steps.pins.outputs.susfs_510 }}
+      susfs_515: ${{ steps.pins.outputs.susfs_515 }}
+      susfs_61: ${{ steps.pins.outputs.susfs_61 }}
+      susfs_66: ${{ steps.pins.outputs.susfs_66 }}
+      bbg_commit: ${{ steps.pins.outputs.bbg_commit }}
+      nm_commit: ${{ steps.pins.outputs.nm_commit }}
+      usb_commit: ${{ steps.pins.outputs.usb_commit }}
     steps:
       - name: Resolve root commits
         id: pins
@@ -133,25 +141,32 @@ jobs:
             echo "$1=$2" >> "$GITHUB_OUTPUT"
           }
 
-          # Audited pins, paired with the SUSFS branch tip this repo clones
-          # (susfs-patches takes simonpunk gki-* at tip, it is not pinned):
-          #  - KernelSU 64833c0: 10_enable_susfs_for_ksu.patch applies cleanly
-          #    and defines the ksu_setup_preinit_file /
-          #    ksu_preinit_handle_post_execveat hooks the current gki-* patch
-          #    calls. The previous 2026-05 pin did not, and the SUSFS hunk now
-          #    fails to apply (kernel/supercall/supercall.c).
-          #  - BakaSU 7b65bde: provides those same hooks in-tree. The previous
-          #    833edb0 pin did not and died at vmlinux link with undefined
-          #    ksu_setup_preinit_file / ksu_preinit_handle_post_execveat.
-          PIN_KERNELSU="64833c005eca6a8dc3d73ec2d37d84c37e0d9ad2"
-          PIN_BAKASU="7b65bde0710b5e7c6f755545cb15a4abd417f3a8"
+          if [ "${{ inputs.susfs }}" = "true" ]; then
+            KSUN_BRANCH="dev-susfs"
+          else
+            KSUN_BRANCH="dev"
+          fi
+          TIP_KSUN=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git "refs/heads/$KSUN_BRANCH" | cut -f1)
 
-          # KernelSU-Next is deliberately NOT pinned here: it is the only flavor
-          # that follows a moving branch tip, and the root-setup action owns that
-          # repo/branch choice (pershoot/KernelSU-Next dev-susfs when SUSFS is on,
-          # dev otherwise). Pinning it in two places is how the two drifted apart.
+          TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
+          TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
+          TIP_SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | cut -f1)
+          TIP_SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | cut -f1)
+          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)
+          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
+          # USB-Arsenal default branch is 'main', not 'master'
+          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
+
+          emit ksun_commit "$TIP_KSUN"
           emit ksu_commit "$PIN_KERNELSU"
           emit bakasu_commit "$PIN_BAKASU"
+          emit susfs_510 "$TIP_SUSFS_510"
+          emit susfs_515 "$TIP_SUSFS_515"
+          emit susfs_61 "$TIP_SUSFS_61"
+          emit susfs_66 "$TIP_SUSFS_66"
+          emit bbg_commit "$TIP_BBG"
+          emit nm_commit "$TIP_NM"
+          emit usb_commit "$TIP_USB"
 
   build-samsung:
     needs: resolve-roots
@@ -164,14 +179,20 @@ jobs:
     secrets: inherit
     with:
       susfs: ${{ inputs.susfs }}
+      susfs_510_commit: ${{ needs.resolve-roots.outputs.susfs_510 }}
+      susfs_515_commit: ${{ needs.resolve-roots.outputs.susfs_515 }}
+      susfs_61_commit: ${{ needs.resolve-roots.outputs.susfs_61 }}
+      susfs_66_commit: ${{ needs.resolve-roots.outputs.susfs_66 }}
       bbg: ${{ inputs.bbg }}
+      bbg_commit: ${{ needs.resolve-roots.outputs.bbg_commit }}
       unicodefix: ${{ inputs.unicodefix }}
       nomount: ${{ inputs.nomount }}
+      nomount_commit: ${{ needs.resolve-roots.outputs.nm_commit }}
       root_flavor: ${{ matrix.flavor }}
-      # next passes no commit: root-setup resolves its own tip for the branch it picked
-      root_commit: ${{ matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
+      root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
       droidspace: ${{ inputs.droidspace }}
       usb-arsenal: ${{ inputs.usb-arsenal }}
+      usb_arsenal_commit: ${{ needs.resolve-roots.outputs.usb_commit }}
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
