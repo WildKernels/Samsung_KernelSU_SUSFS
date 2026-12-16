@@ -145,7 +145,7 @@ jobs:
             build_type: "Bazel"
           - branch: "SM-A057M-Oneui7-DYJ1"
             build_type: "Bazel"
-          - branch: "SM-X716B-Oneui7"
+          - branch: "SM-X716B-Oneui9"
             build_type: "Bazel"
           - branch: "SM-X710-Oneui6.1.1"
             build_type: "Bazel"
