@@ -168,7 +168,7 @@ jobs:
           # Helper: extract any tiann/KernelSU commit SHA mentioned in commit messages
           get_ksu_ref_from_log() {
             local repo_dir="$1" rev="$2"
-            { git -C "$repo_dir" log --format=%B "$rev" | grep -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}' | head -n1 | sed -E 's#.*(commit/|@)##'; } || true
+            { git -C "$repo_dir" log --format=%B "$rev" | grep -m1 -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}' 2>/dev/null | sed -E 's#.*(commit/|@)##'; } || true
           }
 
           # Helper: expand a short (7+ char) KSU commit hash to its full 40-char SHA
