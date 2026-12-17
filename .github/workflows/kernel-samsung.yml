@@ -22,6 +22,12 @@ on:
       susfs_66_commit:
         required: true
         type: string
+      pershoot_susfs_base:
+        required: true
+        type: string
+      pershoot_susfs_tip:
+        required: true
+        type: string
       bbg:
         required: true
         type: string
@@ -47,9 +53,6 @@ on:
       droidspace:
         required: true
         type: string
-      droidspace_commit:
-        required: true
-        type: string
       usb_arsenal:
         required: true
         type: string
@@ -65,9 +68,6 @@ on:
       ipv6_nat:
         required: true
         type: string
-      securities:
-       required: true
-       type: string
       optimization:
         required: true
         type: string
@@ -253,6 +253,8 @@ jobs:
       susfs_515_commit: ${{ inputs.susfs_515_commit }}
       susfs_61_commit: ${{ inputs.susfs_61_commit }}
       susfs_66_commit: ${{ inputs.susfs_66_commit }}
+      pershoot_susfs_base: ${{ inputs.pershoot_susfs_base }}
+      pershoot_susfs_tip: ${{ inputs.pershoot_susfs_tip }}
       bbg: ${{ inputs.bbg }}
       bbg_commit: ${{ inputs.bbg_commit }}
       unicodefix: ${{ inputs.unicodefix }}
@@ -261,13 +263,11 @@ jobs:
       root_flavor: ${{ inputs.root_flavor }}
       root_commit: ${{ inputs.root_commit }}
       droidspace: ${{ inputs.droidspace }}
-      droidspace_commit: ${{ inputs.droidspace_commit }}
       usb_arsenal: ${{ inputs.usb_arsenal }}
       usb_arsenal_commit: ${{ inputs.usb_arsenal_commit }}
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
-      securities: ${{ inputs.securities }}
       optimization: ${{ inputs.optimization }}
       ttl: ${{ inputs.ttl }}
       lto: ${{ inputs.lto }}
