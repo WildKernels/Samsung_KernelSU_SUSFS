@@ -171,7 +171,7 @@ jobs:
             git -C /tmp/susfs-graph log --format=%B "$rev" \
               | grep -oE 'github\.com/tiann/KernelSU/commit/[0-9a-f]{40}' \
               | head -n1 \
-              | awk -F/ '{print $NF}'
+              | awk -F/ '{print $NF}' || true
           }
 
           # Helper: return the older of two commits on ksu/main
@@ -200,13 +200,15 @@ jobs:
 
           # 4. Find latest commit on each KSU fork aligned to COMMON_KSU (including fork-specific commits)
           resolve_fork_tip() {
-            local ref="$1" c
+            local ref="$1" c mb
             for c in $(git -C /tmp/ksu-graph rev-list --first-parent "$ref"); do
-              if [ "$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$c")" = "$COMMON_KSU" ]; then
+              mb=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$c")
+              if git -C /tmp/ksu-graph merge-base --is-ancestor "$mb" "$COMMON_KSU"; then
                 echo "$c"
                 return 0
               fi
             done
+            echo "Failed to resolve fork tip for $ref" >&2
             return 1
           }
 
@@ -225,6 +227,7 @@ jobs:
                 return 0
               fi
             done
+            echo "Failed to resolve susfs tip for $ref" >&2
             return 1
           }
 
