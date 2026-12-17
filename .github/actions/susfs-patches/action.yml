@@ -13,8 +13,7 @@ runs:
      shell: bash
      run: |
       SUSFS_BRANCH="gki-$ANDROID_VER-$KERNEL_VER"
-      #git clone --depth 1 -b "$SUSFS_BRANCH" --single-branch https://gitlab.com/simonpunk/susfs4ksu.git
-      git clone --no-checkout -b "$SUSFS_BRANCH" --single-branch https://gitlab.com/simonpunk/susfs4ksu.git
+      git clone --depth 1 -b "$SUSFS_BRANCH" --single-branch https://gitlab.com/simonpunk/susfs4ksu.git
 
       git config --global user.name "github-actions[bot]"
       git config --global user.email "41898282+github-actions[bot]@://github.com"
@@ -29,23 +28,27 @@ runs:
       elif [[ "$ANDROID_VER-$KERNEL_VER" == "android15-6.6" ]]; then
         COMMIT="$SUSFS_66_COMMIT"
       fi
-      git fetch --depth=1 origin "$COMMIT"
-      git checkout --detach "$COMMIT"
       
       # pershoot's gki-android14-6.1-dev commits are KernelSU-Next (dev-susfs)
       # only; other flavors take the simonpunk checkout as-is.
-      if [ "${{ inputs.root_flavor }}" = "next" ]; then
-        git fetch https://gitlab.com/pershoot/susfs4ksu.git "$PERSHOOT_SUSFS_BASE" "$PERSHOOT_SUSFS_TIP"
-
-        if [[ "$KERNEL_VER" == "6.1" ]]; then
-          COMMITS=$(git rev-list --reverse "$PERSHOOT_SUSFS_BASE..$PERSHOOT_SUSFS_TIP")
-        else
-          COMMITS=$(git rev-list --reverse --grep="fs/susfs" "$PERSHOOT_SUSFS_BASE..$PERSHOOT_SUSFS_TIP")
-        fi
-
-        if [ -n "$COMMITS" ]; then
-          git cherry-pick $COMMITS
-        fi
+      if [ "${{ inputs.flavor }}" = "next" ]; then
+       # 1. Fetch simonpunk's 6.1 branch as the reference baseline
+       git fetch --depth 30 https://gitlab.com/simonpunk/susfs4ksu gki-android14-6.1
+       SIMONPUNK_61=$(git rev-parse FETCH_HEAD)
+       
+       # 2. Fetch pershoot's 6.1-dev fork
+       git fetch --depth 30 https://gitlab.com/pershoot/susfs4ksu gki-android14-6.1-dev
+       PERSHOOT_61=$(git rev-parse FETCH_HEAD)
+        
+       # 3. Extract only pershoot's custom commits and apply them to the checked-out branch
+       if [[ $KERNEL_VER == 6.1 ]]; then
+        COMMITS=$(git rev-list --reverse "$SIMONPUNK_61..$PERSHOOT_61")
+       else
+        COMMITS=$(git rev-list --reverse --grep="fs/susfs" "$SIMONPUNK_61..$PERSHOOT_61")
+       fi
+       if [ -n "$COMMITS" ]; then
+         git cherry-pick $COMMITS
+       fi
       fi
       
 
