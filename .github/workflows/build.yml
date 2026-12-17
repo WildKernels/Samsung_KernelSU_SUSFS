@@ -58,9 +58,6 @@ on:
       droidspace:
         required: true
         type: string
-      droidspace_commit:
-        required: true
-        type: string
       usb_arsenal:
         required: true
         type: string
@@ -76,9 +73,6 @@ on:
       ipv6_nat:
         required: true
         type: string
-      securities:
-       required: true
-       type: string
       optimization:
         required: true
         type: string
@@ -250,8 +244,6 @@ jobs:
       - name: Set Kernel Configuration Variables
         if: inputs.root_flavor != 'none'
         uses: ./.github/actions/configs
-        with:
-         securities: ${{ inputs.securities }}
          
       - name: Change Kernel Name and clean dirty
         uses: ./.github/actions/kernel-name
