@@ -205,7 +205,7 @@ jobs:
         uses: ./.github/actions/droidspaces
 
       - name: Add usb-arsenal support
-        if: inputs.usb-arsenal == 'true'
+        if: inputs.usb_arsenal == 'true'
         uses: ./.github/actions/usb-arsenal
 
       - name: Add ntsync
