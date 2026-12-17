@@ -7,10 +7,6 @@ inputs:
   susfs:
     description: 'is susfs enabled (for pershoot ksun fork)'
     required: true
-  commit:
-    description: 'Full immutable commit SHA (empty = tip of the flavor branch)'
-    required: false
-    default: ""
 
 runs:
   using: composite
@@ -23,7 +19,7 @@ runs:
         #need commit branch as well because pershoot commit version count
         #is dev, even though dev-susfs is used
         flavor="${{ inputs.flavor }}"
-        expected_commit="${{ inputs.commit }}"
+        expected_commit="$ROOT_COMMIT"
         case "$flavor" in
           kernelsu)
             directory="KernelSU"
@@ -92,8 +88,16 @@ runs:
         fi
 
         cd "$COMMON"
-        curl -LSs "$setup_url" | bash -s "$repobranch"
-        actual_commit="$(git -C "$directory" rev-parse "refs/remotes/origin/$commitbranch")"
+        curl -LSs "$setup_url" | bash -s "${ROOT_COMMIT:-$repobranch}"
+        #git clone --no-checkout "$repo" "$directory"
+        #git -C "$directory" fetch --depth=1 origin "$expected_commit"
+        #git -C "$directory" checkout --detach "$expected_commit"
+        actual_commit="$(git -C "$directory" rev-parse HEAD)"
+        if [ "$actual_commit" != "$expected_commit" ]; then
+          echo "Root commit mismatch: expected $expected_commit, got $actual_commit." >&2
+          exit 1
+        fi
+        
         
         if [ ! -f "$COMMON/$directory/kernel/Kconfig" ] || [ ! -f "$COMMON/$directory/kernel/Makefile" ]; then
           echo "Selected root checkout does not contain a kernel integration." >&2
@@ -129,7 +133,6 @@ runs:
         fi
         echo "ROOT_IMPLEMENTATION=$flavor" >> "$GITHUB_ENV"
         echo "ROOT_MANAGER=$manager" >> "$GITHUB_ENV"
-        echo "ROOT_COMMIT=$actual_commit" >> "$GITHUB_ENV"
         echo "ROOT_DIR=$COMMON/$directory" >> "$GITHUB_ENV"
 
         cd "$directory"
