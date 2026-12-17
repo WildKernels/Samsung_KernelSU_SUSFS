@@ -116,6 +116,7 @@ jobs:
   resolve-roots:
     runs-on: ubuntu-latest
     outputs:
+      common_ksu_base: ${{ steps.pins.outputs.common_ksu_base }}
       ksun_commit: ${{ steps.pins.outputs.ksun_commit }}
       ksu_commit: ${{ steps.pins.outputs.ksu_commit }}
       bakasu_commit: ${{ steps.pins.outputs.bakasu_commit }}
@@ -123,12 +124,13 @@ jobs:
       susfs_515: ${{ steps.pins.outputs.susfs_515 }}
       susfs_61: ${{ steps.pins.outputs.susfs_61 }}
       susfs_66: ${{ steps.pins.outputs.susfs_66 }}
+      pershoot_susfs_base: ${{ steps.pins.outputs.pershoot_susfs_base }}
+      pershoot_susfs_tip: ${{ steps.pins.outputs.pershoot_susfs_tip }}
       bbg_commit: ${{ steps.pins.outputs.bbg_commit }}
       nm_commit: ${{ steps.pins.outputs.nm_commit }}
       usb_commit: ${{ steps.pins.outputs.usb_commit }}
-      ds_commit: ${{ steps.pins.outputs.ds_commit }}
     steps:
-      - name: Resolve root commits
+      - name: Resolve and align root commits
         id: pins
         shell: bash
         run: |
@@ -147,31 +149,118 @@ jobs:
           else
             KSUN_BRANCH="dev"
           fi
-          TIP_KSUN=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git "refs/heads/$KSUN_BRANCH" | cut -f1)
-          TIP_KSU=$(git ls-remote https://github.com/tiann/KernelSU.git refs/heads/main | cut -f1)
-          TIP_BAKASU=$(git ls-remote https://github.com/Baka-SU/BakaSU.git refs/heads/main | cut -f1)
 
-          TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
-          TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
-          TIP_SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | cut -f1)
-          TIP_SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | cut -f1)
+          # 1. Fetch commit-only history for KSU & forks
+          git init --bare /tmp/ksu-graph
+          git -C /tmp/ksu-graph remote add ksu https://github.com/tiann/KernelSU.git
+          git -C /tmp/ksu-graph remote add bakasu https://github.com/Baka-SU/BakaSU.git
+          git -C /tmp/ksu-graph remote add ksun https://github.com/pershoot/KernelSU-Next.git
+
+          git -C /tmp/ksu-graph fetch --filter=blob:none ksu refs/heads/main:refs/remotes/ksu/main
+          git -C /tmp/ksu-graph fetch --filter=blob:none bakasu refs/heads/main:refs/remotes/bakasu/main
+          git -C /tmp/ksu-graph fetch --filter=blob:none ksun "refs/heads/$KSUN_BRANCH:refs/remotes/ksun/$KSUN_BRANCH"
+
+          # 2. Fetch commit-only history for simonpunk & pershoot susfs4ksu
+          git init --bare /tmp/susfs-graph
+          git -C /tmp/susfs-graph remote add simon https://gitlab.com/simonpunk/susfs4ksu.git
+          git -C /tmp/susfs-graph remote add pershoot https://gitlab.com/pershoot/susfs4ksu.git
+
+          SUSFS_BRANCHES="gki-android12-5.10 gki-android13-5.15 gki-android14-6.1 gki-android15-6.6"
+          for b in $SUSFS_BRANCHES; do
+            git -C /tmp/susfs-graph fetch --filter=blob:none simon "refs/heads/$b:refs/remotes/simon/$b"
+          done
+          git -C /tmp/susfs-graph fetch --filter=blob:none pershoot refs/heads/gki-android14-6.1-dev:refs/remotes/pershoot/gki-android14-6.1-dev
+
+          # Helper: extract the KSU commit SHA referenced by a susfs4ksu commit (or its ancestors)
+          get_susfs_ksu_ref() {
+            local rev="$1"
+            git -C /tmp/susfs-graph log --format=%B "$rev" \
+              | grep -oE 'github\.com/tiann/KernelSU/commit/[0-9a-f]{40}' \
+              | head -n1 \
+              | awk -F/ '{print $NF}'
+          }
+
+          # Helper: return the older of two commits on ksu/main
+          older_ksu_commit() {
+            local a="$1" b="$2"
+            if git -C /tmp/ksu-graph merge-base --is-ancestor "$a" "$b"; then
+              echo "$a"
+            else
+              echo "$b"
+            fi
+          }
+
+          # 3. Compute COMMON_KSU across BakaSU, KSUN, and (if enabled) all SUSFS branches
+          BASE_BAKASU=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main refs/remotes/bakasu/main)
+          BASE_KSUN=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "refs/remotes/ksun/$KSUN_BRANCH")
+          COMMON_KSU=$(older_ksu_commit "$BASE_BAKASU" "$BASE_KSUN")
+
+          if [ "${{ inputs.susfs }}" = "true" ]; then
+            for b in $SUSFS_BRANCHES; do
+              SUSFS_REF=$(get_susfs_ksu_ref "refs/remotes/simon/$b")
+              if [ -n "$SUSFS_REF" ]; then
+                COMMON_KSU=$(older_ksu_commit "$COMMON_KSU" "$SUSFS_REF")
+              fi
+            done
+          fi
+
+          # 4. Find latest commit on each KSU fork aligned to COMMON_KSU (including fork-specific commits)
+          resolve_fork_tip() {
+            local ref="$1" c
+            for c in $(git -C /tmp/ksu-graph rev-list --first-parent "$ref"); do
+              if [ "$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$c")" = "$COMMON_KSU" ]; then
+                echo "$c"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          TIP_KSU="$COMMON_KSU"
+          TIP_BAKASU=$(resolve_fork_tip refs/remotes/bakasu/main)
+          TIP_KSUN=$(resolve_fork_tip "refs/remotes/ksun/$KSUN_BRANCH")
+
+          # 5. Find latest commit on each susfs4ksu branch whose KSU target <= COMMON_KSU
+          #    (automatically includes follow-up kernel patch commits on top of that sync)
+          resolve_susfs_tip() {
+            local ref="$1" c ksu_target
+            for c in $(git -C /tmp/susfs-graph rev-list "$ref"); do
+              ksu_target=$(get_susfs_ksu_ref "$c")
+              if [ -z "$ksu_target" ] || git -C /tmp/ksu-graph merge-base --is-ancestor "$ksu_target" "$COMMON_KSU"; then
+                echo "$c"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          TIP_SUSFS_510=$(resolve_susfs_tip refs/remotes/simon/gki-android12-5.10)
+          TIP_SUSFS_515=$(resolve_susfs_tip refs/remotes/simon/gki-android13-5.15)
+          TIP_SUSFS_61=$(resolve_susfs_tip refs/remotes/simon/gki-android14-6.1)
+          TIP_SUSFS_66=$(resolve_susfs_tip refs/remotes/simon/gki-android15-6.6)
+
+          # 6. Exact range for pershoot's custom susfs4ksu commits
+          PERSHOOT_SUSFS_BASE=$(git -C /tmp/susfs-graph merge-base refs/remotes/simon/gki-android14-6.1 refs/remotes/pershoot/gki-android14-6.1-dev)
+          PERSHOOT_SUSFS_TIP=$(git -C /tmp/susfs-graph rev-parse refs/remotes/pershoot/gki-android14-6.1-dev)
+
+          # 7. Remaining standalone repos
           TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)
           TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
-          # USB-Arsenal default branch is 'main', not 'master'
           TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
-          TIP_DS=$(git ls-remote https://github.com/ravindu644/Droidspaces-OSS.git refs/heads/main | cut -f1)
 
-          emit ksun_commit "$TIP_KSUN"
+          emit common_ksu_base "$COMMON_KSU"
           emit ksu_commit "$TIP_KSU"
           emit bakasu_commit "$TIP_BAKASU"
+          emit ksun_commit "$TIP_KSUN"
           emit susfs_510 "$TIP_SUSFS_510"
           emit susfs_515 "$TIP_SUSFS_515"
           emit susfs_61 "$TIP_SUSFS_61"
           emit susfs_66 "$TIP_SUSFS_66"
+          emit pershoot_susfs_base "$PERSHOOT_SUSFS_BASE"
+          emit pershoot_susfs_tip "$PERSHOOT_SUSFS_TIP"
           emit bbg_commit "$TIP_BBG"
           emit nm_commit "$TIP_NM"
           emit usb_commit "$TIP_USB"
-          emit ds_commit "$TIP_DS"
 
   build-samsung:
     needs: resolve-roots
@@ -196,7 +285,6 @@ jobs:
       root_flavor: ${{ matrix.flavor }}
       root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
       droidspace: ${{ inputs.droidspace }}
-      droidspace_commit: ${{ needs.resolve-roots.outputs.ds_commit }}
       usb_arsenal: ${{ inputs.usb_arsenal }}
       usb_arsenal_commit: ${{ needs.resolve-roots.outputs.usb_commit }}
       ntsync: ${{ inputs.ntsync }}
