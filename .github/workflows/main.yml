@@ -277,6 +277,8 @@ jobs:
       susfs_515_commit: ${{ needs.resolve-roots.outputs.susfs_515 }}
       susfs_61_commit: ${{ needs.resolve-roots.outputs.susfs_61 }}
       susfs_66_commit: ${{ needs.resolve-roots.outputs.susfs_66 }}
+      pershoot_susfs_base: ${{ needs.resolve-roots.outputs.pershoot_susfs_base }}
+      pershoot_susfs_tip: ${{ needs.resolve-roots.outputs.pershoot_susfs_tip }}
       bbg: ${{ inputs.bbg }}
       bbg_commit: ${{ needs.resolve-roots.outputs.bbg_commit }}
       unicodefix: ${{ inputs.unicodefix }}
@@ -284,6 +286,7 @@ jobs:
       nomount_commit: ${{ needs.resolve-roots.outputs.nm_commit }}
       root_flavor: ${{ matrix.flavor }}
       root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
+      common_ksu_base: ${{ needs.resolve-roots.outputs.common_ksu_base }}
       droidspace: ${{ inputs.droidspace }}
       usb_arsenal: ${{ inputs.usb_arsenal }}
       usb_arsenal_commit: ${{ needs.resolve-roots.outputs.usb_commit }}
