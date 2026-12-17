@@ -168,7 +168,7 @@ jobs:
           # Helper: extract any tiann/KernelSU commit SHA mentioned in commit messages
           get_ksu_ref_from_log() {
             local repo_dir="$1" rev="$2"
-            { git -C "$repo_dir" log --format=%B "$rev" | grep -m1 -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}' 2>/dev/null | sed -E 's#.*(commit/|@)##'; } || true
+            { git -C "$repo_dir" log --format=%B "$rev" | grep -m1 -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}' 2>/dev/null | head -n1 | sed -E 's#.*(commit/|@)##'; } || true
           }
 
           # Helper: expand a short (7+ char) KSU commit hash to its full 40-char SHA
@@ -272,9 +272,10 @@ jobs:
           PERSHOOT_SUSFS_TIP=$(git -C /tmp/susfs-graph rev-parse refs/remotes/pershoot/gki-android14-6.1-dev)
 
           # 7. Remaining standalone repos
-          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)
-          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
-          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
+          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
+          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | awk '$2 == "refs/heads/master" {print $1; exit}')
+          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
+
 
           emit common_ksu_base "$COMMON_KSU"
           emit ksu_commit "$TIP_KSU"
