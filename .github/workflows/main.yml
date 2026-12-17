@@ -165,18 +165,42 @@ jobs:
           done
           git -C /tmp/susfs-graph fetch --filter=blob:none pershoot refs/heads/gki-android14-6.1-dev:refs/remotes/pershoot/gki-android14-6.1-dev
 
-          # Helper: extract any tiann/KernelSU commit SHA mentioned in commit messages
-          get_ksu_ref_from_log() {
-            local repo_dir="$1" rev="$2"
-            { git -C "$repo_dir" log --format=%B "$rev" | grep -m1 -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}' 2>/dev/null | head -n1 | sed -E 's#.*(commit/|@)##'; } || true
-          }
-
           # Helper: expand a short (7+ char) KSU commit hash to its full 40-char SHA
           expand_ksu_sha() {
             local short_sha="$1"
             if [ -n "$short_sha" ]; then
               git -C /tmp/ksu-graph rev-parse "${short_sha}^{commit}" 2>/dev/null || true
             fi
+          }
+
+          # Helper: extract latest upstream tiann/KernelSU commit SHA referenced via:
+          #   - https://github.com<sha>
+          #   - tiann/KernelSU@<sha>
+          #   - tiann/KernelSU#<pr_number> (resolved against ksu/main subject " (#<pr_number>)")
+          get_ksu_ref_from_log() {
+            local repo_dir="$1" rev="$2" line token pr_num sha
+            while IFS= read -r line; do
+              token=$(printf '%s\n' "$line" | grep -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}|tiann/KernelSU#[0-9]+' | head -n1 || true)
+              [ -z "$token" ] && continue
+              case "$token" in
+                *tiann/KernelSU#*)
+                  pr_num="${token##*#}"
+                  sha=$(git -C /tmp/ksu-graph log -n1 --format=%H --fixed-strings --grep="(#${pr_num})" refs/remotes/ksu/main || true)
+                  if [ -n "$sha" ]; then
+                    echo "$sha"
+                    return 0
+                  fi
+                  ;;
+                *)
+                  sha=$(printf '%s\n' "$token" | sed -E 's#.*(commit/|@)##')
+                  sha=$(expand_ksu_sha "$sha")
+                  if [ -n "$sha" ]; then
+                    echo "$sha"
+                    return 0
+                  fi
+                  ;;
+              esac
+            done < <(git -C "$repo_dir" log -n 80 --format=%B "$rev")
           }
 
           # Helper: return the older of two commits on ksu/main
@@ -193,16 +217,24 @@ jobs:
             fi
           }
 
-          # Helper: find a fork's upstream KSU base (via merge-base, or commit log if history was squashed)
-          get_fork_ksu_base() {
-            local ref="$1" mb ref_sha
-            mb=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$ref" 2>/dev/null || true)
-            if [ -n "$mb" ]; then
-              echo "$mb"
-              return 0
+          # Helper: return the newer of two commits on ksu/main
+          newer_ksu_commit() {
+            local a="$1" b="$2"
+            if [ -z "$a" ]; then echo "$b"; return 0; fi
+            if [ -z "$b" ]; then echo "$a"; return 0; fi
+            if git -C /tmp/ksu-graph merge-base --is-ancestor "$a" "$b"; then
+              echo "$b"
+            else
+              echo "$a"
             fi
-            ref_sha=$(get_ksu_ref_from_log /tmp/ksu-graph "$ref")
-            expand_ksu_sha "$ref_sha"
+          }
+
+          # Helper: find a fork's latest upstream KSU sync point (combines merge-base and log PR/commit refs)
+          get_fork_ksu_base() {
+            local ref="$1" mb log_ref
+            mb=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$ref" 2>/dev/null || true)
+            log_ref=$(get_ksu_ref_from_log /tmp/ksu-graph "$ref")
+            newer_ksu_commit "$mb" "$log_ref"
           }
 
           # 3. Compute COMMON_KSU across BakaSU, KSUN, and (if enabled) all SUSFS branches
@@ -214,34 +246,23 @@ jobs:
 
           if [ "${{ inputs.susfs }}" = "true" ]; then
             for b in $SUSFS_BRANCHES; do
-              SUSFS_REF=$(expand_ksu_sha "$(get_ksu_ref_from_log /tmp/susfs-graph "refs/remotes/simon/$b")")
+              SUSFS_REF=$(get_ksu_ref_from_log /tmp/susfs-graph "refs/remotes/simon/$b")
               if [ -n "$SUSFS_REF" ]; then
                 COMMON_KSU=$(older_ksu_commit "$COMMON_KSU" "$SUSFS_REF")
               fi
             done
           fi
 
-          # 4. Find latest commit on each KSU fork aligned to COMMON_KSU
+          # 4. Find latest commit on each KSU fork whose upstream KSU ref is <= COMMON_KSU
           resolve_fork_tip() {
-            local ref="$1" c mb ref_sha full_ref
-            if git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$ref" >/dev/null 2>&1; then
-              for c in $(git -C /tmp/ksu-graph rev-list --first-parent "$ref"); do
-                mb=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$c")
-                if git -C /tmp/ksu-graph merge-base --is-ancestor "$mb" "$COMMON_KSU"; then
-                  echo "$c"
-                  return 0
-                fi
-              done
-            else
-              for c in $(git -C /tmp/ksu-graph rev-list "$ref"); do
-                ref_sha=$(get_ksu_ref_from_log /tmp/ksu-graph "$c")
-                full_ref=$(expand_ksu_sha "$ref_sha")
-                if [ -z "$full_ref" ] || git -C /tmp/ksu-graph merge-base --is-ancestor "$full_ref" "$COMMON_KSU"; then
-                  echo "$c"
-                  return 0
-                fi
-              done
-            fi
+            local ref="$1" c log_ref
+            for c in $(git -C /tmp/ksu-graph rev-list -n 150 "$ref"); do
+              log_ref=$(get_ksu_ref_from_log /tmp/ksu-graph "$c")
+              if [ -z "$log_ref" ] || git -C /tmp/ksu-graph merge-base --is-ancestor "$log_ref" "$COMMON_KSU"; then
+                echo "$c"
+                return 0
+              fi
+            done
             git -C /tmp/ksu-graph rev-parse "$ref"
           }
 
@@ -253,7 +274,7 @@ jobs:
           resolve_susfs_tip() {
             local ref="$1" c ksu_target
             for c in $(git -C /tmp/susfs-graph rev-list "$ref"); do
-              ksu_target=$(expand_ksu_sha "$(get_ksu_ref_from_log /tmp/susfs-graph "$c")")
+              ksu_target=$(get_ksu_ref_from_log /tmp/susfs-graph "$c")
               if [ -z "$ksu_target" ] || git -C /tmp/ksu-graph merge-base --is-ancestor "$ksu_target" "$COMMON_KSU"; then
                 echo "$c"
                 return 0
@@ -276,6 +297,9 @@ jobs:
           TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | awk '$2 == "refs/heads/master" {print $1; exit}')
           TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
 
+          echo "COMMON_KSU=$COMMON_KSU"
+          echo "TIP_BAKASU=$TIP_BAKASU"
+          echo "TIP_KSUN=$TIP_KSUN"
 
           emit common_ksu_base "$COMMON_KSU"
           emit ksu_commit "$TIP_KSU"
