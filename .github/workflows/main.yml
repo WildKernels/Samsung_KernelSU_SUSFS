@@ -86,12 +86,6 @@ on:
         required: false
         type: boolean
         default: true
-
-      securities:
-       description: "Disable Samsung Securities"
-       required: false
-       default: true
-       type: boolean
        
       ipv6_nat:
        description: "IPv6_NAT & IP-SET"
@@ -286,14 +280,12 @@ jobs:
       nomount_commit: ${{ needs.resolve-roots.outputs.nm_commit }}
       root_flavor: ${{ matrix.flavor }}
       root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || '' }}
-      common_ksu_base: ${{ needs.resolve-roots.outputs.common_ksu_base }}
       droidspace: ${{ inputs.droidspace }}
       usb_arsenal: ${{ inputs.usb_arsenal }}
       usb_arsenal_commit: ${{ needs.resolve-roots.outputs.usb_commit }}
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
-      securities: ${{ inputs.securities }}
       optimization: ${{ inputs.optimization }}
       ttl: ${{ inputs.ttl }}
       lto: ${{ inputs.lto }}
