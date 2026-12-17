@@ -14,7 +14,7 @@ runs:
      run: |
       SUSFS_BRANCH="gki-$ANDROID_VER-$KERNEL_VER"
       #git clone --depth 1 -b "$SUSFS_BRANCH" --single-branch https://gitlab.com/simonpunk/susfs4ksu.git
-      git clone --no-checkout "$repo" "$directory"
+      git clone --no-checkout -b "$SUSFS_BRANCH" --single-branch https://gitlab.com/simonpunk/susfs4ksu.git
 
       git config --global user.name "github-actions[bot]"
       git config --global user.email "41898282+github-actions[bot]@://github.com"
@@ -29,13 +29,13 @@ runs:
       elif [[ "$ANDROID_VER-$KERNEL_VER" == "android15-6.6" ]]; then
         COMMIT="$SUSFS_66_COMMIT"
       fi
-      git -C "$directory" fetch --depth=1 origin "$COMMIT"
-      git -C "$directory" checkout --detach "$COMMIT"
+      git fetch --depth=1 origin "$COMMIT"
+      git checkout --detach "$COMMIT"
       
       # pershoot's gki-android14-6.1-dev commits are KernelSU-Next (dev-susfs)
       # only; other flavors take the simonpunk checkout as-is.
       if [ "${{ inputs.root_flavor }}" = "next" ]; then
-        git fetch https://gitlab.com "$PERSHOOT_SUSFS_BASE" "$PERSHOOT_SUSFS_TIP"
+        git fetch https://gitlab.com/pershoot/susfs4ksu.git "$PERSHOOT_SUSFS_BASE" "$PERSHOOT_SUSFS_TIP"
 
         if [[ "$KERNEL_VER" == "6.1" ]]; then
           COMMITS=$(git rev-list --reverse "$PERSHOOT_SUSFS_BASE..$PERSHOOT_SUSFS_TIP")
