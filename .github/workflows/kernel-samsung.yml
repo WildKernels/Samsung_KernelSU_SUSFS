@@ -22,12 +22,6 @@ on:
       susfs_66_commit:
         required: true
         type: string
-      pershoot_susfs_base:
-        required: true
-        type: string
-      pershoot_susfs_tip:
-        required: true
-        type: string
       bbg:
         required: true
         type: string
@@ -253,8 +247,6 @@ jobs:
       susfs_515_commit: ${{ inputs.susfs_515_commit }}
       susfs_61_commit: ${{ inputs.susfs_61_commit }}
       susfs_66_commit: ${{ inputs.susfs_66_commit }}
-      pershoot_susfs_base: ${{ inputs.pershoot_susfs_base }}
-      pershoot_susfs_tip: ${{ inputs.pershoot_susfs_tip }}
       bbg: ${{ inputs.bbg }}
       bbg_commit: ${{ inputs.bbg_commit }}
       unicodefix: ${{ inputs.unicodefix }}
