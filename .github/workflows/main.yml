@@ -141,6 +141,8 @@ jobs:
             KSUN_BRANCH="dev"
           fi
           TIP_KSUN=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git "refs/heads/$KSUN_BRANCH" | cut -f1)
+          TIP_KSU=$(git ls-remote https://github.com/tiann/KernelSU.git "refs/heads/$KSUN_BRANCH" | cut -f1)
+          TIP_BAKASU=$(git ls-remote https://github.com/Baka-SU/BakaSU.git "refs/heads/$KSUN_BRANCH" | cut -f1)
 
           TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
           TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
@@ -152,8 +154,8 @@ jobs:
           TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
 
           emit ksun_commit "$TIP_KSUN"
-          emit ksu_commit "$PIN_KERNELSU"
-          emit bakasu_commit "$PIN_BAKASU"
+          emit ksu_commit "$TIP_KSU"
+          emit bakasu_commit "$TIP_BAKASU"
           emit susfs_510 "$TIP_SUSFS_510"
           emit susfs_515 "$TIP_SUSFS_515"
           emit susfs_61 "$TIP_SUSFS_61"
