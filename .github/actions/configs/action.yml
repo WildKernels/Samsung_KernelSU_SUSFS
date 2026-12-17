@@ -1,9 +1,5 @@
 name: add configs
 description: add configs and disabling securities
-inputs:
- securities:
-  description: 'disable samsung securities'
-  required: true
 
 runs:
  using: composite
@@ -23,7 +19,6 @@ runs:
      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KPM
      
   - name: nuke samsung securities for root access
-    if: inputs.securites == 'true'
     shell: bash
     run: |
      # 1. Dynamically find all config files containing RKP, DEFEX, KNOX_NCM, etc.
