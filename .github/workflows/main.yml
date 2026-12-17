@@ -110,7 +110,6 @@ jobs:
   resolve-roots:
     runs-on: ubuntu-latest
     outputs:
-      common_ksu_base: ${{ steps.pins.outputs.common_ksu_base }}
       ksun_commit: ${{ steps.pins.outputs.ksun_commit }}
       ksu_commit: ${{ steps.pins.outputs.ksu_commit }}
       bakasu_commit: ${{ steps.pins.outputs.bakasu_commit }}
@@ -118,8 +117,6 @@ jobs:
       susfs_515: ${{ steps.pins.outputs.susfs_515 }}
       susfs_61: ${{ steps.pins.outputs.susfs_61 }}
       susfs_66: ${{ steps.pins.outputs.susfs_66 }}
-      pershoot_susfs_base: ${{ steps.pins.outputs.pershoot_susfs_base }}
-      pershoot_susfs_tip: ${{ steps.pins.outputs.pershoot_susfs_tip }}
       bbg_commit: ${{ steps.pins.outputs.bbg_commit }}
       nm_commit: ${{ steps.pins.outputs.nm_commit }}
       usb_commit: ${{ steps.pins.outputs.usb_commit }}
@@ -143,174 +140,24 @@ jobs:
           else
             KSUN_BRANCH="dev"
           fi
+          TIP_KSUN=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git "refs/heads/$KSUN_BRANCH" | cut -f1)
 
-          # 1. Fetch commit-only history for KSU & forks
-          git init --bare /tmp/ksu-graph
-          git -C /tmp/ksu-graph remote add ksu https://github.com/tiann/KernelSU.git
-          git -C /tmp/ksu-graph remote add bakasu https://github.com/Baka-SU/BakaSU.git
-          git -C /tmp/ksu-graph remote add ksun https://github.com/pershoot/KernelSU-Next.git
+          TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
+          TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
+          TIP_SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | cut -f1)
+          TIP_SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | cut -f1)
+          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)
+          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
+          # USB-Arsenal default branch is 'main', not 'master'
+          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
 
-          git -C /tmp/ksu-graph fetch --filter=blob:none ksu refs/heads/main:refs/remotes/ksu/main
-          git -C /tmp/ksu-graph fetch --filter=blob:none bakasu refs/heads/main:refs/remotes/bakasu/main
-          git -C /tmp/ksu-graph fetch --filter=blob:none ksun "refs/heads/$KSUN_BRANCH:refs/remotes/ksun/$KSUN_BRANCH"
-
-          # 2. Fetch commit-only history for simonpunk & pershoot susfs4ksu
-          git init --bare /tmp/susfs-graph
-          git -C /tmp/susfs-graph remote add simon https://gitlab.com/simonpunk/susfs4ksu.git
-          git -C /tmp/susfs-graph remote add pershoot https://gitlab.com/pershoot/susfs4ksu.git
-
-          SUSFS_BRANCHES="gki-android12-5.10 gki-android13-5.15 gki-android14-6.1 gki-android15-6.6"
-          for b in $SUSFS_BRANCHES; do
-            git -C /tmp/susfs-graph fetch --filter=blob:none simon "refs/heads/$b:refs/remotes/simon/$b"
-          done
-          git -C /tmp/susfs-graph fetch --filter=blob:none pershoot refs/heads/gki-android14-6.1-dev:refs/remotes/pershoot/gki-android14-6.1-dev
-
-          # Helper: expand a short (7+ char) KSU commit hash to its full 40-char SHA
-          expand_ksu_sha() {
-            local short_sha="$1"
-            if [ -n "$short_sha" ]; then
-              git -C /tmp/ksu-graph rev-parse "${short_sha}^{commit}" 2>/dev/null || true
-            fi
-          }
-
-          # Helper: extract latest upstream tiann/KernelSU commit SHA referenced via:
-          #   - https://github.com<sha>
-          #   - tiann/KernelSU@<sha>
-          #   - tiann/KernelSU#<pr_number> (resolved against ksu/main subject " (#<pr_number>)")
-          get_ksu_ref_from_log() {
-            local repo_dir="$1" rev="$2" line token pr_num sha
-            while IFS= read -r line; do
-              token=$(printf '%s\n' "$line" | grep -oE '(github\.com/tiann/KernelSU/commit/|tiann/KernelSU@)[0-9a-f]{7,40}|tiann/KernelSU#[0-9]+' | head -n1 || true)
-              [ -z "$token" ] && continue
-              case "$token" in
-                *tiann/KernelSU#*)
-                  pr_num="${token##*#}"
-                  sha=$(git -C /tmp/ksu-graph log -n1 --format=%H --fixed-strings --grep="(#${pr_num})" refs/remotes/ksu/main || true)
-                  if [ -n "$sha" ]; then
-                    echo "$sha"
-                    return 0
-                  fi
-                  ;;
-                *)
-                  sha=$(printf '%s\n' "$token" | sed -E 's#.*(commit/|@)##')
-                  sha=$(expand_ksu_sha "$sha")
-                  if [ -n "$sha" ]; then
-                    echo "$sha"
-                    return 0
-                  fi
-                  ;;
-              esac
-            done < <(git -C "$repo_dir" log -n 80 --format=%B "$rev")
-          }
-
-          # Helper: return the older of two commits on ksu/main
-          older_ksu_commit() {
-            local a="$1" b="$2"
-            if [ -z "$a" ]; then echo "$b"; return 0; fi
-            if [ -z "$b" ]; then echo "$a"; return 0; fi
-            if git -C /tmp/ksu-graph merge-base --is-ancestor "$a" "$b"; then
-              echo "$a"
-            elif git -C /tmp/ksu-graph merge-base --is-ancestor "$b" "$a"; then
-              echo "$b"
-            else
-              git -C /tmp/ksu-graph merge-base "$a" "$b"
-            fi
-          }
-
-          # Helper: return the newer of two commits on ksu/main
-          newer_ksu_commit() {
-            local a="$1" b="$2"
-            if [ -z "$a" ]; then echo "$b"; return 0; fi
-            if [ -z "$b" ]; then echo "$a"; return 0; fi
-            if git -C /tmp/ksu-graph merge-base --is-ancestor "$a" "$b"; then
-              echo "$b"
-            else
-              echo "$a"
-            fi
-          }
-
-          # Helper: find a fork's latest upstream KSU sync point (combines merge-base and log PR/commit refs)
-          get_fork_ksu_base() {
-            local ref="$1" mb log_ref
-            mb=$(git -C /tmp/ksu-graph merge-base refs/remotes/ksu/main "$ref" 2>/dev/null || true)
-            log_ref=$(get_ksu_ref_from_log /tmp/ksu-graph "$ref")
-            newer_ksu_commit "$mb" "$log_ref"
-          }
-
-          # 3. Compute COMMON_KSU across BakaSU, KSUN, and (if enabled) all SUSFS branches
-          BASE_BAKASU=$(get_fork_ksu_base refs/remotes/bakasu/main)
-          BASE_KSUN=$(get_fork_ksu_base "refs/remotes/ksun/$KSUN_BRANCH")
-          COMMON_KSU=$(git -C /tmp/ksu-graph rev-parse refs/remotes/ksu/main)
-          COMMON_KSU=$(older_ksu_commit "$COMMON_KSU" "$BASE_BAKASU")
-          COMMON_KSU=$(older_ksu_commit "$COMMON_KSU" "$BASE_KSUN")
-
-          if [ "${{ inputs.susfs }}" = "true" ]; then
-            for b in $SUSFS_BRANCHES; do
-              SUSFS_REF=$(get_ksu_ref_from_log /tmp/susfs-graph "refs/remotes/simon/$b")
-              if [ -n "$SUSFS_REF" ]; then
-                COMMON_KSU=$(older_ksu_commit "$COMMON_KSU" "$SUSFS_REF")
-              fi
-            done
-          fi
-
-          # 4. Find latest commit on each KSU fork whose upstream KSU ref is <= COMMON_KSU
-          resolve_fork_tip() {
-            local ref="$1" c log_ref
-            for c in $(git -C /tmp/ksu-graph rev-list -n 150 "$ref"); do
-              log_ref=$(get_ksu_ref_from_log /tmp/ksu-graph "$c")
-              if [ -z "$log_ref" ] || git -C /tmp/ksu-graph merge-base --is-ancestor "$log_ref" "$COMMON_KSU"; then
-                echo "$c"
-                return 0
-              fi
-            done
-            git -C /tmp/ksu-graph rev-parse "$ref"
-          }
-
-          TIP_KSU="$COMMON_KSU"
-          TIP_BAKASU=$(resolve_fork_tip refs/remotes/bakasu/main)
-          TIP_KSUN=$(resolve_fork_tip "refs/remotes/ksun/$KSUN_BRANCH")
-
-          # 5. Find latest commit on each susfs4ksu branch whose KSU target <= COMMON_KSU
-          resolve_susfs_tip() {
-            local ref="$1" c ksu_target
-            for c in $(git -C /tmp/susfs-graph rev-list "$ref"); do
-              ksu_target=$(get_ksu_ref_from_log /tmp/susfs-graph "$c")
-              if [ -z "$ksu_target" ] || git -C /tmp/ksu-graph merge-base --is-ancestor "$ksu_target" "$COMMON_KSU"; then
-                echo "$c"
-                return 0
-              fi
-            done
-            git -C /tmp/susfs-graph rev-parse "$ref"
-          }
-
-          TIP_SUSFS_510=$(resolve_susfs_tip refs/remotes/simon/gki-android12-5.10)
-          TIP_SUSFS_515=$(resolve_susfs_tip refs/remotes/simon/gki-android13-5.15)
-          TIP_SUSFS_61=$(resolve_susfs_tip refs/remotes/simon/gki-android14-6.1)
-          TIP_SUSFS_66=$(resolve_susfs_tip refs/remotes/simon/gki-android15-6.6)
-
-          # 6. Exact range for pershoot's custom susfs4ksu commits
-          PERSHOOT_SUSFS_BASE=$(git -C /tmp/susfs-graph merge-base refs/remotes/simon/gki-android14-6.1 refs/remotes/pershoot/gki-android14-6.1-dev)
-          PERSHOOT_SUSFS_TIP=$(git -C /tmp/susfs-graph rev-parse refs/remotes/pershoot/gki-android14-6.1-dev)
-
-          # 7. Remaining standalone repos
-          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
-          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | awk '$2 == "refs/heads/master" {print $1; exit}')
-          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
-
-          echo "COMMON_KSU=$COMMON_KSU"
-          echo "TIP_BAKASU=$TIP_BAKASU"
-          echo "TIP_KSUN=$TIP_KSUN"
-
-          emit common_ksu_base "$COMMON_KSU"
-          emit ksu_commit "$TIP_KSU"
-          emit bakasu_commit "$TIP_BAKASU"
           emit ksun_commit "$TIP_KSUN"
+          emit ksu_commit "$PIN_KERNELSU"
+          emit bakasu_commit "$PIN_BAKASU"
           emit susfs_510 "$TIP_SUSFS_510"
           emit susfs_515 "$TIP_SUSFS_515"
           emit susfs_61 "$TIP_SUSFS_61"
           emit susfs_66 "$TIP_SUSFS_66"
-          emit pershoot_susfs_base "$PERSHOOT_SUSFS_BASE"
-          emit pershoot_susfs_tip "$PERSHOOT_SUSFS_TIP"
           emit bbg_commit "$TIP_BBG"
           emit nm_commit "$TIP_NM"
           emit usb_commit "$TIP_USB"
@@ -330,8 +177,6 @@ jobs:
       susfs_515_commit: ${{ needs.resolve-roots.outputs.susfs_515 }}
       susfs_61_commit: ${{ needs.resolve-roots.outputs.susfs_61 }}
       susfs_66_commit: ${{ needs.resolve-roots.outputs.susfs_66 }}
-      pershoot_susfs_base: ${{ needs.resolve-roots.outputs.pershoot_susfs_base }}
-      pershoot_susfs_tip: ${{ needs.resolve-roots.outputs.pershoot_susfs_tip }}
       bbg: ${{ inputs.bbg }}
       bbg_commit: ${{ needs.resolve-roots.outputs.bbg_commit }}
       unicodefix: ${{ inputs.unicodefix }}
