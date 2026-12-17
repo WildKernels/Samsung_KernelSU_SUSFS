@@ -144,14 +144,13 @@ jobs:
           TIP_KSU=$(git ls-remote https://github.com/tiann/KernelSU.git refs/heads/main | cut -f1)
           TIP_BAKASU=$(git ls-remote https://github.com/Baka-SU/BakaSU.git refs/heads/main | cut -f1)
 
-          TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
-          TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
-          TIP_SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | cut -f1)
-          TIP_SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | cut -f1)
-          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)
-          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
-          # USB-Arsenal default branch is 'main', not 'master'
-          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
+          TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | awk '$2 == "refs/heads/main" {print $1; exit}')
+          TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | awk '$2 == "refs/heads/main" {print $1; exit}')
+          TIP_SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | awk '$2 == "refs/heads/main" {print $1; exit}')
+          TIP_SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | awk '$2 == "refs/heads/main" {print $1; exit}')
+          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
+          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | awk '$2 == "refs/heads/master" {print $1; exit}')
+          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | awk '$2 == "refs/heads/main" {print $1; exit}')
 
           emit ksun_commit "$TIP_KSUN"
           emit ksu_commit "$TIP_KSU"
