@@ -27,12 +27,6 @@ on:
       susfs_66_commit:
         required: true
         type: string
-      pershoot_susfs_base:
-        required: true
-        type: string
-      pershoot_susfs_tip:
-        required: true
-        type: string
       bbg:
         required: true
         type: string
