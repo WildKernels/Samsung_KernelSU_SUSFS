@@ -146,9 +146,9 @@ jobs:
 
           # 1. Fetch commit-only history for KSU & forks
           git init --bare /tmp/ksu-graph
-          git -C /tmp/ksu-graph remote add ksu https://github.com
-          git -C /tmp/ksu-graph remote add bakasu https://github.com
-          git -C /tmp/ksu-graph remote add ksun https://github.com
+          git -C /tmp/ksu-graph remote add ksu https://github.com/tiann/KernelSU.git
+          git -C /tmp/ksu-graph remote add bakasu https://github.com/Baka-SU/BakaSU.git
+          git -C /tmp/ksu-graph remote add ksun https://github.com/pershoot/KernelSU-Next.git
 
           git -C /tmp/ksu-graph fetch --filter=blob:none ksu refs/heads/main:refs/remotes/ksu/main
           git -C /tmp/ksu-graph fetch --filter=blob:none bakasu refs/heads/main:refs/remotes/bakasu/main
@@ -156,8 +156,8 @@ jobs:
 
           # 2. Fetch commit-only history for simonpunk & pershoot susfs4ksu
           git init --bare /tmp/susfs-graph
-          git -C /tmp/susfs-graph remote add simon https://gitlab.com
-          git -C /tmp/susfs-graph remote add pershoot https://gitlab.com
+          git -C /tmp/susfs-graph remote add simon https://gitlab.com/simonpunk/susfs4ksu.git
+          git -C /tmp/susfs-graph remote add pershoot https://gitlab.com/pershoot/susfs4ksu.git
 
           SUSFS_BRANCHES="gki-android12-5.10 gki-android13-5.15 gki-android14-6.1 gki-android15-6.6"
           for b in $SUSFS_BRANCHES; do
@@ -277,9 +277,9 @@ jobs:
           PERSHOOT_SUSFS_TIP=$(git -C /tmp/susfs-graph rev-parse refs/remotes/pershoot/gki-android14-6.1-dev)
 
           # 7. Remaining standalone repos
-          TIP_BBG=$(git ls-remote https://github.com refs/heads/main | cut -f1)
-          TIP_NM=$(git ls-remote https://github.com refs/heads/master | cut -f1)
-          TIP_USB=$(git ls-remote https://github.com refs/heads/main | cut -f1)
+          TIP_BBG=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)
+          TIP_NM=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)
+          TIP_USB=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/main | cut -f1)
 
           emit common_ksu_base "$COMMON_KSU"
           emit ksu_commit "$TIP_KSU"
