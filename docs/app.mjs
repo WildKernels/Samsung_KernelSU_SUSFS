@@ -226,32 +226,22 @@ function escapeHtml(value) {
   })[character]);
 }
 
-// Populate the model dropdown
-function populateModelOptions(select, catalog) {
+// Populate model autocomplete suggestions
+function populateModelOptions(datalist, catalog) {
   const models = getAvailableModels(catalog);
 
-  select.innerHTML = '';
-
-  if (!models.length) {
-    select.add(new Option('No models available', ''));
-    select.disabled = true;
-    return;
-  }
-
-  select.add(new Option('Select your device...', ''));
-
-  for (const model of models) {
-    select.add(new Option(model, model));
-  }
-
-  select.disabled = false;
+  datalist.innerHTML = models
+    .map((model) =>
+      `<option value="${escapeHtml(model)}"></option>`
+    )
+    .join('');
 }
 
 // Render lookup results
 function renderResults(container, result, type = 'build') {
   if (!result.entries.length) {
     const message = type === 'model'
-      ? 'No catalog entries found for this model.'
+      ? 'No catalog entries found for this model. Check the model number and try again.'
       : 'That build number is not in the compatibility catalog yet. Don’t flash a kernel based on a guessed One UI version or model family.';
 
     container.innerHTML = `
@@ -412,7 +402,8 @@ async function startFinder() {
   const submit = document.querySelector('#find-button');
 
   const modelForm = document.querySelector('#model-form');
-  const modelSelect = document.querySelector('#model-number');
+  const modelInput = document.querySelector('#model-number');
+  const modelDatalist = document.querySelector('#model-options');
   const modelButton = document.querySelector('#model-button');
 
   const results = document.querySelector('#results');
@@ -429,15 +420,13 @@ async function startFinder() {
       return response.json();
     });
 
-  // Load available models into dropdown
+  // Load available models into autocomplete suggestions
   catalogPromise
     .then((catalog) => {
-      populateModelOptions(modelSelect, catalog);
+      populateModelOptions(modelDatalist, catalog);
     })
     .catch(() => {
-      modelSelect.innerHTML =
-        '<option value="">Could not load models</option>';
-      modelSelect.disabled = true;
+      modelDatalist.innerHTML = '';
     });
 
   // Firmware build number search
@@ -488,16 +477,16 @@ async function startFinder() {
   modelForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const model = normalizeModel(modelSelect.value);
+    const model = normalizeModel(modelInput.value);
 
-    if (!model) {
+    if (!/^[A-Z0-9-]+$/.test(model)) {
       results.innerHTML = `
         <div class="notice notice-warning">
-          Select a Samsung model first.
+          Enter a valid Samsung model number, such as SM-S928B.
         </div>
       `;
 
-      modelSelect.focus();
+      modelInput.focus();
       return;
     }
 
@@ -524,7 +513,7 @@ async function startFinder() {
       `;
     } finally {
       modelButton.disabled = false;
-      modelButton.textContent = 'Browse model';
+      modelButton.textContent = 'Find model';
     }
   });
 }
