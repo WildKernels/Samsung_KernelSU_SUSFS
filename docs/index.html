@@ -125,24 +125,28 @@
 
       <div class="lookup-divider">OR</div>
 
-      <form id="model-form">
-        <label for="model-number">Browse by Samsung model number</label>
-
-        <div class="input-row">
-          <select id="model-number" name="model-number" disabled>
-            <option value="">Loading supported models...</option>
-          </select>
-
-          <button id="model-button" type="submit" disabled>
-            Browse model
-          </button>
-        </div>
-
-        <p class="helper">
-          Select your device model to see all available One UI versions
-          and their corresponding kernel source branches.
-        </p>
-      </form>
+      <form id="model-form" class="finder-form">
+  <label for="model-number">Browse by device model</label>
+  <div class="input-row">
+    <input
+      id="model-number"
+      name="model-number"
+      type="text"
+      list="model-options"
+      placeholder="e.g. SM-S928B"
+      autocomplete="off"
+      spellcheck="false"
+      required
+    >
+    <datalist id="model-options"></datalist>
+    <button id="model-button" type="submit">
+      Find model
+    </button>
+  </div>
+  <p class="helper">
+    Enter your Samsung model number to see all supported One UI versions.
+  </p>
+</form>
     </section>
 
     <div id="results" aria-live="polite" aria-atomic="false"></div>
