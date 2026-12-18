@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10110f">
-  <meta name="description" content="Find a Wild Kernels Samsung AnyKernel3 package by your exact Samsung firmware build number.">
+  <meta name="description" content="Find compatible Wild Kernels Samsung AnyKernel3 packages by firmware build number or device model.">
   <title>Samsung Kernel Finder · Wild Kernels</title>
   <style>
     :root {
@@ -125,7 +125,7 @@
 
       <div class="lookup-divider">OR</div>
 
-      <form id="model-form" class="finder-form">
+      <form id="model-form">
   <label for="model-number">Browse by device model</label>
   <div class="input-row">
     <input
@@ -133,15 +133,14 @@
       name="model-number"
       type="text"
       list="model-options"
-      placeholder="e.g. SM-S928B"
       autocomplete="off"
+      autocapitalize="characters"
       spellcheck="false"
+      placeholder="e.g. SM-S928B"
       required
     >
     <datalist id="model-options"></datalist>
-    <button id="model-button" type="submit">
-      Find model
-    </button>
+    <button id="model-button" type="submit">Find model</button>
   </div>
   <p class="helper">
     Enter your Samsung model number to see all supported One UI versions.
