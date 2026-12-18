@@ -80,6 +80,27 @@
       .match-heading { flex-direction: column; }
       .badge { white-space: normal; }
     }
+      cursor: wait;
+}
+
+.lookup-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 25px 0;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.lookup-divider::before,
+.lookup-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
   </style>
 </head>
 <body>
@@ -102,6 +123,27 @@
         </div>
         <p class="helper" id="build-help">Find it in Settings → About phone → Software information → Build number. Enter the full code; matching ignores letter case.</p>
         <button class="example" type="button" id="example-button">Try example: S928BXXS6DZF3</button>
+    </form>
+
+      <div class="lookup-divider">OR</div>
+
+      <form id="model-form">
+        <label for="model-number">Browse by Samsung model number</label>
+
+        <div class="input-row">
+          <select id="model-number" name="model-number" disabled>
+            <option value="">Loading supported models...</option>
+          </select>
+
+          <button id="model-button" type="submit" disabled>
+            Browse model
+          </button>
+        </div>
+
+        <p class="helper">
+          Select your device model to see all available One UI versions
+          and their corresponding kernel source branches.
+        </p>
       </form>
     </section>
 
