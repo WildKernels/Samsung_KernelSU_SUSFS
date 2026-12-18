@@ -1,0 +1,12 @@
+name: ptrace patch
+description: add ptrace patch for kernels 5.15 and lower
+
+runs:
+ using: composite
+ steps:
+  - name: apply ptrace patch from kernel patches
+    shell: bash
+    run: |
+      cd "$COMMON"
+      patch -p1 < "$KERNEL_PATCHES/gki_ptrace.patch"
+      echo "ptrace patched applied!"
