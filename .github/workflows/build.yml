@@ -208,6 +208,10 @@ jobs:
         if: inputs.usb_arsenal == 'true'
         uses: ./.github/actions/usb-arsenal
 
+      - name: Add ptrace patch
+        if: env.KERNEL_VER == '5.10' || env.KERNEL_VER == '5.15'
+        uses: ./.github/actions/ptrace
+        
       - name: Add ntsync
         if: inputs.ntsync == 'true'
         uses: ./.github/actions/ntsync
