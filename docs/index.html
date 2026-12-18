@@ -110,7 +110,7 @@
 
     <p class="eyebrow">Samsung · Build compatibility lookup</p>
     <h1>Find your<br>kernel package.</h1>
-    <p class="intro">Enter your phone’s exact software build number. We’ll match it against the compatibility catalog and find the AnyKernel3 ZIP built for its kernel source.</p>
+    <p class="intro">Find the right Wild Kernels package for your Samsung device. Search using your exact firmware build number or browse all supported One UI versions by device model.</p>
 
     <section class="panel" aria-labelledby="form-label">
       <form id="finder-form">
@@ -127,6 +127,7 @@
 
       <form id="model-form">
   <label for="model-number">Browse by device model</label>
+
   <div class="input-row">
     <input
       id="model-number"
@@ -139,9 +140,14 @@
       placeholder="e.g. SM-S928B"
       required
     >
+
     <datalist id="model-options"></datalist>
-    <button id="model-button" type="submit">Find model</button>
+
+    <button id="model-button" type="submit">
+      Find model
+    </button>
   </div>
+
   <p class="helper">
     Enter your Samsung model number to see all supported One UI versions.
   </p>
@@ -150,7 +156,10 @@
 
     <div id="results" aria-live="polite" aria-atomic="false"></div>
 
-    <aside class="caution"><strong>Check before flashing.</strong> One UI versions can use different kernel sources, and a wrong kernel can bootloop your device. Only exact build numbers listed in the catalog are matched; this tool does not infer compatibility from a model name. Back up your data and follow the repository’s install instructions.</aside>
+    <aside class="caution">
+  <strong>Check before flashing.</strong>
+  One UI versions can use different kernel sources, and flashing an incompatible kernel can cause a bootloop. Firmware build-number searches verify exact catalog matches, while model browsing shows all catalogued One UI versions for your device. Always verify that you select the correct source for your installed firmware. Back up your data and follow the repository’s installation instructions.
+</aside>
 
     <footer>
       <span>Compatibility data is curated, not guessed.</span>
