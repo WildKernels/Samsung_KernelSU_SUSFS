@@ -1,13 +1,6 @@
 name: 'Apply BORE Scheduler'
 description: 'Download and apply the BORE scheduler patch with kABI/KMI preservation'
 
-inputs:
-  kernel_version:
-    description: 'Kernel version (e.g. 5.10, 6.1)'
-    required: false
-    type: string
-    default: ''
-
 runs:
   using: 'composite'
   steps:
@@ -24,7 +17,7 @@ runs:
       run: |
         cd "$COMMON"
         if [[ $KERNEL_VER == 5.10 ]]; then
-          patch -p1 < "${{ github.action_path }}/patches/0001-linux5.15.y-bore5.1.0.patch"
+          patch -p1 < "$BORE/patches/legacy/linux-5.10-bore/0001-linux5.10.y-bore5.1.0.patch"
         elif [[ $KERNEL_VER == 5.15 ]]; then
          patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0001-linux5.15.y-bore5.1.0.patch"
          patch -p1 < "$BORE/patches/legacy/linux-5.15-bore/0002-constgran-vanilla-max.patch"
@@ -32,10 +25,10 @@ runs:
          patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0001-linux6.1.y-bore5.1.0.patch"
          patch -p1 < "$BORE/patches/legacy/linux-6.1-bore/0002-constgran-vanilla-max.patch"
         elif [[ $KERNEL_VER == 6.6 ]]; then
-          if patch -p1 --dry-run < "${{ github.action_path }}/patches/0001-linux6.6y-bore-5.3.0.patch"; then
-           patch -p1 < "${{ github.action_path }}/patches/0001-linux6.6y-bore-5.3.0.patch"
+          if patch -p1 --dry-run < "$BORE/patches/legacy/linux-6.6-bore/0001-linux6.6y-bore-5.3.0.patch"; then
+           patch -p1 < "$BORE/patches/legacy/linux-6.6-bore/0001-linux6.6y-bore-5.3.0.patch"
           else
-           patch -p1 < "${{ github.action_path }}/patches/0002-linux6.6y-bore-5.3.0.patch"
+           patch -p1 < "$BORE/patches/linux-6.6-bore/0002-linux6.6y-bore-5.3.0.patch"
           fi
         fi
 
