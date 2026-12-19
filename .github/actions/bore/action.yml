@@ -44,10 +44,5 @@ runs:
       run: |
         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_SCHED_BORE
 
-        cd "$COMMON"
-        if grep -q "CONFIG_MIN_BASE_SLICE_NS" "$COMMON/init/Kconfig" 2>/dev/null || grep -q "MIN_BASE_SLICE_NS" "$COMMON/kernel/sched/fair.c" 2>/dev/null; then
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --set-val CONFIG_MIN_BASE_SLICE_NS 2000000 || true
-        fi
-
         echo "CONFIG_SCHED_BORE enabled in $GKI_DEFCONFIG"
       
