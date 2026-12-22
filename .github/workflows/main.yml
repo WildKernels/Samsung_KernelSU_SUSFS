@@ -145,7 +145,7 @@ jobs:
           TIP_KSUN=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git "refs/heads/$KSUN_BRANCH" | cut -f1)
           TIP_KSU=$(git ls-remote https://github.com/tiann/KernelSU.git refs/heads/main | cut -f1)
           TIP_BAKASU=$(git ls-remote https://github.com/Baka-SU/BakaSU.git refs/heads/main | cut -f1)
-          TIP_FINASU=$(git ls-remote https://github.com/LyraVoid/FinaSU.git refs/heads/main | cut -f1)
+          TIP_FINASU=$(git ls-remote https://github.com/LyraVoid/FinaSU.git refs/heads/master | cut -f1)
 
           TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
           TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
