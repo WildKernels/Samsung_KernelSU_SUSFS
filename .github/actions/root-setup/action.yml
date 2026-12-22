@@ -50,8 +50,8 @@ runs:
           finasu)
             directory="FinaSU"
             manager="FinaSU Manager"
-            repobranch="main"
-            commitbranch="main"
+            repobranch="master"
+            commitbranch="master"
             setup_url="https://raw.githubusercontent.com/LyraVoid/FinaSU/refs/heads/master/kernel/setup.sh"
             ;;  
         #sukisu-nova)
