@@ -1829,6 +1829,57 @@
 		"A057GXXSDDZK3"
       ],
       "notes": "Mapped to the SM-A057M-Oneui7-DZH1 matrix source from the user-provided Samsung Android 15 source archive list."
+    },
+    {
+      "model": "SM-S908N",
+      "oneUi": "One UI 8",
+      "sourceBranch": "SM-908N-Oneui8",
+      "buildNumbers": [
+        "S908NKSU7GYJ1",
+        "S908USQU8GYJ1",
+        "S908U1UEU8GYJ1",
+        "S908WVLU8GYJ1",
+        "SCG14KDU1EYJ3",
+        "SC52COMU1EYJ5",
+        "S908NKSS7GYK3",
+        "S908USQS8GYK3",
+        "S908U1UES8GYK3",
+        "S908WVLS8GYK3",
+        "S908NKSS7GYL1",
+        "S908USQS8GYL1",
+        "S908U1UES8GYL1",
+        "S908NKSS7GZA1",
+        "S908USQS8GZA1",
+        "S908U1UES8GZA1",
+        "S908WVLS8GZA1",
+        "S908NKSS8GZB2",
+        "S908USQS9GZB4",
+        "S908U1UES9GZB4",
+        "SCG14KDS1EZB4",
+        "SC52COMS1EZB4",
+        "S908WVLS9GZB6",
+        "S908NKSS9GZE5",
+        "S908U1UESAGZE3",
+        "S908USQSAGZE3",
+        "S908WVLSAGZE3",
+        "SC52COMS1EZE3",
+        "SCG14KDS1EZE3",
+        "S908USQSAGZF3",
+        "S908U1UESAGZF3",
+        "S908NKSS9GZH3",
+        "S908U1UESAGZH3",
+        "S908USQSAGZH3"
+      ],
+      "notes": "Mapped to the SM-S908N-Oneui8 matrix source from the user-provided Samsung Android 16 source archive list."
+    },
+    {
+      "model": "SM-A155M",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-A155M-Oneui7-CYF1",
+      "buildNumbers": [
+		"A155MUBS7CYF1"
+      ],
+      "notes": "Mapped to the SM-A155M-Oneui7-CYF1 matrix source from the user-provided Samsung Android 15 source archive list."
     }
   ]
 }
