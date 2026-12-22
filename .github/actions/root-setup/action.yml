@@ -194,12 +194,28 @@ runs:
           # SukiSU targets KSU_VERSION and VERSION_TAG explicitly
           sed -i "s|^KSU_VERSION :=.*|KSU_VERSION := ${KSU_VERSION}|" Kbuild
           sed -i "s|^VERSION_TAG.*:=.*|VERSION_TAG := ${KSU_GIT_TAG}|" Kbuild
-        elif [ "$flavor" = "kernelsu" || "$flavor" = "finasu" ]; then
+        elif [ "$flavor" = "kernelsu" ]; then
           # tiann KernelSU: replace the git-count query with the resolved
           # count, mark it valid, and hardcode the evaluated version.
           sed -i "s|^KSU_GIT_VERSION :=.*|KSU_GIT_VERSION := ${KSU_GIT_VERSION}|" Kbuild
           sed -i "s|^KSU_GIT_VERSION_VALID :=.*|KSU_GIT_VERSION_VALID := 1|" Kbuild
           sed -i "s|^\$(eval KSU_VERSION=\$(shell expr 30000 + \$(KSU_GIT_VERSION)))|\$(eval KSU_VERSION=${KSU_VERSION})|" Kbuild
+        elif ["$flavor" = "finasu" ]; then
+          CLEAN_TAG="${KSU_GIT_TAG#v}"
+          KSU_VERSION_FULL="v${CLEAN_TAG}-${KSU_SHORT}@${commitbranch}"
+
+          sed -i \
+            -e "s|^KSU_GIT_VERSION :=.*|KSU_GIT_VERSION := ${KSU_GIT_VERSION}|" \
+            -e "s|^KSU_GIT_VERSION_VALID :=.*|KSU_GIT_VERSION_VALID := 1|" \
+            -e "s|^\$(eval KSU_VERSION=\$(shell expr 30000 + \$(KSU_GIT_VERSION)))|\$(eval KSU_VERSION=${KSU_VERSION})|" \
+            -e "s|^KSU_VERSION_TAG :=.*|KSU_VERSION_TAG := ${CLEAN_TAG}|" \
+            -e "s|^KSU_VERSION_SHA :=.*|KSU_VERSION_SHA := ${KSU_SHORT}|" \
+            -e "s|^KSU_VERSION_BRANCH :=.*|KSU_VERSION_BRANCH := ${commitbranch}|" \
+            -e "s|^KSU_VERSION_FULL := v\$(if.*|KSU_VERSION_FULL := ${KSU_VERSION_FULL}|" \
+            -e "s|^ccflags-y += -DKSU_VERSION=16|ccflags-y += -DKSU_VERSION=${KSU_VERSION}|" \
+            -e "s|^KSU_VERSION_FULL := v0\.0\.0-00000000@unknown|KSU_VERSION_FULL := ${KSU_VERSION_FULL}|" \
+            Kbuild
+        
         fi
 
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
