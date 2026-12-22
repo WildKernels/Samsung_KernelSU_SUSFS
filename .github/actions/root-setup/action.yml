@@ -47,7 +47,14 @@ runs:
             commitbranch="main"
             setup_url="https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh"
             ;;
-          #sukisu-nova)
+          finasu)
+            directory="FinaSU"
+            manager="FinaSU Manager"
+            repobranch="main"
+            commitbranch="main"
+            setup_url="https://raw.githubusercontent.com/LyraVoid/FinaSU/refs/heads/master/kernel/setup.sh"
+            ;;  
+        #sukisu-nova)
           #  directory="KernelSU"
           #  manager="SukiSU-Nova Manager"
           #  if [[ ${{ inputs.susfs }} == 'true' ]]; then
@@ -187,7 +194,7 @@ runs:
           # SukiSU targets KSU_VERSION and VERSION_TAG explicitly
           sed -i "s|^KSU_VERSION :=.*|KSU_VERSION := ${KSU_VERSION}|" Kbuild
           sed -i "s|^VERSION_TAG.*:=.*|VERSION_TAG := ${KSU_GIT_TAG}|" Kbuild
-        else
+        elif [ "$flavor" = "kernelsu" || "$flavor" = "finasu" ]; then
           # tiann KernelSU: replace the git-count query with the resolved
           # count, mark it valid, and hardcode the evaluated version.
           sed -i "s|^KSU_GIT_VERSION :=.*|KSU_GIT_VERSION := ${KSU_GIT_VERSION}|" Kbuild
@@ -198,9 +205,42 @@ runs:
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
         echo "KSU_VERSION=$KSU_VERSION" >> "$GITHUB_ENV"
 
-    - name: Enable root configuration
+    - name: add ksu config to defconfig based on susfs on or off
       shell: bash
       run: |
-         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+         FLAV="${{ inputs.flavor }}"
+         if [[ ${{ inputs.susfs }} == 'false' ]]; then
+          case "$FLAV" in
+         kernelsu)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU ;;
+         next)
+         #IF KPROBES DON'T WORK NEED TO ADD MANUAL HOOKS
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KPROBES
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KPROBE_EVENTS
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_KPROBE_HOOKS ;;
+         bakasu)
+          #NEED TO ADD MANUAL HOOKS, BUILD BAKASU ONLY WITH SUSFS FOR NOW
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_MANUAL_HOOK ;;
+         finasu)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_TRACEPOINT ;;
+         esac
+         else
+          case "$FLAV" in
+          kernelsu)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU ;;
+         next)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU ;;
+         bakasu)
+          #NEED TO ADD MANUAL HOOKS, BUILD BAKASU ONLY WITH SUSFS FOR NOW
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU;;
+         finasu)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_SUSFS_INLINE ;;
+         esac
+         fi
+         #WHEN SUSFS ENABLED, THE SUSFS ACTION ALREADY ADDS CONFIG_KSU_SUSFS=Y, DON'T NEED TO ADD IT HERE. THESE ARE ONLY THE KSU CONFIGS FOR ALL THE FLAVORS WITH AND WITHOUT SUSFS, AS FOR SOME FLAVORS THEY ARE DIFFERENT
 
          #NOTE: WHEN SUSFS IS DISABLED, ADD MANUAL HOOKS. WILL ADD IN AT A LATER DATE. FOR NOW BUILD WITH SUSFS ONLY!
