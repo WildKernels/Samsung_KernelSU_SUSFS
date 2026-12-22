@@ -23,11 +23,11 @@ Samsung kernels built on Samsung's open sources from [opensource.samsung.com/mai
 
 ## Features
 
-- **KernelSU / KernelSU-Next / ReSukiSU** — root implementations
-- **susfs4ksu** — root hiding (incl. Ptrace Leak Fix, Unicode Fix)
-- **NoMount / Mountify** — mount metamodules
+- **KernelSU / KernelSU-Next / BakaSU** — root implementations
+- **susfs4ksu** — root hiding
+- **NoMount** — mount metamodule
 - **Baseband Guard** — partition protection
-- **Networking** — BBR, IPSet
+- **Networking** — BBRV3, IPSet
 - **TMPFS** — xattr / POSIX ACLs
 - **Performance** — incl. NTSync
 - **DroidSpaces** — container runtime
