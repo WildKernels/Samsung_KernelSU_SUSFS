@@ -85,7 +85,7 @@ runs:
           exit 1
         fi
 
-        if ["$flavor" != "sukisu" ] && { [ -e "$drivers_dir/kernelsu" ] || [ -L "$drivers_dir/kernelsu" ]; }; then
+        if [ "$flavor" != "sukisu" ] && { [ -e "$drivers_dir/kernelsu" ] || [ -L "$drivers_dir/kernelsu" ]; }; then
           echo "Refusing to replace an existing kernelsu integration." >&2
           exit 1
         fi
