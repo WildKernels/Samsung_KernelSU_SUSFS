@@ -246,7 +246,7 @@ runs:
          bakasu)
           #NEED TO ADD MANUAL HOOKS, BUILD BAKASU ONLY WITH SUSFS FOR NOW
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_MANUAL_HOOK ;;
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SUSFS ;;
          finasu)
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_TRACEPOINT ;;
