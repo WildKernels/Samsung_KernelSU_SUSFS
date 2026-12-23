@@ -36,7 +36,6 @@ on:
           - KernelSU
           - BakaSU
           - FinaSU
-          - SukiSU-Nova
           - All
           - none
         default: KernelSU-Next
@@ -116,7 +115,6 @@ jobs:
       ksu_commit: ${{ steps.pins.outputs.ksu_commit }}
       bakasu_commit: ${{ steps.pins.outputs.bakasu_commit }}
       finasu_commit: ${{ steps.pins.outputs.finasu_commit }}
-      sukisu_commit: ${{ steps.pins.outputs.sukisu_commit }}
       susfs_510: ${{ steps.pins.outputs.susfs_510 }}
       susfs_515: ${{ steps.pins.outputs.susfs_515 }}
       susfs_61: ${{ steps.pins.outputs.susfs_61 }}
@@ -150,7 +148,6 @@ jobs:
           TIP_KSU=$(git ls-remote https://github.com/tiann/KernelSU.git refs/heads/main | cut -f1)
           TIP_BAKASU=$(git ls-remote https://github.com/Baka-SU/BakaSU.git refs/heads/main | cut -f1)
           TIP_FINASU=$(git ls-remote https://github.com/LyraVoid/FinaSU.git refs/heads/master | cut -f1)
-          TIP_SUKISU=$(git ls-remote https://github.com/SukiSU-Nova/SukiSU-Nova.git "refs/heads/$SUKI_BRANCH" | cut -f1)
 
           TIP_SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)
           TIP_SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)
@@ -164,7 +161,6 @@ jobs:
           emit ksu_commit "$TIP_KSU"
           emit bakasu_commit "$TIP_BAKASU"
           emit finasu_commit "$TIP_FINASU"
-          emit sukisu_commit "$TIP_SUKISU"
           emit susfs_510 "$TIP_SUSFS_510"
           emit susfs_515 "$TIP_SUSFS_515"
           emit susfs_61 "$TIP_SUSFS_61"
@@ -179,7 +175,7 @@ jobs:
       fail-fast: false
       matrix:
         # One run per selected root implementation; `All` fans out over all flavors.
-        flavor: ${{ fromJSON(inputs.root_flavor == 'All' && '["next","kernelsu","bakasu","finasu","sukisu-nova"]' || inputs.root_flavor == 'KernelSU-Next' && '["next"]' || inputs.root_flavor == 'KernelSU' && '["kernelsu"]' || inputs.root_flavor == 'BakaSU' && '["bakasu"]' || inputs.root_flavor == 'FinaSU' && '["finasu"]' || inputs.root_flavor == 'SukiSU-Nova' && '["sukisu"]' || '["none"]') }}
+        flavor: ${{ fromJSON(inputs.root_flavor == 'All' && '["next","kernelsu","bakasu","finasu"]' || inputs.root_flavor == 'KernelSU-Next' && '["next"]' || inputs.root_flavor == 'KernelSU' && '["kernelsu"]' || inputs.root_flavor == 'BakaSU' && '["bakasu"]' || inputs.root_flavor == 'FinaSU' && '["finasu"]' || '["none"]') }}
     uses: ./.github/workflows/kernel-samsung.yml
     secrets: inherit
     with:
@@ -194,7 +190,7 @@ jobs:
       nomount: ${{ inputs.nomount }}
       nomount_commit: ${{ needs.resolve-roots.outputs.nm_commit }}
       root_flavor: ${{ matrix.flavor }}
-      root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || matrix.flavor == 'finasu' && needs.resolve-roots.outputs.finasu_commit || matrix.flavor == 'sukisu' && needs.resolve-roots.outputs.sukisu_commit || '' }}
+      root_commit: ${{ matrix.flavor == 'next' && needs.resolve-roots.outputs.ksun_commit || matrix.flavor == 'kernelsu' && needs.resolve-roots.outputs.ksu_commit || matrix.flavor == 'bakasu' && needs.resolve-roots.outputs.bakasu_commit || matrix.flavor == 'finasu' && needs.resolve-roots.outputs.finasu_commit || '' }}
       droidspace: ${{ inputs.droidspace }}
       usb_arsenal: ${{ inputs.usb_arsenal }}
       usb_arsenal_commit: ${{ needs.resolve-roots.outputs.usb_commit }}
