@@ -237,7 +237,7 @@ runs:
         
             grep -n "KSU_VERSION" Kbuild
         
-        elif [ "$flavor" = "sukisu-nova" ] && [ "$repobranch" = "builtin" ]; then
+        elif [ "$flavor" = "sukisu" ] && [ "$repobranch" = "builtin" ]; then
           MK="$COMMON/drivers/kernelsu/Makefile"
 
           SHA="$KSU_SHORT"
