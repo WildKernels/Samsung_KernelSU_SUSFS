@@ -54,18 +54,18 @@ runs:
             commitbranch="master"
             setup_url="https://raw.githubusercontent.com/LyraVoid/FinaSU/refs/heads/master/kernel/setup.sh"
             ;;  
-        #sukisu-nova)
-          #  directory="KernelSU"
-          #  manager="SukiSU-Nova Manager"
-          #  if [[ ${{ inputs.susfs }} == 'true' ]]; then
-          #   repobranch="builtin"
-          #   commitbranch="main"
-          #  else
-          #   repobranch="main"
-          #   commitbranch="main"
-          #  fi
-          #  setup_url="https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/raw/branch/main/kernel/setup.sh"
-          #  ;;
+        sukisu)
+            directory="SukiSU-Nova"
+            manager="SukiSU-Nova Manager"
+            if [[ ${{ inputs.susfs }} == 'true' ]]; then
+             repobranch="builtin"
+             commitbranch="main"
+            else
+             repobranch="main"
+             commitbranch="main"
+            fi
+            repo_url="https://github.com/SukiSU-Nova/SukiSU-Nova.git"
+            ;;
           *)
             echo "Unsupported root flavor: $flavor" >&2
             exit 2
@@ -85,7 +85,7 @@ runs:
           exit 1
         fi
 
-        if [ -e "$drivers_dir/kernelsu" ] || [ -L "$drivers_dir/kernelsu" ]; then
+        if ["$flavor" != "sukisu" ] && { [ -e "$drivers_dir/kernelsu" ] || [ -L "$drivers_dir/kernelsu" ]; }; then
           echo "Refusing to replace an existing kernelsu integration." >&2
           exit 1
         fi
@@ -95,10 +95,13 @@ runs:
         fi
 
         cd "$COMMON"
-        curl -LSs "$setup_url" | bash -s "${ROOT_COMMIT:-$repobranch}"
-        #git clone --no-checkout "$repo" "$directory"
-        #git -C "$directory" fetch --depth=1 origin "$expected_commit"
-        #git -C "$directory" checkout --detach "$expected_commit"
+        if [[ ${{ inputs.flavor }} == 'sukisu' ]]; then
+         git clone --no-checkout "$repo_url" "$directory"
+         git -C "$directory" fetch --depth=1 origin "$expected_commit"
+         git -C "$directory" checkout --detach "$expected_commit"
+        else
+         curl -LSs "$setup_url" | bash -s "${ROOT_COMMIT:-$repobranch}"
+        fi
         actual_commit="$(git -C "$directory" rev-parse HEAD)"
         if [ "$actual_commit" != "$expected_commit" ]; then
           echo "Root commit mismatch: expected $expected_commit, got $actual_commit." >&2
@@ -110,6 +113,16 @@ runs:
           echo "Selected root checkout does not contain a kernel integration." >&2
           exit 1
         fi
+
+        if [[ ${{ inputs.flavor }} == 'sukisu' ]]; then
+         mkdir -p "$drivers_dir/kernelsu"
+           if [ -d "$directory/kernel" ]; then
+             cp -a "$directory/kernel/." "$drivers_dir/kernelsu/"
+           else
+             cp -a "$directory/." "$drivers_dir/kernelsu/"
+           fi
+           echo "Materialized SukiSU-Nova drivers/kernelsu"
+         fi
         
         # Read the version before the flavor guards below touch the tree, so
         # the recorded version is not reported as -dirty.
@@ -224,6 +237,35 @@ runs:
         
             grep -n "KSU_VERSION" Kbuild
         
+        elif [ "$flavor" = "sukisu-nova" ] && [ "$repobranch" = "builtin" ]; then
+          MK="$COMMON/drivers/kernelsu/Makefile"
+
+          SHA="$KSU_SHORT"
+
+          COUNT=$(curl -fsSI \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/SukiSU-Nova/SukiSU-Nova/commits?sha=main&per_page=1" \
+            | grep -i '^link:' \
+            | sed -n 's/.*page=\([0-9]*\)>; rel="last".*/\1/p' || true)
+
+          [[ "$COUNT" =~ ^[0-9]+$ ]] || {
+            echo "::error::Could not count SukiSU-Nova main commits"
+            exit 1
+          }
+
+          sed -i -E \
+            -e "s|^(LOCAL_COUNT[[:space:]]*:=).*|\1 $COUNT|" \
+            -e "s|^(git_short_sha[[:space:]]*=).*|\1 $SHA|" \
+            -e "s|^(git_branch[[:space:]]*=).*|\1 builtin|" \
+            "$MK"
+
+          grep -qE "^LOCAL_COUNT[[:space:]]*:= $COUNT$" "$MK" || {
+            echo "::error::Failed to inject SukiSU-Nova version"
+            exit 1
+          }
+
+          echo "SukiSU-Nova builtin: LOCAL_COUNT=$COUNT, SHA=$SHA"
+
         fi
 
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
@@ -345,6 +387,10 @@ runs:
          finasu)
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_TRACEPOINT ;;
+         sukisu)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_EXT4_FS
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KPROBES ;;
          esac
          else
           case "$FLAV" in
@@ -358,6 +404,8 @@ runs:
          finasu)
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_SUSFS_INLINE ;;
+         sukisu)
+          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
          esac
          fi
          #WHEN SUSFS ENABLED, THE SUSFS ACTION ALREADY ADDS CONFIG_KSU_SUSFS=Y, DON'T NEED TO ADD IT HERE. THESE ARE ONLY THE KSU CONFIGS FOR ALL THE FLAVORS WITH AND WITHOUT SUSFS, AS FOR SOME FLAVORS THEY ARE DIFFERENT
