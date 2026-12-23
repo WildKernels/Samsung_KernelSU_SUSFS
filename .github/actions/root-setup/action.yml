@@ -5,7 +5,7 @@ inputs:
     description: 'kernelsu, next, or bakasu'
     required: true
   susfs:
-    description: 'is susfs enabled (for pershoot ksun fork)'
+    description: 'is susfs enabled (for pershoot ksun fork and defconfigs)'
     required: true
 
 runs:
@@ -228,6 +228,101 @@ runs:
 
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
         echo "KSU_VERSION=$KSU_VERSION" >> "$GITHUB_ENV"
+        
+    - name: Fix FinaSU manager signature
+      if: inputs.flavor == 'finasu'
+      shell: bash
+      env:
+          GH_TOKEN: ${{ github.token }}
+      run: |
+          set -euo pipefail
+          KERNEL_ROOT="$COMMON"
+          KB="$KERNEL_ROOT/drivers/kernelsu/Kbuild"
+          [ -f "$KB" ] || { echo "::error::$KB not found"; exit 1; }
+
+          api() { curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$1"; }
+          REL=$(api "https://api.github.com/repos/LyraVoid/FinaSU/releases/latest")
+
+          APK_URL=$(python3 -c '
+          import json, re, sys
+
+          data = json.load(sys.stdin)
+          assets = data.get("assets") or []
+          apks = [a.get("browser_download_url", "") for a in assets if isinstance(a, dict) and str(a.get("name", "")).endswith(".apk")]
+
+          def score(url):
+              name = url.rsplit("/", 1)[-1].lower()
+              is_arm64 = bool(re.search(r"arm64|aarch64", name))
+              has_other_arch = bool(re.search(r"armeabi|v7a|x86|riscv", name))
+              if not (is_arm64 or not has_other_arch):
+                  return None
+              is_release = 1 if "release" in name else 0
+              return (is_release, 1 if is_arm64 else 0)
+
+          ranked = []
+          for u in apks:
+              s = score(u)
+              if s is not None and u:
+                  ranked.append((s, u))
+
+          ranked.sort(key=lambda item: item[0], reverse=True)
+          print(ranked[0][1] if ranked else "")
+          ' <<< "$REL")
+
+          [ -n "$APK_URL" ] || { echo "::error::No arm64 FinaSU manager APK found in the latest release"; exit 1; }
+          echo "Reading manager signature from $APK_URL"
+          curl -fsSL -o "$RUNNER_TEMP/finasu-manager.apk" "$APK_URL"
+
+          cat > "$RUNNER_TEMP/apk_cert.py" << 'PYEOF'
+          import hashlib, struct, sys
+
+          def u32(b, o): return struct.unpack_from("<I", b, o)[0]
+          def u64(b, o): return struct.unpack_from("<Q", b, o)[0]
+
+          def signing_block(d):
+              i = d.rfind(b"PK\x05\x06")
+              if i < 0: raise SystemExit("no EOCD")
+              cd_off = u32(d, i + 16)
+              if d[cd_off - 16:cd_off] != b"APK Sig Block 42": raise SystemExit("no APK signing block (v1-only APK?)")
+              size = u64(d, cd_off - 24)
+              return d[cd_off - size - 8: cd_off - 24]
+
+          def pairs(blk):
+              o = 8
+              while o + 12 <= len(blk):
+                  n = u64(blk, o); pid = u32(blk, o + 8)
+                  yield pid, blk[o + 12: o + 8 + n]
+                  o += 8 + n
+
+          def lp(b, o):
+              n = u32(b, o); return b[o + 4:o + 4 + n], o + 4 + n
+
+          d = open(sys.argv[1], "rb").read()
+          certs = []
+          for pid, val in pairs(signing_block(d)):
+              if pid not in (0x7109871a, 0xf05368c0): continue
+              signers, _ = lp(val, 0); o = 0
+              while o < len(signers):
+                  signer, o = lp(signers, o)
+                  signed, _ = lp(signer, 0)
+                  _digests, p = lp(signed, 0)
+                  cert_seq, _ = lp(signed, p)
+                  c = 0
+                  while c < len(cert_seq):
+                      cert, c = lp(cert_seq, c)
+                      certs.append(cert)
+          if not certs: raise SystemExit("no certificates found")
+          cert = certs[0]
+          print(f"0x{len(cert):04x} {hashlib.sha256(cert).hexdigest()}")
+          PYEOF
+
+          read -r SIG_SIZE SIG_HASH < <(python3 "$RUNNER_TEMP/apk_cert.py" "$RUNNER_TEMP/finasu-manager.apk")
+          [[ "$SIG_SIZE" =~ ^0x[0-9a-fA-F]+$ ]] && [[ "$SIG_HASH" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "::error::Invalid signature values: size='$SIG_SIZE' hash='$SIG_HASH'"; exit 1; }
+
+          sed -i -E "s/^(KSU_EXPECTED_SIZE := ).*/\1${SIG_SIZE}/" "$KB"
+          sed -i -E "s/^(KSU_EXPECTED_HASH := ).*/\1${SIG_HASH}/" "$KB"
+          echo "Manager signature: size=${SIG_SIZE} sha256=${SIG_HASH}"
+          grep -n -E "KSU_EXPECTED_SIZE :=|KSU_EXPECTED_HASH :=" "$KB" || true
 
     - name: add ksu config to defconfig based on susfs on or off
       shell: bash
