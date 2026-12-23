@@ -268,6 +268,15 @@ runs:
 
           echo "SukiSU-Nova builtin: LOCAL_COUNT=$COUNT, SHA=$SHA"
 
+          cd ../..
+        
+          if [ -f "drivers/Makefile" ] && ! grep -q "kernelsu" "drivers/Makefile"; then
+            echo 'obj-$(CONFIG_KSU) += kernelsu/' >> "drivers/Makefile"
+          fi
+          if [ -f "drivers/Kconfig" ] && ! grep -q "drivers/kernelsu/Kconfig" "drivers/Kconfig"; then
+            sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' "drivers/Kconfig"
+          fi
+
         fi
 
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
