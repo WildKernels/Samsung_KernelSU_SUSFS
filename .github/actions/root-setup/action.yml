@@ -56,18 +56,6 @@ runs:
             commitbranch="master"
             setup_url="https://raw.githubusercontent.com/LyraVoid/FinaSU/refs/heads/master/kernel/setup.sh"
             ;;  
-        sukisu)
-            directory="SukiSU-Nova"
-            manager="SukiSU-Nova Manager"
-            if [[ ${{ inputs.susfs }} == 'true' ]]; then
-             repobranch="builtin"
-             commitbranch="main"
-            else
-             repobranch="main"
-             commitbranch="main"
-            fi
-            repo_url="https://github.com/SukiSU-Nova/SukiSU-Nova.git"
-            ;;
           *)
             echo "Unsupported root flavor: $flavor" >&2
             exit 2
@@ -87,7 +75,7 @@ runs:
           exit 1
         fi
 
-        if [ "$flavor" != "sukisu" ] && { [ -e "$drivers_dir/kernelsu" ] || [ -L "$drivers_dir/kernelsu" ]; }; then
+        if [ -e "$drivers_dir/kernelsu" ] || [ -L "$drivers_dir/kernelsu" ]; then
           echo "Refusing to replace an existing kernelsu integration." >&2
           exit 1
         fi
@@ -97,13 +85,7 @@ runs:
         fi
 
         cd "$COMMON"
-        if [[ ${{ inputs.flavor }} == 'sukisu' ]]; then
-         git clone --no-checkout "$repo_url" "$directory"
-         git -C "$directory" fetch --depth=1 origin "$expected_commit"
-         git -C "$directory" checkout --detach "$expected_commit"
-        else
-         curl -LSs "$setup_url" | bash -s "${ROOT_COMMIT:-$repobranch}"
-        fi
+        curl -LSs "$setup_url" | bash -s "${ROOT_COMMIT:-$repobranch}"
         actual_commit="$(git -C "$directory" rev-parse HEAD)"
         if [ "$actual_commit" != "$expected_commit" ]; then
           echo "Root commit mismatch: expected $expected_commit, got $actual_commit." >&2
@@ -115,16 +97,6 @@ runs:
           echo "Selected root checkout does not contain a kernel integration." >&2
           exit 1
         fi
-
-        if [[ ${{ inputs.flavor }} == 'sukisu' ]]; then
-         mkdir -p "$drivers_dir/kernelsu"
-           if [ -d "$directory/kernel" ]; then
-             cp -a "$directory/kernel/." "$drivers_dir/kernelsu/"
-           else
-             cp -a "$directory/." "$drivers_dir/kernelsu/"
-           fi
-           echo "Materialized SukiSU-Nova drivers/kernelsu"
-         fi
         
         # Read the version before the flavor guards below touch the tree, so
         # the recorded version is not reported as -dirty.
@@ -231,41 +203,6 @@ runs:
             Kbuild
         
             grep -n "KSU_VERSION" Kbuild
-        
-        elif [ "$flavor" = "sukisu" ]; then
-        
-         if [ "$repobranch" = "builtin" ]; then
-          VERSION_OFFSET=4001
-          KSU_VERSION=$((KSU_VERSION - VERSION_OFFSET))
-          VER_FILE="Makefile"
-        else
-          VERSION_OFFSET=996
-          KSU_VERSION=$((KSU_VERSION + VERSION_OFFSET))
-          VER_FILE="Kbuild"
-        fi
-
-        VERSION_TAG="${KSU_GIT_TAG#v}"
-        KSU_VERSION_FULL="v${VERSION_TAG}-${KSU_SHORT}@${repobranch}"
-
-        sed -i \
-            -e "s|^LOCAL_COUNT[[:space:]]*:=[[:space:]]*.*|LOCAL_COUNT := ${KSU_GIT_VERSION}|" \
-            -e "s|^KSU_VERSION[[:space:]]*:=[[:space:]]*.*|KSU_VERSION := ${KSU_VERSION}|" \
-            -e "s|^VERSION_TAG[[:space:]]*:=[[:space:]]*.*|VERSION_TAG := ${VERSION_TAG}|" \
-            -e "s|^git_short_sha[[:space:]]*=.*|git_short_sha = ${KSU_SHORT}|" \
-            -e "s|^git_branch[[:space:]]*=.*|git_branch = ${repobranch}|" \
-            -e "s|^KSU_VERSION_FULL[[:space:]]*:=.*|KSU_VERSION_FULL := ${KSU_VERSION_FULL}|" \
-            "$VER_FILE"
-
-        echo "SukiSU-Nova version: ${KSU_VERSION} [${KSU_VERSION_FULL}]"
-        
-          cd ../..
-        
-          if [ -f "drivers/Makefile" ] && ! grep -q "kernelsu" "drivers/Makefile"; then
-            echo 'obj-$(CONFIG_KSU) += kernelsu/' >> "drivers/Makefile"
-          fi
-          if [ -f "drivers/Kconfig" ] && ! grep -q "drivers/kernelsu/Kconfig" "drivers/Kconfig"; then
-            sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' "drivers/Kconfig"
-          fi
 
         fi
 
@@ -388,10 +325,6 @@ runs:
          finasu)
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_TRACEPOINT ;;
-         sukisu)
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_EXT4_FS
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KPROBES ;;
          esac
          else
           case "$FLAV" in
@@ -405,8 +338,6 @@ runs:
          finasu)
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_HOOK_SUSFS_INLINE ;;
-         sukisu)
-          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
          esac
          fi
          #WHEN SUSFS ENABLED, THE SUSFS ACTION ALREADY ADDS CONFIG_KSU_SUSFS=Y, DON'T NEED TO ADD IT HERE. THESE ARE ONLY THE KSU CONFIGS FOR ALL THE FLAVORS WITH AND WITHOUT SUSFS, AS FOR SOME FLAVORS THEY ARE DIFFERENT
