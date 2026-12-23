@@ -248,8 +248,6 @@ runs:
         KSU_VERSION_FULL="v${VERSION_TAG}-${KSU_SHORT}@${repobranch}"
 
         sed -i \
-            -e "s|^VERSION_BASE[[:space:]]*:=[[:space:]]*.*|VERSION_BASE := ${VERSION_BASE}|" \
-            -e "s|^VERSION_OFFSET[[:space:]]*:=[[:space:]]*.*|VERSION_OFFSET := ${VERSION_OFFSET}|" \
             -e "s|^LOCAL_COUNT[[:space:]]*:=[[:space:]]*.*|LOCAL_COUNT := ${KSU_GIT_VERSION}|" \
             -e "s|^KSU_VERSION[[:space:]]*:=[[:space:]]*.*|KSU_VERSION := ${KSU_VERSION}|" \
             -e "s|^VERSION_TAG[[:space:]]*:=[[:space:]]*.*|VERSION_TAG := ${VERSION_TAG}|" \
