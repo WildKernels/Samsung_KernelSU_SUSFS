@@ -257,7 +257,6 @@ runs:
             "$VER_FILE"
 
         echo "SukiSU-Nova version: ${KSU_VERSION} [${KSU_VERSION_FULL}]"
-        fi
         
           cd ../..
         
