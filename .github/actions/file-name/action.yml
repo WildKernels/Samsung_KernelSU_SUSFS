@@ -50,6 +50,7 @@ runs:
        kernelsu) VARIANT_LABEL="KSU" ;;
        bakasu) VARIANT_LABEL="BAKASU" ;;
        finasu) VARIANT_LABEL="FINASU" ;;
+       sukisu) VARIANT_LABEL="SUKISU" ;;
      esac
 
      FILE_NAME="${ARTIFACT_BASE}"
