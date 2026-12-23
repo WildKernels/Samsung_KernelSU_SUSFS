@@ -239,35 +239,35 @@ runs:
         
             grep -n "KSU_VERSION" Kbuild
         
-        elif [ "$flavor" = "sukisu" ] && [ "$repobranch" = "builtin" ]; then
-          MK="$COMMON/drivers/kernelsu/Makefile"
+        elif [ "$flavor" = "sukisu" ]; then
+        
+         if [ "$repobranch" = "builtin" ]; then
+          VERSION_OFFSET=4001
+          KSU_VERSION=$((VERSION_BASE - VERSION_OFFSET))
+          VER_FILE="Makefile"
+        else
+          VERSION_OFFSET=996
+          KSU_VERSION=$((VERSION_BASE + VERSION_OFFSET))
+          VER_FILE="Kbuild"
+        fi
 
-          SHA="$KSU_SHORT"
+        VERSION_TAG="${KSU_GIT_TAG#v}"
+        KSU_VERSION_FULL="v${VERSION_TAG}-${KSU_SHORT}@${repobranch}"
 
-          COUNT=$(curl -fsSI \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/SukiSU-Nova/SukiSU-Nova/commits?sha=main&per_page=1" \
-            | grep -i '^link:' \
-            | sed -n 's/.*page=\([0-9]*\)>; rel="last".*/\1/p' || true)
+        sed -i \
+            -e "s|^VERSION_BASE[[:space:]]*:=[[:space:]]*.*|VERSION_BASE := ${VERSION_BASE}|" \
+            -e "s|^VERSION_OFFSET[[:space:]]*:=[[:space:]]*.*|VERSION_OFFSET := ${VERSION_OFFSET}|" \
+            -e "s|^LOCAL_COUNT[[:space:]]*:=[[:space:]]*.*|LOCAL_COUNT := ${KSU_GIT_VERSION}|" \
+            -e "s|^KSU_VERSION[[:space:]]*:=[[:space:]]*.*|KSU_VERSION := ${KSU_VERSION}|" \
+            -e "s|^VERSION_TAG[[:space:]]*:=[[:space:]]*.*|VERSION_TAG := ${VERSION_TAG}|" \
+            -e "s|^git_short_sha[[:space:]]*=.*|git_short_sha = ${KSU_SHORT}|" \
+            -e "s|^git_branch[[:space:]]*=.*|git_branch = ${repobranch}|" \
+            -e "s|^KSU_VERSION_FULL[[:space:]]*:=.*|KSU_VERSION_FULL := ${KSU_VERSION_FULL}|" \
+            "$VER_FILE"
 
-          [[ "$COUNT" =~ ^[0-9]+$ ]] || {
-            echo "::error::Could not count SukiSU-Nova main commits"
-            exit 1
-          }
-
-          sed -i -E \
-            -e "s|^(LOCAL_COUNT[[:space:]]*:=).*|\1 $COUNT|" \
-            -e "s|^(git_short_sha[[:space:]]*=).*|\1 $SHA|" \
-            -e "s|^(git_branch[[:space:]]*=).*|\1 builtin|" \
-            "$MK"
-
-          grep -qE "^LOCAL_COUNT[[:space:]]*:= $COUNT$" "$MK" || {
-            echo "::error::Failed to inject SukiSU-Nova version"
-            exit 1
-          }
-
-          echo "SukiSU-Nova builtin: LOCAL_COUNT=$COUNT, SHA=$SHA"
-
+        echo "SukiSU-Nova version: ${KSU_VERSION} [${KSU_VERSION_FULL}]"
+        fi
+        
           cd ../..
         
           if [ -f "drivers/Makefile" ] && ! grep -q "kernelsu" "drivers/Makefile"; then
