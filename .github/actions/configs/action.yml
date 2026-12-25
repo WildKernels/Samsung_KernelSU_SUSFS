@@ -26,7 +26,7 @@ runs:
 
      if [[ $BRANCH == SM-S938B* || $BRANCH == SM-S931B* || $BRANCH == SM-S936N* ]]; then
          echo "Nothing to see here, moving on..."
-     elif [[ $BRANCH == SM-S926B* ]]; then
+     elif [[ $BRANCH == SM-S926B* $BRANCH == SM-S921B* ]]; then
          target_configs=("$COMMON/arch/arm64/configs/s5e9945-bazel_defconfig")
      elif [[ $BRANCH == SM-A556* ]]; then
          target_configs=("$COMMON/arch/arm64/configs/s5e8845-bazel_defconfig")
