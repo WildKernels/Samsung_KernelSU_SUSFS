@@ -62,7 +62,7 @@ runs:
             ;;
         esac
 
-        for candidate in KernelSU KernelSU-Next BakaSU SukiSU-Nova; do
+        for candidate in KernelSU KernelSU-Next BakaSU FinaSU; do
           if [ "$candidate" != "$directory" ] && [ -e "$COMMON/$candidate" ]; then
             echo "Refusing mixed root implementations: found $candidate." >&2
             exit 1
