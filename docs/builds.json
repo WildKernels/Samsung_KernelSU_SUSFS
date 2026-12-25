@@ -1880,6 +1880,76 @@
 		"A155MUBS7CYF1"
       ],
       "notes": "Mapped to the SM-A155M-Oneui7-CYF1 matrix source from the user-provided Samsung Android 15 source archive list."
+    },
+    {
+      "model": "SM-S921B",
+      "oneUi": "One UI 7",
+      "sourceBranch": "SM-S921B-Oneui7",
+      "buildNumbers": [
+		"S921BXXU5BYCG",
+        "S921BXXU5BYD9",
+        "S921BXXS6BYE3",
+        "S921BXXU6BYE7",
+        "S921BXXS7BYEB",
+        "S921BXXS7BYEC",
+        "S921BXXS8BYG2",
+        "S921BXXS9BYH1",
+        "S921BXXS9BYH2",
+        "S921BXXS9BYH3",
+        "S921BXXS9BYH4"
+      ],
+      "notes": "Mapped to the SM-S921B-Oneui7 matrix source from the user-provided Samsung Android 15 source archive list."
+    },
+    {
+      "model": "SM-S921B",
+      "oneUi": "One UI 8",
+      "sourceBranch": "SM-S921B-Oneui8",
+      "buildNumbers": [
+		"S921BXXU9CYI5",
+        "S921BXXSACYJ1",
+        "S921BXXSACYJ7",
+        "S921BXXSBCYK2",
+        "S921BXXSBCYK8",
+        "S921BXXSCCZA1",
+        "S921BXXSDCZB2"
+      ],
+      "notes": "Mapped to the SM-S921B-Oneui8 matrix source from the user-provided Samsung Android 16 source archive list."
+    },
+    {
+      "model": "SM-S921B",
+      "oneUi": "One UI 8.5",
+      "sourceBranch": "SM-S921B-Oneui8.5",
+      "buildNumbers": [
+		"S921BXXUEDZDR",
+        "S921BXXSFDZE1",
+        "S921BXXSFDZF2",
+        "S921BXXSFDZF3",
+        "S921BXXSGDZG1"
+      ],
+      "notes": "Mapped to the SM-S921B-Oneui8.5 matrix source from the user-provided Samsung Android 16 source archive list."
+    },
+    {
+      "model": "SM-S921B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-S921B-Oneui9",
+      "buildNumbers": [
+		"S921BXXUHEZIF",
+        "S921BXXSIEZJ1"
+      ],
+      "notes": "Mapped to the SM-S921B-Oneui9 matrix source from the user-provided Samsung Android 17 source archive list."
+    },
+    {
+      "model": "SM-A546B",
+      "oneUi": "One UI 9",
+      "sourceBranch": "SM-A546B-Oneui9",
+      "buildNumbers": [
+		"A546BXXUNGZJ5",
+        "A546EXXUNGZJ5",
+		"A546SKSUKGZJ5",
+		"A546USQUNGZJ6",
+		"A5460ZHUNGZJ5"
+      ],
+      "notes": "Mapped to the SM-A546B-Oneui9 matrix source from the user-provided Samsung Android 17 source archive list."
     }
   ]
 }
