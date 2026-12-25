@@ -47,6 +47,7 @@ runs:
 
         VERSION=$(echo "$MAKEFILE_CONTENT" | grep -E '^VERSION[[:space:]]*=' | awk '{print $3}' | head -n1)
         PATCHLEVEL=$(echo "$MAKEFILE_CONTENT" | grep -E '^PATCHLEVEL[[:space:]]*=' | awk '{print $3}' | head -n1)
+        SUBLEVEL=$(echo "$MAKEFILE_CONTENT" | grep -E '^SUBLEVEL[[:space:]]*=' | awk '{print $3}' | head -n1)
 
         if [ -z "$VERSION" ] || [ -z "$PATCHLEVEL" ]; then
           echo "::error::Could not extract kernel version from $MAKEFILE_PATH"
@@ -74,10 +75,11 @@ runs:
         esac
 
         echo "Android: $ANDROID_VERSION"
-        echo "Kernel: $KERNEL_VERSION"
+        echo "Kernel: $KERNEL_VERSION.$SUBLEVEL"
 
         echo "ANDROID_VER=$ANDROID_VERSION" >> "$GITHUB_ENV"
         echo "KERNEL_VER=$KERNEL_VERSION" >> "$GITHUB_ENV"
+        echo "SUBLEVEL=$SUBLEVEL" >> "$GITHUB_ENV"
 
     - name: Locate and extract kernel version
       if: ${{ contains(env.BRANCH, 'LOS') }}
@@ -133,6 +135,7 @@ runs:
 
         VERSION=$(echo "$MAKEFILE_CONTENT" | grep -E '^VERSION[[:space:]]*=' | awk '{print $3}' | head -n1)
         PATCHLEVEL=$(echo "$MAKEFILE_CONTENT" | grep -E '^PATCHLEVEL[[:space:]]*=' | awk '{print $3}' | head -n1)
+        SUBLEVEL=$(echo "$MAKEFILE_CONTENT" | grep -E '^SUBLEVEL[[:space:]]*=' | awk '{print $3}' | head -n1)
 
         if [ -z "$VERSION" ] || [ -z "$PATCHLEVEL" ]; then
           echo "::error::Could not extract kernel version from $MAKEFILE_PATH"
@@ -160,10 +163,11 @@ runs:
         esac
 
         echo "Android: $ANDROID_VERSION"
-        echo "Kernel: $KERNEL_VERSION"
+        echo "Kernel: $KERNEL_VERSION.$SUBLEVEL"
 
         echo "ANDROID_VER=$ANDROID_VERSION" >> "$GITHUB_ENV"
         echo "KERNEL_VER=$KERNEL_VERSION" >> "$GITHUB_ENV"
+        echo "SUBLEVEL=$SUBLEVEL" >> "$GITHUB_ENV"
         echo "LOSBRANCH=$LOSBRANCH" >> "$GITHUB_ENV"
         echo "CLANG_VER=$CLANG_VER" >> $GITHUB_ENV
         echo "REPO=$repo" >> $GITHUB_ENV
