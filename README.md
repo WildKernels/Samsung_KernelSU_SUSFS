@@ -24,7 +24,9 @@ Samsung kernels built on Samsung's open sources from [opensource.samsung.com/mai
 ## Features
 
 - **KernelSU / KernelSU-Next / BakaSU** — Three selectable root implementations.
-- **susfs4ksu** — Root hiding (including Ptrace Leak Fix and Unicode Fix).
+- **susfs4ksu** — Kernel level root hiding
+- **Ptrace** — Ptrace leak fix for kernels 5.15 and 5.10
+- **Unicode** — Unicode fix
 - **NoMount / Mountify** — Mount metamodules.
 - **Baseband Guard** — Partition protection.
 - **Networking** — BBRV3, IPSet.
