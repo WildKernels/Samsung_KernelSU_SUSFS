@@ -107,9 +107,12 @@ runs:
      shell: bash
      run: |
        cd "$COMMON"
-       #fake patch trace/hooks/blk.h for susfs patching for kernel 6.1 and 5.15
-       if [[ $KERNEL_VER == 6.1 || $KERNEL_VER == 5.15 ]]; then
-         sed -i '/#include "internal.h"/a #include <trace/hooks/blk.h>' fs/namespace.c
+       # Fake patch trace/hooks/blk.h for SUSFS on 6.1 and 5.15
+       if ! grep -Fqx '#include <trace/hooks/blk.h>' fs/namespace.c; then
+        sed -i '/#include "internal.h"/a #include <trace/hooks/blk.h>' fs/namespace.c
+        echo "FAKE_PATCH=true" >> "$GITHUB_ENV"
+       else
+        echo "FAKE_PATCH=false" >> "$GITHUB_ENV"
        fi
        
        #remove kdp_ns section for susfs patch
@@ -180,7 +183,7 @@ runs:
         fi
        
    - name: undo namespace.c fake patch since trace/hooks/blk.h doesn't exist in kernel
-     if: ${{ !contains(env.BRANCH, 'LOS') }}
+     if: ${{ !contains(env.BRANCH, 'LOS') && env.FAKE_PATCH == 'true' }}
      shell: bash
      run: |
        cd "$COMMON"
