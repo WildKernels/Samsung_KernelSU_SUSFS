@@ -33,7 +33,7 @@ runs:
      if [[ $BRANCH == SM-A055* || $BRANCH == SM-X926B* || $BRANCH == SM-A146P* ]]; then
       chmod +x build_kernel.sh
       env $SCRIPT_LTO ./build_kernel.sh || true
-     elif [[ $BRANCH == SM-S926* ]]; then
+     elif [[ $BRANCH == SM-S926* || $BRANCH == SM-S921* ]]; then
        #tools/bazel run --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I //projects/s5e9945:s5e9945_user_dist
        tools/bazel build --nocheck_bzl_visibility --config=stamp --sandbox_debug --verbose_failures --debug_make_verbosity=I $BAZEL_LTO //projects/s5e9945:s5e9945_user
       elif [[ $BRANCH == SM-A556* ]]; then
