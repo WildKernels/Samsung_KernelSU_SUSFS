@@ -94,6 +94,12 @@ on:
        default: true
        type: boolean
 
+      bore:
+       description: "BORE scheduler"
+       required: false
+       default: true
+       type: boolean
+       
       optimization:
        description: "optimization patches"
        required: false
@@ -198,6 +204,7 @@ jobs:
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
       optimization: ${{ inputs.optimization }}
+      bore: ${{ inputs.bore }}
       ttl: ${{ inputs.ttl }}
       lto: ${{ inputs.lto }}
 
