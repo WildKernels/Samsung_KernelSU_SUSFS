@@ -1,0 +1,41 @@
+name: 'Apply BORE Scheduler'
+description: 'Download and apply the BORE scheduler patch from the GKI workflow'
+
+
+runs:
+  using: 'composite'
+  steps:
+  
+    - name: apply BORE patches
+      shell: bash
+      run: |
+        cd "$COMMON"
+        if [[ $KERNEL_VER == 5.10 ]]; then
+          patch -p1 < "${{ github.workspace }}/patches/0001-5.10-android12-eevdf-bore-7.0.6.patch
+        elif [[ $KERNEL_VER == 5.15 ]]; then
+         patch -p1 < "${{ github.workspace }}/patches/0001-5.15-android13-eevdf-bore-7.0.6.patch
+        elif [[ $KERNEL_VER == 6.1 ]]; then
+         SUB="$SUBLEVEL"
+            case "$SUB" in
+              *)
+                if [ "$SUB" -ge 172 ] 2>/dev/null; then
+                  NEW_61=1
+                else
+                  NEW_61=0
+                fi ;;
+            esac
+         if [ "$NEW_61" = "1" ]; then
+              patch -p1 < "${{ github.workspace }}/patches/0001-6.1.172-android14-and-higher-eevdf-bore-7.0.6.patch"
+            else
+              patch -p1 < "${{ github.workspace }}/patches/0001-6.1.162-android14-and-higher-eevdf-bore-7.0.6.patch"
+            fi
+        elif [[ $KERNEL_VER == 6.6 ]]; then
+           patch -p1 < "${{ github.workspace }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"
+        fi
+
+    - name: apply BORE configs to defconfig
+      shell: bash
+      run: |
+        "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_SCHED_BORE
+
+        echo "CONFIG_SCHED_BORE enabled in $GKI_DEFCONFIG"
