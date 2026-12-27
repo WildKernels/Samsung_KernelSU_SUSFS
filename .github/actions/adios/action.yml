@@ -9,13 +9,13 @@ runs:
     run: |
        cd "$COMMON"
        if [[ $KERNEL_VER == 6.1 ]]; then
-        if patch -p1 --dry-run "$KERNEL_PATCHES/common/adios_ioscheduler_$KERNEL_VER.patch"; then
-         patch -p1 "$KERNEL_PATCHES/common/adios_ioscheduler_$KERNEL_VER.patch"
+        if patch -p1 --dry-run "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"; then
+         patch -p1 "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
         else
-         patch -p1 "$KERNEL_PATCHES/common/adios_ioscheduler_${KERNEL_VER}_mt6989.patch"
+         patch -p1 "$KERNEL_PATCHES/common/adios/adios_ioscheduler_${KERNEL_VER}_mt6989.patch"
         fi
        else
-        patch -p1 "$KERNEL_PATCHES/common/adios_ioscheduler_$KERNEL_VER.patch"
+        patch -p1 "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
        fi
 
   - name: apply configs
