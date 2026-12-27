@@ -14,6 +14,12 @@ runs:
         else
          patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_${KERNEL_VER}_mt6989.patch"
         fi
+       elif [[ $KERNEL_VER == 5.10 ]]; then
+        if patch -p1 --dry-run < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"; then
+         patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
+        else
+         patch -p1 < "$KERNEL_PATCHES/common/adios/Samsung/adios_ioscheduler_samsung_$KERNEL_VER.patch"
+        fi
        else
         patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
        fi
