@@ -11,9 +11,9 @@ runs:
       run: |
         cd "$COMMON"
         if [[ $KERNEL_VER == 5.10 ]]; then
-          patch -p1 < "${{ github.action_path }}/patches/0001-5.10-android12-eevdf-bore-7.0.6.patch
+          patch -p1 < "${{ github.action_path }}/patches/0001-5.10-android12-eevdf-bore-7.0.6.patch"
         elif [[ $KERNEL_VER == 5.15 ]]; then
-         patch -p1 < "${{ github.action_path }}/patches/0001-5.15-android13-eevdf-bore-7.0.6.patch
+         patch -p1 < "${{ github.action_path }}/patches/0001-5.15-android13-eevdf-bore-7.0.6.patch"
         elif [[ $KERNEL_VER == 6.1 ]]; then
          SUB="$SUBLEVEL"
             case "$SUB" in
