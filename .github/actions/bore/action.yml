@@ -30,7 +30,11 @@ runs:
               patch -p1 < "${{ github.action_path }}/patches/0001-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch"
             fi
         elif [[ $KERNEL_VER == 6.6 ]]; then
-           patch -p1 < "${{ github.action_path }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"
+           if patch -p1 --dry-run < "${{ github.action_path }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"; then
+            patch -p1 --dry-run < "${{ github.action_path }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"
+           else
+            patch -p1 --dry-run < "${{ github.action_path }}/patches/0002-6.6-android15-eevdf-bore-7.0.6.patch"
+           fi
         fi
 
     - name: apply BORE configs to defconfig
