@@ -351,8 +351,8 @@ index 660d6d6d0..82a390548 100644
 @@ -38,3 +38,4 @@ obj-$(CONFIG_CPU_ISOLATION) += isolation.o
  obj-$(CONFIG_PSI) += psi.o
  obj-$(CONFIG_SCHED_CORE) += core_sched.o
- obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
 +obj-$(CONFIG_SCHED_BORE) += bore.o
+ obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
 diff --git a/kernel/sched/bore.c b/kernel/sched/bore.c
 new file mode 100644
 index 000000000..1ff0392c7
