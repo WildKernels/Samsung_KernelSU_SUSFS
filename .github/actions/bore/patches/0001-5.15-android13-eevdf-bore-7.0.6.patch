@@ -1436,10 +1436,9 @@ index 12227aa61..7c8868b13 100644
  /*
   * Minimal preemption granularity for CPU-bound tasks:
   *
-@@ -63,16 +94,10 @@ unsigned int sysctl_sched_tunable_scaling = SCHED_TUNABLESCALING_LOG;
+@@ -63,15 +94,9 @@ unsigned int sysctl_sched_tunable_scaling = SCHED_TUNABLESCALING_LOG;
   */
  unsigned int sysctl_sched_min_granularity			= 750000ULL;
- EXPORT_SYMBOL_GPL(sysctl_sched_min_granularity);
 -static unsigned int normalized_sysctl_sched_min_granularity	= 750000ULL;
  
  /*
