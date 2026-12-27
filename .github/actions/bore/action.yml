@@ -27,7 +27,7 @@ runs:
          if [ "$NEW_61" = "1" ]; then
               patch -p1 < "${{ github.action_path }}/patches/0001-6.1.172-android14-and-higher-eevdf-bore-7.0.6.patch"
             else
-              patch -p1 < "${{ github.action_path }}/patches/0001-6.1.162-android14-and-higher-eevdf-bore-7.0.6.patch"
+              patch -p1 < "${{ github.action_path }}/patches/0001-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch"
             fi
         elif [[ $KERNEL_VER == 6.6 ]]; then
            patch -p1 < "${{ github.action_path }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"
