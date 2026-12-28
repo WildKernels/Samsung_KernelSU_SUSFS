@@ -1,7 +1,7 @@
-Only in 6.1-bore: 0001-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/include/linux/rbtree_augmented.h 6.1-bore/include/linux/rbtree_augmented.h
---- 6.1-orig/kernel_platform/common/include/linux/rbtree_augmented.h	2026-12-27 15:48:21.664702973 -0700
-+++ 6.1-bore/include/linux/rbtree_augmented.h	2026-12-27 15:51:17.247488810 -0700
+Only in b: 0001-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch
+diff '--color=auto' -ru a/include/linux/rbtree_augmented.h b/include/linux/rbtree_augmented.h
+--- a/include/linux/rbtree_augmented.h	2026-12-27 15:48:21.664702973 -0700
++++ b/include/linux/rbtree_augmented.h	2026-12-27 15:51:17.247488810 -0700
 @@ -305,6 +305,35 @@
  		__rb_erase_color(rebalance, root, augment->rotate);
  }
@@ -38,10 +38,10 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/include/linux/rbtree_aug
  static __always_inline void
  rb_erase_augmented_cached(struct rb_node *node, struct rb_root_cached *root,
  			  const struct rb_augment_callbacks *augment)
-Only in 6.1-bore/include/linux/sched: bore.h
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/include/linux/sched/signal.h 6.1-bore/include/linux/sched/signal.h
---- 6.1-orig/kernel_platform/common/include/linux/sched/signal.h	2026-12-27 15:48:21.669609002 -0700
-+++ 6.1-bore/include/linux/sched/signal.h	2026-12-27 15:51:17.247743320 -0700
+Only in b/include/linux/sched: bore.h
+diff '--color=auto' -ru a/include/linux/sched/signal.h b/include/linux/sched/signal.h
+--- a/include/linux/sched/signal.h	2026-12-27 15:48:21.669609002 -0700
++++ b/include/linux/sched/signal.h	2026-12-27 15:51:17.247743320 -0700
 @@ -247,7 +247,12 @@
  						 * permissions.
  						 */
@@ -55,9 +55,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/include/linux/sched/sign
  	ANDROID_KABI_RESERVE(2);
  	ANDROID_KABI_RESERVE(3);
  	ANDROID_KABI_RESERVE(4);
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/include/linux/sched.h 6.1-bore/include/linux/sched.h
---- 6.1-orig/kernel_platform/common/include/linux/sched.h	2026-12-27 15:48:21.668714502 -0700
-+++ 6.1-bore/include/linux/sched.h	2026-12-27 15:51:17.247233600 -0700
+diff '--color=auto' -ru a/include/linux/sched.h b/include/linux/sched.h
+--- a/include/linux/sched.h	2026-12-27 15:48:21.668714502 -0700
++++ b/include/linux/sched.h	2026-12-27 15:51:17.247233600 -0700
 @@ -584,12 +584,38 @@
  	struct sched_avg		avg;
  #endif
@@ -121,9 +121,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/include/linux/sched.h 6.
  } __randomize_layout;
  
  struct sched_dl_entity {
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/init/Kconfig 6.1-bore/init/Kconfig
---- 6.1-orig/kernel_platform/common/init/Kconfig	2026-12-27 15:48:21.769529263 -0700
-+++ 6.1-bore/init/Kconfig	2026-12-27 15:51:17.247879700 -0700
+diff '--color=auto' -ru a/init/Kconfig b/init/Kconfig
+--- a/init/Kconfig	2026-12-27 15:48:21.769529263 -0700
++++ b/init/Kconfig	2026-12-27 15:51:17.247879700 -0700
 @@ -1294,6 +1294,16 @@
  
  	  If unsure, say N here.
@@ -141,9 +141,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/init/Kconfig 6.1-bore/in
  config SCHED_AUTOGROUP
  	bool "Automatic process group scheduling"
  	select CGROUPS
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/exit.c 6.1-bore/kernel/exit.c
---- 6.1-orig/kernel_platform/common/kernel/exit.c	2026-12-27 15:48:21.781540622 -0700
-+++ 6.1-bore/kernel/exit.c	2026-12-27 15:51:17.248242820 -0700
+diff '--color=auto' -ru a/kernel/exit.c b/kernel/exit.c
+--- a/kernel/exit.c	2026-12-27 15:48:21.781540622 -0700
++++ b/kernel/exit.c	2026-12-27 15:51:17.248242820 -0700
 @@ -135,7 +135,11 @@
  		detach_pid(p, PIDTYPE_SID);
  
@@ -156,9 +156,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/exit.c 6.1-bore/k
  		__this_cpu_dec(process_counts);
  	}
  	list_del_rcu(&p->thread_group);
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/fork.c 6.1-bore/kernel/fork.c
---- 6.1-orig/kernel_platform/common/kernel/fork.c	2026-12-27 15:48:21.781540622 -0700
-+++ 6.1-bore/kernel/fork.c	2026-12-27 15:51:17.248619260 -0700
+diff '--color=auto' -ru a/kernel/fork.c b/kernel/fork.c
+--- a/kernel/fork.c	2026-12-27 15:48:21.781540622 -0700
++++ b/kernel/fork.c	2026-12-27 15:51:17.248619260 -0700
 @@ -108,6 +108,10 @@
  #include <asm/cacheflush.h>
  #include <asm/tlbflush.h>
@@ -194,9 +194,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/fork.c 6.1-bore/k
  			list_add_tail_rcu(&p->tasks, &init_task.tasks);
  			attach_pid(p, PIDTYPE_TGID);
  			attach_pid(p, PIDTYPE_PGID);
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/futex/waitwake.c 6.1-bore/kernel/futex/waitwake.c
---- 6.1-orig/kernel_platform/common/kernel/futex/waitwake.c	2026-12-27 15:48:21.782628021 -0700
-+++ 6.1-bore/kernel/futex/waitwake.c	2026-12-27 15:51:17.248899200 -0700
+diff '--color=auto' -ru a/kernel/futex/waitwake.c b/kernel/futex/waitwake.c
+--- a/kernel/futex/waitwake.c	2026-12-27 15:48:21.782628021 -0700
++++ b/kernel/futex/waitwake.c	2026-12-27 15:51:17.248899200 -0700
 @@ -4,6 +4,10 @@
  #include <linux/sched/signal.h>
  #include <linux/freezer.h>
@@ -222,9 +222,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/futex/waitwake.c 
  		}
  	}
  	__set_current_state(TASK_RUNNING);
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/Kconfig.hz 6.1-bore/kernel/Kconfig.hz
---- 6.1-orig/kernel_platform/common/kernel/Kconfig.hz	2026-12-27 15:48:21.774022713 -0700
-+++ 6.1-bore/kernel/Kconfig.hz	2026-12-27 15:51:17.248008870 -0700
+diff '--color=auto' -ru a/kernel/Kconfig.hz b/kernel/Kconfig.hz
+--- a/kernel/Kconfig.hz	2026-12-27 15:48:21.774022713 -0700
++++ b/kernel/Kconfig.hz	2026-12-27 15:51:17.248008870 -0700
 @@ -57,3 +57,20 @@
  
  config SCHED_HRTICK
@@ -246,10 +246,10 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/Kconfig.hz 6.1-bo
 +	 Setting this value too high can cause the system to boot with
 +	 an unnecessarily large base slice, resulting in high scheduling
 +	 latency and poor system responsiveness.
-Only in 6.1-bore/kernel/sched: bore.c
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/build_utility.c 6.1-bore/kernel/sched/build_utility.c
---- 6.1-orig/kernel_platform/common/kernel/sched/build_utility.c	2026-12-27 15:48:21.792684449 -0700
-+++ 6.1-bore/kernel/sched/build_utility.c	2026-12-27 15:51:17.249178730 -0700
+Only in b/kernel/sched: bore.c
+diff '--color=auto' -ru a/kernel/sched/build_utility.c b/kernel/sched/build_utility.c
+--- a/kernel/sched/build_utility.c	2026-12-27 15:48:21.792684449 -0700
++++ b/kernel/sched/build_utility.c	2026-12-27 15:51:17.249178730 -0700
 @@ -55,6 +55,10 @@
  #include "stats.h"
  #include "autogroup.h"
@@ -261,9 +261,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/build_utili
  #include "clock.c"
  
  #ifdef CONFIG_CGROUP_CPUACCT
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/core.c 6.1-bore/kernel/sched/core.c
---- 6.1-orig/kernel_platform/common/kernel/sched/core.c	2026-12-27 15:48:21.792684449 -0700
-+++ 6.1-bore/kernel/sched/core.c	2026-12-27 15:51:17.249355784 -0700
+diff '--color=auto' -ru a/kernel/sched/core.c b/kernel/sched/core.c
+--- a/kernel/sched/core.c	2026-12-27 15:48:21.792684449 -0700
++++ b/kernel/sched/core.c	2026-12-27 15:51:17.249355784 -0700
 @@ -95,6 +95,10 @@
  #include "../../io_uring/io-wq.h"
  #include "../smpboot.h"
@@ -549,9 +549,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/core.c 6.1-
  	wait_bit_init();
  
  #ifdef CONFIG_FAIR_GROUP_SCHED
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/debug.c 6.1-bore/kernel/sched/debug.c
---- 6.1-orig/kernel_platform/common/kernel/sched/debug.c	2026-12-27 15:48:21.792684449 -0700
-+++ 6.1-bore/kernel/sched/debug.c	2026-12-27 15:51:17.250498600 -0700
+diff '--color=auto' -ru a/kernel/sched/debug.c b/kernel/sched/debug.c
+--- a/kernel/sched/debug.c	2026-12-27 15:48:21.792684449 -0700
++++ b/kernel/sched/debug.c	2026-12-27 15:51:17.250498600 -0700
 @@ -168,6 +168,48 @@
  	.release	= single_release,
  };
@@ -644,9 +644,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/debug.c 6.1
  #ifdef CONFIG_SMP
  	P(se.avg.load_sum);
  	P(se.avg.runnable_sum);
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/fair.c 6.1-bore/kernel/sched/fair.c
---- 6.1-orig/kernel_platform/common/kernel/sched/fair.c	2026-12-27 15:48:21.793529238 -0700
-+++ 6.1-bore/kernel/sched/fair.c	2026-12-27 16:27:08.432669603 -0700
+diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
+--- a/kernel/sched/fair.c	2026-12-27 15:48:21.793529238 -0700
++++ b/kernel/sched/fair.c	2026-12-27 16:27:08.432669603 -0700
 @@ -21,6 +21,7 @@
   *  Copyright (C) 2007 Red Hat, Inc., Peter Zijlstra
   */
@@ -2687,9 +2687,9 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/fair.c 6.1-
  
  	return rr_interval;
  }
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/features.h 6.1-bore/kernel/sched/features.h
---- 6.1-orig/kernel_platform/common/kernel/sched/features.h	2026-12-27 15:48:21.793529238 -0700
-+++ 6.1-bore/kernel/sched/features.h	2026-12-27 15:51:17.252632930 -0700
+diff '--color=auto' -ru a/kernel/sched/features.h b/kernel/sched/features.h
+--- a/kernel/sched/features.h	2026-12-27 15:48:21.793529238 -0700
++++ b/kernel/sched/features.h	2026-12-27 15:51:17.252632930 -0700
 @@ -1,16 +1,10 @@
  /* SPDX-License-Identifier: GPL-2.0 */
  /*
@@ -2748,17 +2748,17 @@ diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/features.h 
 + * that is not a sleep (migration, nice change, cgroup move).
 + */
 +SCHED_FEAT(PLACE_REL_DEADLINE, true)
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/Makefile 6.1-bore/kernel/sched/Makefile
---- 6.1-orig/kernel_platform/common/kernel/sched/Makefile	2026-12-27 15:48:21.791529240 -0700
-+++ 6.1-bore/kernel/sched/Makefile	2026-12-27 15:51:17.248991500 -0700
+diff '--color=auto' -ru a/kernel/sched/Makefile b/kernel/sched/Makefile
+--- a/kernel/sched/Makefile	2026-12-27 15:48:21.791529240 -0700
++++ b/kernel/sched/Makefile	2026-12-27 15:51:17.248991500 -0700
 @@ -33,3 +33,4 @@
  obj-y += build_policy.o
  obj-y += build_utility.o
  obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
 +obj-$(CONFIG_SCHED_BORE) += bore.o
-diff '--color=auto' -ru 6.1-orig/kernel_platform/common/kernel/sched/sched.h 6.1-bore/kernel/sched/sched.h
---- 6.1-orig/kernel_platform/common/kernel/sched/sched.h	2026-12-27 15:48:21.793529238 -0700
-+++ 6.1-bore/kernel/sched/sched.h	2026-12-27 15:51:17.252957360 -0700
+diff '--color=auto' -ru a/kernel/sched/sched.h b/kernel/sched/sched.h
+--- a/kernel/sched/sched.h	2026-12-27 15:48:21.793529238 -0700
++++ b/kernel/sched/sched.h	2026-12-27 15:51:17.252957360 -0700
 @@ -67,6 +67,7 @@
  #include <linux/uaccess.h>
  #include <linux/wait_api.h>
