@@ -108,11 +108,13 @@ runs:
      run: |
        cd "$COMMON"
        # Fake patch trace/hooks/blk.h for SUSFS on 6.1 and 5.15
-       if ! grep -Fqx '#include <trace/hooks/blk.h>' fs/namespace.c; then
-        sed -i '/#include "internal.h"/a #include <trace/hooks/blk.h>' fs/namespace.c
-        echo "FAKE_PATCH=true" >> "$GITHUB_ENV"
-       else
-        echo "FAKE_PATCH=false" >> "$GITHUB_ENV"
+       if [[ $KERNEL_VER == 5.15 || $KERNEL_VER == 6.1 ]]; then
+        if ! grep -Fqx '#include <trace/hooks/blk.h>' fs/namespace.c; then
+         sed -i '/#include "internal.h"/a #include <trace/hooks/blk.h>' fs/namespace.c
+         echo "FAKE_PATCH=true" >> "$GITHUB_ENV"
+        else
+         echo "FAKE_PATCH=false" >> "$GITHUB_ENV"
+        fi
        fi
        
        #remove kdp_ns section for susfs patch
