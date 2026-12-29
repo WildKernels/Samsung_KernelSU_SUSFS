@@ -62,6 +62,9 @@ on:
       ipv6_nat:
         required: true
         type: string
+      adios:
+        required: true
+        type: string
       optimization:
         required: true
         type: string
@@ -274,6 +277,7 @@ jobs:
       ntsync: ${{ inputs.ntsync }}
       bbrv3: ${{ inputs.bbrv3 }}
       ipv6_nat: ${{ inputs.ipv6_nat }}
+      adios: ${{ inputs.adios }}
       optimization: ${{ inputs.optimization }}
       ttl: ${{ inputs.ttl }}
       lto: ${{ inputs.lto }}
