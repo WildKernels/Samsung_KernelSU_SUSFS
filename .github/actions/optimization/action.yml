@@ -88,6 +88,86 @@ runs:
      echo "Patching use_unlikely_wrap_cpufreq.patch"
      patch -p1 < "$KERNEL_PATCHES/common/use_unlikely_wrap_cpufreq.patch"
 
+  - name: apply schedutil optimizations
+    shell: bash
+    run: |
+      echo "Patching Sultan schedutil optimizations (schedutil_$KERNEL_VER)"
+        SCHEDUTIL_PATCH=""
+      cd "$COMMON"
+        for candidate in "$KERNEL_PATCHES/common/schedutil_$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/schedutil_"$KERNEL_VER"_*.patch; do
+          [ -f "$candidate" ] || continue
+          if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
+            SCHEDUTIL_PATCH="$candidate"
+            break
+          fi
+        done
+        if [ -z "$SCHEDUTIL_PATCH" ]; then
+          echo "::error::No Sultan schedutil patch applies to $KERNEL_VER (kernel/sched/cpufreq_schedutil.c)"
+          exit 1
+        fi
+        echo "Applying $SCHEDUTIL_PATCH"
+        patch -p1 --forward < "$SCHEDUTIL_PATCH"
+     
+  - name: apply Sultan fair optimizations
+    shell: bash
+    run: |
+      echo "Patching Sultan fair optimizations (fair_$KERNEL_VER)"
+        FAIR_PATCH=""
+      cd "$COMMON"
+        for candidate in "$KERNEL_PATCHES/common/fair_$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/fair_"$KERNEL_VER"_*.patch; do
+          [ -f "$candidate" ] || continue
+          if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
+            FAIR_PATCH="$candidate"
+            break
+          fi
+        done
+        if [ -z "$FAIR_PATCH" ]; then
+          echo "::error::No Sultan fair patch applies to $KERNEL_VER (kernel/sched/fair.c)"
+          exit 1
+        fi
+        echo "Applying $FAIR_PATCH"
+        patch -p1 --forward < "$FAIR_PATCH"
+     
+  - name: apply Sultan RCU unbound optimizations
+    shell: bash
+    run: |
+      echo "Patching Sultan RCU unbound optimizations (rcu_unbound_$KERNEL_VER)"
+        RCU_PATCH=""
+      cd "$COMMON"
+        for candidate in "$KERNEL_PATCHES/common/rcu_unbound_$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/rcu_unbound_"$KERNEL_VER"_*.patch; do
+          [ -f "$candidate" ] || continue
+          if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
+            RCU_PATCH="$candidate"
+            break
+          fi
+        done
+        if [ -z "$RCU_PATCH" ]; then
+          echo "::error::No Sultan RCU unbound patch applies to $KERNEL_VER (kernel/rcu/tree.c)"
+          exit 1
+        fi
+        echo "Applying $RCU_PATCH"
+        patch -p1 --forward < "$RCU_PATCH"
+     
+  - name: apply Sultan RCU kernfs stack buffer optimizations
+    shell: bash
+    run: |
+      echo "Patching Sultan kernfs stack buffer optimization (kernfs_stackbuf_$KERNEL_VERSION)"
+        KERNFS_PATCH=""
+      cd "$COMMON"
+        for candidate in "$KERNEL_PATCHES/common/kernfs_stackbuf_$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/kernfs_stackbuf_"$KERNEL_VER"_*.patch; do
+          [ -f "$candidate" ] || continue
+          if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
+            KERNFS_PATCH="$candidate"
+            break
+          fi
+        done
+        if [ -z "$KERNFS_PATCH" ]; then
+          echo "::error::No Sultan kernfs stack buffer patch applies to $KERNEL_VER (fs/kernfs/file.c)"
+          exit 1
+        fi
+        echo "Applying $KERNFS_PATCH"
+        patch -p1 --forward < "$KERNFS_PATCH"
+     
   - name: add some optimization configs to defconfig
     shell: bash
     run: |
