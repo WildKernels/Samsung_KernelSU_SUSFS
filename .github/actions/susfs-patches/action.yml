@@ -195,3 +195,4 @@ runs:
      shell: bash
      run: |
       "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_SUSFS
+      "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
