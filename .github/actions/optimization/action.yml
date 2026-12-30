@@ -129,11 +129,59 @@ runs:
         patch -p1 --forward < "$FAIR_PATCH"
 
       #fixing compile error for unused *sd
-       sed -i '/\(voluntary\|need\)_active_balance/ {
-           n
-           n
-           /struct sched_domain \*sd = env->sd;/d
-       }' kernel/sched/fair.c
+       python3 - << 'PY'
+      from pathlib import Path
+      import re
+
+      path = Path("kernel/sched/fair.c")
+      src = path.read_text()
+
+      for name in ("voluntary_active_balance", "need_active_balance"):
+          func = re.search(
+              rf'\b{ name }\s*\([^)]*\)\s*\{{',
+              src
+          )
+
+          if not func:
+              print(f"{name}: function not found; skipping")
+              continue
+
+          start = func.end()
+          depth = 1
+          end = start
+
+          while depth and end < len(src):
+              if src[end] == '{':
+                  depth += 1
+              elif src[end] == '}':
+                  depth -= 1
+              end += 1
+
+          body = src[start:end]
+
+          decl = re.compile(
+              r'^[ \t]*struct\s+sched_domain\s*\*\s*sd\s*=\s*env->sd\s*;[ \t]*\n?',
+              re.M
+          )
+
+          if not decl.search(body):
+              print(f"{name}: sd declaration not found; skipping")
+              continue
+
+          clean = re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S)
+          count = len(re.findall(r'\bsd\b', clean))
+
+          print(f"{name}: sd occurrences = {count}")
+
+          if count == 2:
+              body = decl.sub('', body, count=1)
+              src = src[:start] + body + src[end:]
+              print(f"{name}: removed unused sd declaration")
+          else:
+              print(f"{name}: sd still used; keeping declaration")
+
+      path.write_text(src)
+      PY
 
       python3 - <<'PY'
       from pathlib import Path
@@ -184,6 +232,7 @@ runs:
           for line in clean.splitlines():
               if re.search(r'\bthis_cpu\b', line):
                   print(line.strip())
+      PY
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
