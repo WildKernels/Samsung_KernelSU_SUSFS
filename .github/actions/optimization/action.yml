@@ -142,26 +142,48 @@ runs:
       path = Path("kernel/sched/fair.c")
       src = path.read_text()
 
-      pattern = r'(static void _nohz_idle_balance\(struct rq \*this_rq, unsigned int flags\)\n\{)(.*?)(?=\n\})'
-      match = re.search(pattern, src, re.S)
+      func = re.search(r'\b_nohz_idle_balance\s*\([^)]*\)\s*\{', src)
 
-      if not match:
-         print("Function not found; skipping")
-         raise SystemExit(0)
+      if not func:
+          print("_nohz_idle_balance not found; skipping")
+          raise SystemExit(0)
 
-      body = match.group(2)
-      decl = re.compile(r'^\s*int this_cpu = this_rq->cpu;\s*\n', re.M)
+      start = func.end()
+      depth = 1
+      end = start
+
+      while depth and end < len(src):
+          if src[end] == '{':
+              depth += 1
+          elif src[end] == '}':
+              depth -= 1
+          end += 1
+
+      body = src[start:end]
+
+      decl = re.compile(
+          r'^[ \t]*int[ \t]+this_cpu[ \t]*=[ \t]*this_rq->cpu[ \t]*;[ \t]*\n',
+          re.M
+      )
 
       if not decl.search(body):
           print("this_cpu declaration not found; skipping")
-      elif len(re.findall(r'\bthis_cpu\b', body)) == 1:
+          raise SystemExit(0)
+
+      clean = re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S)
+      count = len(re.findall(r'\bthis_cpu\b', clean))
+
+      print(f"this_cpu occurrences: {count}")
+
+      if count == 1:
           body = decl.sub('', body, count=1)
-          src = src[:match.start(2)] + body + src[match.end(2):]
-          path.write_text(src)
+          path.write_text(src[:start] + body + src[end:])
           print("Removed unused this_cpu declaration")
       else:
-          print("this_cpu is still used; keeping declaration")
-      PY
+          print("this_cpu still referenced; keeping declaration")
+          for line in clean.splitlines():
+              if re.search(r'\bthis_cpu\b', line):
+                  print(line.strip())
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
