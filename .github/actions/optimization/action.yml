@@ -129,11 +129,11 @@ runs:
         patch -p1 --forward < "$FAIR_PATCH"
 
       #fixing compile error for unused *sd
-      FAIR_C="kernel/sched/fair.c"
-
-      sed -i '/^[[:space:]]*\(voluntary\|need\)_active_balance(struct lb_env \*env)/,/^[[:space:]]*}/ {
-      /^[[:space:]]*struct sched_domain \*sd = env->sd;/d
-      }' "$FAIR_C"
+       sed -i '/\(voluntary\|need\)_active_balance/ {
+           n
+           n
+           /struct sched_domain \*sd = env->sd;/d
+       }' kernel/sched/fair.c
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
