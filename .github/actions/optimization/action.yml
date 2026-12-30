@@ -94,7 +94,7 @@ runs:
       echo "Patching Sultan schedutil optimizations (schedutil_$KERNEL_VER)"
         SCHEDUTIL_PATCH=""
       cd "$COMMON"
-        for candidate in "$KERNEL_PATCHES"/common/schedutil*"$KERNEL_VER"*.patch; do
+        ffor candidate in "$KERNEL_PATCHES/common/schedutil_*$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/fair_*"$KERNEL_VER"_*.patch; do
           [ -f "$candidate" ] || continue
           if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
             SCHEDUTIL_PATCH="$candidate"
