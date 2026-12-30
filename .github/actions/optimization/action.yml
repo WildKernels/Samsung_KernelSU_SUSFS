@@ -135,9 +135,33 @@ runs:
            /struct sched_domain \*sd = env->sd;/d
        }' kernel/sched/fair.c
 
-      sed -i '/_nohz_idle_balance(struct rq \*this_rq, unsigned int flags)/,/^}/ {
-          /int this_cpu = this_rq->cpu;/d
-      }' "$COMMON/kernel/sched/fair.c"
+      python3 - <<'PY'
+      from pathlib import Path
+      import re
+
+      path = Path("kernel/sched/fair.c")
+      src = path.read_text()
+
+      pattern = r'(static void _nohz_idle_balance\(struct rq \*this_rq, unsigned int flags\)\n\{)(.*?)(?=\n\})'
+      match = re.search(pattern, src, re.S)
+
+      if not match:
+         print("Function not found; skipping")
+         raise SystemExit(0)
+
+      body = match.group(2)
+      decl = re.compile(r'^\s*int this_cpu = this_rq->cpu;\s*\n', re.M)
+
+      if not decl.search(body):
+          print("this_cpu declaration not found; skipping")
+      elif len(re.findall(r'\bthis_cpu\b', body)) == 1:
+          body = decl.sub('', body, count=1)
+          src = src[:match.start(2)] + body + src[match.end(2):]
+          path.write_text(src)
+          print("Removed unused this_cpu declaration")
+      else:
+          print("this_cpu is still used; keeping declaration")
+      PY
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
