@@ -131,15 +131,9 @@ runs:
       #fixing compile error for unused *sd
       FAIR_C="kernel/sched/fair.c"
 
-      FUNC=$(grep -oE '^[[:space:]]*(voluntary|need)_active_balance\(struct lb_env \*env\)' "$FAIR_C" | xargs)
-
-       if [[ -n "$FUNC" ]]; then
-          sed -i "/$FUNC/,/^[[:space:]]*}/ {
-             /^[[:space:]]*struct sched_domain \*sd = env->sd;/d
-          }" "$FAIR_C"
-       else
-         echo "No matching active balance function found in $FAIR_C"
-       fi
+      sed -i '/^[[:space:]]*\(voluntary\|need\)_active_balance(struct lb_env \*env)/,/^[[:space:]]*}/ {
+      /^[[:space:]]*struct sched_domain \*sd = env->sd;/d
+      }' "$FAIR_C"
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
