@@ -114,7 +114,7 @@ runs:
       echo "Patching Sultan fair optimizations (fair_$KERNEL_VER)"
         FAIR_PATCH=""
       cd "$COMMON"
-        for candidate in "$KERNEL_PATCHES/common/Samsung/fair_samsung_$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/Samsung/fair_samsung_"$KERNEL_VER"_*.patch; do
+        for candidate in "$KERNEL_PATCHES/common/fair_$KERNEL_VER.patch" "$KERNEL_PATCHES"/common/fair_"$KERNEL_VER"_*.patch; do
           [ -f "$candidate" ] || continue
           if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
             FAIR_PATCH="$candidate"
@@ -127,6 +127,19 @@ runs:
         fi
         echo "Applying $FAIR_PATCH"
         patch -p1 --forward < "$FAIR_PATCH"
+
+      #fixing compile error for unused *sd
+      FAIR_C="kernel/sched/fair.c"
+
+      FUNC=$(grep -oE '^[[:space:]]*(voluntary|need)_active_balance\(struct lb_env \*env\)' "$FAIR_C" | xargs)
+
+       if [[ -n "$FUNC" ]]; then
+          sed -i "/$FUNC/,/^[[:space:]]*}/ {
+             /^[[:space:]]*struct sched_domain \*sd = env->sd;/d
+          }" "$FAIR_C"
+       else
+         echo "No matching active balance function found in $FAIR_C"
+       fi
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
