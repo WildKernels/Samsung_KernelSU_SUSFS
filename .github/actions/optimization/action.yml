@@ -134,6 +134,10 @@ runs:
            n
            /struct sched_domain \*sd = env->sd;/d
        }' kernel/sched/fair.c
+
+      sed -i '/_nohz_idle_balance(struct rq \*this_rq, unsigned int flags)/,/^}/ {
+          /int this_cpu = this_rq->cpu;/d
+      }' "$COMMON/kernel/sched/fair.c"
      
   - name: apply Sultan RCU unbound optimizations
     shell: bash
