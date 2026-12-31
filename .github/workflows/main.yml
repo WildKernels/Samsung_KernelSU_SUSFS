@@ -259,20 +259,21 @@ jobs:
           path: ./downloaded-artifacts
           pattern: '*-AnyKernel3'
 
-      - name: get commit hashes
+      - name: Get pinned commit hashes
         run: |
-         echo "SUSFS_510=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android12-5.10 | cut -f1)" >> $GITHUB_ENV
-         echo "SUSFS_515=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android13-5.15 | cut -f1)" >> $GITHUB_ENV
-         echo "SUSFS_61=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android14-6.1 | cut -f1)" >> $GITHUB_ENV
-         echo "SUSFS_66=$(git ls-remote https://gitlab.com/simonpunk/susfs4ksu.git refs/heads/gki-android15-6.6 | cut -f1)" >> $GITHUB_ENV
-         # Match the branch root-setup builds: dev-susfs when SUSFS is on, dev otherwise.
-         if [ "${{ inputs.susfs }}" = "true" ]; then KSUN_BRANCH="dev-susfs"; else KSUN_BRANCH="dev"; fi
-         echo "KSUN_HASH=$(git ls-remote https://github.com/pershoot/KernelSU-Next.git refs/heads/$KSUN_BRANCH | cut -f1)" >> $GITHUB_ENV
-         echo "KSU_HASH=${{ needs.resolve-roots.outputs.ksu_commit }}" >> $GITHUB_ENV
-         echo "BAKASU_HASH=${{ needs.resolve-roots.outputs.bakasu_commit }}" >> $GITHUB_ENV
-         echo "BBG_HASH=$(git ls-remote https://github.com/vc-teahouse/Baseband-guard.git refs/heads/main | cut -f1)" >> $GITHUB_ENV
-         echo "NM_HASH=$(git ls-remote https://github.com/maxsteeel/nomount.git refs/heads/master | cut -f1)" >> $GITHUB_ENV
-         echo "USB_HASH=$(git ls-remote https://github.com/ravindu644/USB-Arsenal.git refs/heads/master | cut -f1)" >> $GITHUB_ENV
+          echo "SUSFS_510=${{ needs.resolve-roots.outputs.susfs_510 }}" >> "$GITHUB_ENV"
+          echo "SUSFS_515=${{ needs.resolve-roots.outputs.susfs_515 }}" >> "$GITHUB_ENV"
+          echo "SUSFS_61=${{ needs.resolve-roots.outputs.susfs_61 }}" >> "$GITHUB_ENV"
+          echo "SUSFS_66=${{ needs.resolve-roots.outputs.susfs_66 }}" >> "$GITHUB_ENV"
+
+          echo "KSUN_HASH=${{ needs.resolve-roots.outputs.ksun_commit }}" >> "$GITHUB_ENV"
+          echo "KSU_HASH=${{ needs.resolve-roots.outputs.ksu_commit }}" >> "$GITHUB_ENV"
+          echo "BAKASU_HASH=${{ needs.resolve-roots.outputs.bakasu_commit }}" >> "$GITHUB_ENV"
+          echo "FINASU_HASH=${{ needs.resolve-roots.outputs.finasu_commit }}" >> "$GITHUB_ENV"
+
+          echo "BBG_HASH=${{ needs.resolve-roots.outputs.bbg_commit }}" >> "$GITHUB_ENV"
+          echo "NM_HASH=${{ needs.resolve-roots.outputs.nm_commit }}" >> "$GITHUB_ENV"
+          echo "USB_HASH=${{ needs.resolve-roots.outputs.usb_commit }}" >> "$GITHUB_ENV"
 
       - name: Set release body
         run: |
@@ -287,13 +288,31 @@ jobs:
           EOF
 
           if [ "${{ inputs.root_flavor }}" != "none" ]; then
-          cat <<'EOF' >> release_body.md
-          -> Root implementations: KernelSU-Next, KernelSU, BakaSU (selected: ${{ inputs.root_flavor }})
-          -> KernelSU-Next v3.4.2 - https://github.com/KernelSU-Next/KernelSU-Next
-          -> KernelSU - https://github.com/tiann/KernelSU
-          -> BakaSU - https://github.com/Baka-SU/BakaSU
-          NOTE: For kernel integration of KernelSU-Next I am using pershoots fork of KernelSU-next. He has claimed that even though everything works fine, the dev has warned that this is not production ready!
-          EOF
+            echo "-> Root implementation selected: ${{ inputs.root_flavor }}" >> release_body.md
+
+            case "${{ inputs.root_flavor }}" in
+              KernelSU-Next|All)
+                echo "-> KernelSU-Next - https://github.com/pershoot/KernelSU-Next" >> release_body.md
+                ;;
+            esac
+
+            case "${{ inputs.root_flavor }}" in
+              KernelSU|All)
+                echo "-> KernelSU - https://github.com/tiann/KernelSU" >> release_body.md
+                ;;
+            esac
+
+            case "${{ inputs.root_flavor }}" in
+              BakaSU|All)
+                echo "-> BakaSU - https://github.com/Baka-SU/BakaSU" >> release_body.md
+                ;;
+            esac
+
+            case "${{ inputs.root_flavor }}" in
+              FinaSU|All)
+                echo "-> FinaSU - https://github.com/LyraVoid/FinaSU" >> release_body.md
+                ;;
+            esac
           fi
 
           if [ "${{ inputs.susfs }}" = "true" ]; then
@@ -315,7 +334,7 @@ jobs:
           EOF
           fi
 
-          if [ "${{ inputs.usb-arsenal }}" = "true" ]; then
+          if [ "${{ inputs.usb_arsenal }}" = "true" ]; then
           cat <<'EOF' >> release_body.md
           -> USB-Arsenal - https://github.com/ravindu644/USB-Arsenal
           EOF
@@ -361,6 +380,9 @@ jobs:
           if [ "${{ inputs.optimization }}" = "true" ]; then
           cat <<'EOF' >> release_body.md
           -> Kernel Optimization - Memory, I/O, CPU scheduler, network and other general tunings
+          -> ADIOS I/O scheduler
+          -> BORE CPU scheduler
+          -> Sultan schedutil, fair, rcu unbound, and kernfs optimizations
           -> Patches for optimizations can be found here - https://github.com/WildKernels/kernel_patches/tree/main/common
           EOF
           fi
@@ -376,47 +398,52 @@ jobs:
           -> https://github.com/sidex15/ksu_module_susfs
           -> https://github.com/rrr333nnn333/BRENE
 
+          cat <<EOF >> release_body.md
           Commit Hashes:
           EOF
-          if [ "${{ inputs.root_flavor }}" != "none" ]; then
-          cat <<'EOF' >> release_body.md
-          
-          KSUN: ${{ env.KSUN_HASH }}
-          KSU: ${{ env.KSU_HASH }}
-          BAKASU: ${{ env.BAKASU_HASH }}
-          
-          EOF
-          fi
-          if ${{ inputs.susfs }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          SUSFS: 
+
+          case "${{ inputs.root_flavor }}" in
+            KernelSU-Next)
+              echo "KSUN: ${{ env.KSUN_HASH }}" >> release_body.md
+              ;;
+            KernelSU)
+              echo "KSU: ${{ env.KSU_HASH }}" >> release_body.md
+              ;;
+            BakaSU)
+              echo "BAKASU: ${{ env.BAKASU_HASH }}" >> release_body.md
+              ;;
+            FinaSU)
+              echo "FINASU: ${{ env.FINASU_HASH }}" >> release_body.md
+              ;;
+            All)
+              echo "KSUN: ${{ env.KSUN_HASH }}" >> release_body.md
+              echo "KSU: ${{ env.KSU_HASH }}" >> release_body.md
+              echo "BAKASU: ${{ env.BAKASU_HASH }}" >> release_body.md
+              echo "FINASU: ${{ env.FINASU_HASH }}" >> release_body.md
+              ;;
+          esac
+
+          if [ "${{ inputs.susfs }}" = "true" ]; then
+            cat <<EOF >> release_body.md
+
+          SUSFS:
           android12-5.10: ${{ env.SUSFS_510 }}
           android13-5.15: ${{ env.SUSFS_515 }}
           android14-6.1: ${{ env.SUSFS_61 }}
           android15-6.6: ${{ env.SUSFS_66 }}
-          
-          EOF
-          fi
-          
-          if ${{ inputs.bbg }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          BBG: ${{ env.BBG_HASH }}
-          
-          EOF
-          fi
-          
-          if ${{ inputs.nomount }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          NoMount: ${{ env.NM_HASH }}
-          
           EOF
           fi
 
-          if ${{ inputs.usb-arsenal }} == 'true' ]]; then
-          cat <<'EOF' >> release_body.md
-          NoMount: ${{ env.USB_HASH }}
-          
-          EOF
+          if [ "${{ inputs.bbg }}" = "true" ]; then
+            echo "BBG: ${{ env.BBG_HASH }}" >> release_body.md
+          fi
+
+          if [ "${{ inputs.nomount }}" = "true" ]; then
+            echo "NoMount: ${{ env.NM_HASH }}" >> release_body.md
+          fi
+
+          if [ "${{ inputs.usb_arsenal }}" = "true" ]; then
+            echo "USB-Arsenal: ${{ env.USB_HASH }}" >> release_body.md
           fi
 
       - name: Create GitHub Release
