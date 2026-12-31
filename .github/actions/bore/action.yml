@@ -11,9 +11,31 @@ runs:
       run: |
         cd "$COMMON"
         if [[ $KERNEL_VER == 5.10 ]]; then
-          patch -p1 < "${{ github.action_path }}/patches/0001-5.10-android12-eevdf-bore-7.0.6.patch"
+         SUB="$SUBLEVEL"
+          case "$SUB" in
+                  *)
+                    if [ "$SUB" -le 218 ] 2>/dev/null; then
+                      patch -p1 < "${{ github.action_path }}/patches/android12-5.10/0001-5.10-android12-5.10.218-and-lower-cfs-bore-7.0.6.patch"
+                    else
+                      patch -p1 < "${{ github.action_path }}/patches/android12-5.10/0001-5.10-android12-5.10.226-and-higher-cfs-bore-7.0.6.patch"
+                    fi ;;
+                esac
         elif [[ $KERNEL_VER == 5.15 ]]; then
-         patch -p1 < "${{ github.action_path }}/patches/0001-5.15-android13-eevdf-bore-7.0.6.patch"
+          RANGE=upper
+           SUB="$SUBLEVEL"
+              case "$SUB" in
+                *)
+                  if [ "$SUB" -le 78 ] 2>/dev/null; then
+                    RANGE=lower
+                  elif [ "$SUB" -le 104 ] 2>/dev/null; then
+                    RANGE=middle
+                  fi ;;
+              esac
+              case "$RANGE" in
+                lower)  patch -p1 < "${{ github.action_path }}/patches/android13-5.15/0001-5.15-android13-5.15.78-and-lower-eevdf-bore-7.0.6.patch" ;;
+                middle) patch -p1 < "${{ github.action_path }}/patches/android13-5.15/0001-5.15-android13-5.15.94-to-5.15.104-eevdf-bore-7.0.6.patch" ;;
+                upper)  patch -p1 < "${{ github.action_path }}/patches/android13-5.15/0001-5.15-android13-5.15.119-and-higher-eevdf-bore-7.0.6.patch" ;;
+              esac
         elif [[ $KERNEL_VER == 6.1 ]]; then
          SUB="$SUBLEVEL"
             case "$SUB" in
