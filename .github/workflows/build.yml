@@ -70,6 +70,9 @@ on:
       bore:
         required: true
         type: string
+      adios:
+        required: true
+        type: string
       optimization:
         required: true
         type: string
@@ -233,6 +236,10 @@ jobs:
       - name: Add BORE scheduler
         if: inputs.bore == 'true'
         uses: ./.github/actions/bore
+        
+      - name: Add ADIOS scheduler to kernel
+        if: inputs.adios == 'true'
+        uses: ./.github/actions/adios
         
       - name: add optimization patches
         if: inputs.optimization == 'true' && !startsWith(env.BRANCH, 'SM-S711')
