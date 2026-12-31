@@ -50,6 +50,10 @@ on:
       optimization:
         required: true
         type: boolean
+      sultan_fair:
+        required: false
+        type: boolean
+        default: false
       ttl:
         required: true
         type: boolean
@@ -268,6 +272,22 @@ jobs:
         if: inputs.optimization && !startsWith(env.BRANCH, 'SM-S711')
         uses: ./.github/actions/optimization
 
+      - name: Apply Sultan Fair + PELT optimizations (Android 15 / GKI 6.6)
+        if: inputs.sultan_fair
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          source "$GITHUB_WORKSPACE/.github/config/versions.env"
+          [[ "$BRANCH" == "$SAMSUNG_KERNEL_BRANCH" && "$KERNEL_VER" == "6.6" ]] || { echo "::error::Sultan Fair + PELT patch is restricted to the S25 Android 15 / GKI 6.6 target."; exit 1; }
+          PATCH_FILE="$KERNEL_PATCHES/common/fair_6.6.patch"
+          [[ -s "$PATCH_FILE" ]] || { echo "::error::Missing Sultan Fair + PELT patch: $PATCH_FILE"; exit 1; }
+          echo "Kernel patches revision: $KERNEL_PATCHES_COMMIT"
+          echo "Checking Sultan Fair + PELT patch applicability..."
+          patch --dry-run -p1 --batch --forward < "$PATCH_FILE"
+          patch -p1 --batch --forward < "$PATCH_FILE"
+          git diff --check -- kernel/sched/fair.c kernel/sched/sched-pelt.h
+          echo "Sultan Fair + PELT patch applied successfully."
+
       - name: Apply device performance configuration (independent of root)
         uses: ./.github/actions/performance-config
 
@@ -301,6 +321,10 @@ jobs:
       - name: Mark BakaSU DEV artifacts
         if: inputs.ksun && inputs.bakasu_branch == 'dev'
         run: echo "FILE_NAME=${FILE_NAME}-BakaSU-dev" >> $GITHUB_ENV
+
+      - name: Mark Sultan Fair + PELT test artifact
+        if: inputs.sultan_fair
+        run: echo "FILE_NAME=${FILE_NAME}-SultanFairPELT" >> "$GITHUB_ENV"
 
       - name: Resolve final artifact name
         id: artifact_name
