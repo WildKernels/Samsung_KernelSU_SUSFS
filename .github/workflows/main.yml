@@ -218,7 +218,7 @@ jobs:
 
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_NAME: "Samsung GKI Kernels With KSUN v3.4.2 & SUSFS v2.4.0"
+      RELEASE_NAME: "Samsung GKI Kernels With KSU, KSUN, BakaSU, FinaSU & SUSFS v2.4.0"
       RELEASE_BODY: ""
     steps:
       - name: Free Disk Space
@@ -292,7 +292,7 @@ jobs:
 
             case "${{ inputs.root_flavor }}" in
               KernelSU-Next|All)
-                echo "-> KernelSU-Next - https://github.com/pershoot/KernelSU-Next" >> release_body.md
+                echo "-> KernelSU-Next - https://github.com/KernelSU-Next/KernelSU-Next" >> release_body.md
                 ;;
             esac
 
