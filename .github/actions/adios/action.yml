@@ -1,0 +1,30 @@
+name: add adios scheduler to kernel
+description: apply patches from kernel patches repo for adios
+
+runs:
+ using: composite
+ steps:
+  - name: apply patches
+    shell: bash
+    run: |
+       cd "$COMMON"
+       if [[ $KERNEL_VER == 6.1 ]]; then
+        if patch -p1 --dry-run < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"; then
+         patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
+        else
+         patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_${KERNEL_VER}_mt6989.patch"
+        fi
+       elif [[ $KERNEL_VER == 5.10 ]]; then
+        if patch -p1 --dry-run < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"; then
+         patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
+        else
+         patch -p1 < "$KERNEL_PATCHES/common/adios/Samsung/adios_ioscheduler_samsung_$KERNEL_VER.patch"
+        fi
+       else
+        patch -p1 < "$KERNEL_PATCHES/common/adios/adios_ioscheduler_$KERNEL_VER.patch"
+       fi
+
+  - name: apply configs
+    shell: bash
+    run: |
+       "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_MQ_IOSCHED_DEFAULT_ADIOS
