@@ -1,0 +1,31 @@
+name: Build Samsung Galaxy S25 Kernel - Sultan Fair + PELT
+
+permissions:
+  contents: read
+  actions: read
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-s931b-sultan-fair:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      branch: "SM-S931B-Oneui8"
+      build_type: "Bazel"
+      bakasu_branch: "main"
+      bakasu_commit: ""
+      susfs: true
+      bbg: true
+      unicodefix: true
+      nomount: true
+      ksun: true
+      droidspace: true
+      ntsync: true
+      bbrv3: true
+      ipv6_nat: true
+      optimization: true
+      ttl: true
+      sultan_fair: true
+      lto: "default"
