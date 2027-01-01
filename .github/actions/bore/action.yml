@@ -52,12 +52,12 @@ runs:
             else
              for candidate in "${{ github.action_path }}"/patches/000*-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch; do
                [ -f "$candidate" ] || continue
-               if patch -p1 --dry-run -s < "$candidate" >/dev/null 2>&1; then
+               if patch -p1 --dry-run < "$candidate"; then
                 BORE_PATCH="$candidate"
                 break
                fi
             done
-            if [ -z "$SCHEDUTIL_PATCH" ]; then
+            if [ -z "$BORE_PATCH" ]; then
               echo "::error::No BORE patch applies to $KERNEL_VER"
               exit 1
             fi
