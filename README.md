@@ -42,6 +42,17 @@ Samsung kernels built on Samsung's open sources from [opensource.samsung.com/mai
 
 ---
 
+## ⚠️ Known behavior — "internal problem" notification with DroidSpaces
+
+> [!NOTE]
+> DroidSpaces-enabled builds (the `droidspace=true` default) enable `CONFIG_SYSVIPC=y` in the kernel, which Samsung's VINTF compatibility matrix (Android 14 / One UI 6.1) requires to be `n`. The kernel-config check therefore fails at boot and Android shows — on every boot, on the lock screen before PIN entry:
+>
+> **Android System — There's an internal problem with your device. Contact your manufacturer for details.**
+>
+> This is **purely cosmetic** — a consistency-warning dialog only; kernel, root and DroidSpaces keep working normally. Options: ignore it, build with `droidspace=false`, or install the optional systemless [`vintf-sysvipc-fix`](vintf-sysvipc-fix) module — see its [README](vintf-sysvipc-fix/README.md).
+
+---
+
 ## Installation
 
 See **[Installation Guide](https://github.com/WildKernels/GKI_KernelSU_SUSFS/blob/main/docs/installation.md)**.

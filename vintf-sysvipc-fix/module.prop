@@ -1,0 +1,6 @@
+id=vintf_sysvipc_fix
+name=VINTF SYSVIPC matrix fix
+version=v1.0
+versionCode=1
+author=Maurice84
+description=Removes the "internal problem" lock-screen notification on DroidSpaces builds (CONFIG_SYSVIPC vs Samsung VINTF matrix) via a systemless bind-mount.
