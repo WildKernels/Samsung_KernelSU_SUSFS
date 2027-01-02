@@ -10,67 +10,34 @@ runs:
       shell: bash
       run: |
         cd "$COMMON"
+        SUB="$SUBLEVEL"
+        case "$KERNEL_VER" in
+          5.10) if [ "$SUB" -le 218 ]; then RANGE="5.10-android12-5.10.218-and-lower-cfs"
+                else RANGE="5.10-android12-5.10.226-and-higher-cfs"; fi ;;
+          5.15) if [ "$SUB" -le 78 ]; then RANGE="5.15-android13-5.15.78-and-lower-eevdf"
+                elif [ "$SUB" -le 104 ]; then RANGE="5.15-android13-5.15.94-to-5.15.104-eevdf"
+                else RANGE="5.15-android13-5.15.119-and-higher-eevdf"; fi ;;
+          6.1)  if [ "$SUB" -ge 172 ]; then RANGE="6.1.172-android14-and-higher-eevdf"
+                else RANGE="6.1.162-android14-and-lower-eevdf"; fi ;;
+          6.6)  RANGE="6.6-android15-eevdf" ;;
+          *)    echo "::error::No BORE patch for kernel $KERNEL_VER"; exit 1 ;;
+        esac
+
+        # Numeric order matters: try 0001 first and take the first that applies.
         BORE_PATCH=""
-        if [[ $KERNEL_VER == 5.10 ]]; then
-         SUB="$SUBLEVEL"
-          case "$SUB" in
-                  *)
-                    if [ "$SUB" -le 218 ] 2>/dev/null; then
-                      patch -p1 < "${{ github.action_path }}/patches/0001-5.10-android12-5.10.218-and-lower-cfs-bore-7.0.6.patch"
-                    else
-                      patch -p1 < "${{ github.action_path }}/patches/0001-5.10-android12-5.10.226-and-higher-cfs-bore-7.0.6.patch"
-                    fi ;;
-                esac
-        elif [[ $KERNEL_VER == 5.15 ]]; then
-          RANGE=upper
-           SUB="$SUBLEVEL"
-              case "$SUB" in
-                *)
-                  if [ "$SUB" -le 78 ] 2>/dev/null; then
-                    RANGE=lower
-                  elif [ "$SUB" -le 104 ] 2>/dev/null; then
-                    RANGE=middle
-                  fi ;;
-              esac
-              case "$RANGE" in
-                lower)  patch -p1 < "${{ github.action_path }}/patches/0001-5.15-android13-5.15.78-and-lower-eevdf-bore-7.0.6.patch" ;;
-                middle) patch -p1 < "${{ github.action_path }}/patches/0001-5.15-android13-5.15.94-to-5.15.104-eevdf-bore-7.0.6.patch" ;;
-                upper)  patch -p1 < "${{ github.action_path }}/patches/0001-5.15-android13-5.15.119-and-higher-eevdf-bore-7.0.6.patch" ;;
-              esac
-        elif [[ $KERNEL_VER == 6.1 ]]; then
-         SUB="$SUBLEVEL"
-            case "$SUB" in
-              *)
-                if [ "$SUB" -ge 172 ] 2>/dev/null; then
-                  NEW_61=1
-                else
-                  NEW_61=0
-                fi ;;
-            esac
-         if [ "$NEW_61" = "1" ]; then
-              patch -p1 < "${{ github.action_path }}/patches/0001-6.1.172-android14-and-higher-eevdf-bore-7.0.6.patch"
-            else
-             for candidate in "${{ github.action_path }}"/patches/000*-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch; do
-               [ -f "$candidate" ] || continue
-               if patch -p1 --dry-run < "$candidate"; then
-                BORE_PATCH="$candidate"
-                break
-               fi
-            done
-            if [ -z "$BORE_PATCH" ]; then
-              echo "::error::No BORE patch applies to $KERNEL_VER"
-              exit 1
-            fi
-           echo "Applying $BORE_PATCH"
-           patch -p1 < "$BORE_PATCH"
-            fi
-        elif [[ $KERNEL_VER == 6.6 ]]; then
-           if patch -p1 --dry-run < "${{ github.action_path }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"; then
-            patch -p1 < "${{ github.action_path }}/patches/0001-6.6-android15-eevdf-bore-7.0.6.patch"
-           else
-            patch -p1 < "${{ github.action_path }}/patches/0002-6.6-android15-eevdf-bore-7.0.6.patch"
-           fi
+        for candidate in "${{ github.action_path }}"/patches/[0-9][0-9][0-9][0-9]-"$RANGE"-bore-*.patch; do
+          [ -f "$candidate" ] || continue
+          if patch -p1 --batch --forward --dry-run < "$candidate" > /dev/null; then
+            BORE_PATCH="$candidate"
+            break
+          fi
+        done
+        if [ -z "$BORE_PATCH" ]; then
+          echo "::error::No BORE patch applies to $KERNEL_VER.$SUB"
+          exit 1
         fi
+        echo "Applying $BORE_PATCH"
+        patch -p1 --batch --forward < "$BORE_PATCH"
 
     - name: apply BORE configs to defconfig
       shell: bash

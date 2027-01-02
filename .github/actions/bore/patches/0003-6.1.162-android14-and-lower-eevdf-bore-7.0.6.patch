@@ -1,7 +1,6 @@
-Only in b: 0001-6.1.162-android14-and-lower-eevdf-bore-7.0.6.patch
-diff '--color=auto' -ru a/include/linux/rbtree_augmented.h b/include/linux/rbtree_augmented.h
---- a/include/linux/rbtree_augmented.h	2026-12-27 15:48:21.664702973 -0700
-+++ b/include/linux/rbtree_augmented.h	2026-12-27 15:51:17.247488810 -0700
+diff -ruN a/include/linux/rbtree_augmented.h b/include/linux/rbtree_augmented.h
+--- a/include/linux/rbtree_augmented.h
++++ b/include/linux/rbtree_augmented.h
 @@ -305,6 +305,35 @@
  		__rb_erase_color(rebalance, root, augment->rotate);
  }
@@ -38,6 +37,73 @@ diff '--color=auto' -ru a/include/linux/rbtree_augmented.h b/include/linux/rbtre
  static __always_inline void
  rb_erase_augmented_cached(struct rb_node *node, struct rb_root_cached *root,
  			  const struct rb_augment_callbacks *augment)
+diff -ruN a/include/linux/sched.h b/include/linux/sched.h
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -584,12 +584,38 @@
+ 	struct sched_avg		avg;
+ #endif
+ 
+-	ANDROID_KABI_RESERVE(1);
+-	ANDROID_KABI_RESERVE(2);
+-	ANDROID_KABI_RESERVE(3);
+-	ANDROID_KABI_RESERVE(4);
++	/* EEVDF state, kept in the KABI padding so struct layout is unchanged */
++	ANDROID_KABI_USE(1, u64 deadline);
++	ANDROID_KABI_USE(2, u64 min_deadline);
++	ANDROID_KABI_USE(3, s64 vlag);
++	/* request size (ns) and "deadline is stored relative to vruntime" flag */
++	/* DELAY_DEQUEUE: a sleeping entity that stays queued until it is eligible */
++	ANDROID_KABI_USE2(4, u32 slice, u16 rel_deadline; u16 sched_delayed);
+ };
+ 
++#ifdef CONFIG_SCHED_BORE
++#define BORE_BC_TIMESTAMP_SHIFT 16
++
++struct bore_bc {
++	union {
++		struct {
++			u64		timestamp:	48;
++			u64		penalty:	16;
++		};
++		u64			value;
++	};
++};
++
++/* 8 bytes: fits one ANDROID_KABI slot */
++struct bore_state {
++	u16		prev_penalty;
++	u16		curr_penalty;
++	u16		penalty;
++	bool		stop_update;
++	bool		futex_waiting;
++} __aligned(8);
++#endif /* CONFIG_SCHED_BORE */
++
+ struct sched_rt_entity {
+ 	struct list_head		run_list;
+ 	unsigned long			timeout;
+@@ -607,10 +633,19 @@
+ 	struct rt_rq			*my_q;
+ #endif
+ 
++#ifdef CONFIG_SCHED_BORE
++	/* bore-kabi: 6.1 EEVDF+BORE state in Android KABI reserves */
++	/* BORE 7.0 per-task state (accessed as p->rt.bore_*) */
++	ANDROID_KABI_USE(1, u64 bore_burst_time);
++	ANDROID_KABI_USE(2, u64 bore_credit_sleep);
++	ANDROID_KABI_USE(3, struct bore_state bore_ms);
++	ANDROID_KABI_USE(4, struct bore_bc bore_subtree);
++#else
+ 	ANDROID_KABI_RESERVE(1);
+ 	ANDROID_KABI_RESERVE(2);
+ 	ANDROID_KABI_RESERVE(3);
+ 	ANDROID_KABI_RESERVE(4);
++#endif
+ } __randomize_layout;
+ 
+ struct sched_dl_entity {
+diff -ruN a/include/linux/sched/bore.h b/include/linux/sched/bore.h
 --- /dev/null
 +++ b/include/linux/sched/bore.h
 @@ -0,0 +1,63 @@
@@ -104,6 +170,156 @@ diff '--color=auto' -ru a/include/linux/rbtree_augmented.h b/include/linux/rbtre
 +	struct cfs_rq *cfs_rq, struct sched_entity *se, unsigned long weight);
 +
 +#endif /* _KERNEL_SCHED_BORE_H */
+diff -ruN a/include/linux/sched/signal.h b/include/linux/sched/signal.h
+--- a/include/linux/sched/signal.h
++++ b/include/linux/sched/signal.h
+@@ -247,7 +247,12 @@
+ 						 * permissions.
+ 						 */
+ 
++#ifdef CONFIG_SCHED_BORE
++	/* BORE thread-group burst cache (accessed via p->signal->bore_group) */
++	ANDROID_KABI_USE(1, struct bore_bc bore_group);
++#else
+ 	ANDROID_KABI_RESERVE(1);
++#endif
+ 	ANDROID_KABI_RESERVE(2);
+ 	ANDROID_KABI_RESERVE(3);
+ 	ANDROID_KABI_RESERVE(4);
+diff -ruN a/init/Kconfig b/init/Kconfig
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -1294,6 +1294,16 @@
+ 
+ 	  If unsure, say N here.
+ 
++config SCHED_BORE
++	bool "Burst-Oriented Response Enhancer"
++	default y
++	help
++	  Discriminate tasks by their burst time (runtime since the last
++	  sleep or yield) and prioritize those that run less bursty.
++	  Requires the EEVDF scheduler core. Runtime switch: sched_bore.
++
++	  If unsure, say Y here.
++
+ config SCHED_AUTOGROUP
+ 	bool "Automatic process group scheduling"
+ 	select CGROUPS
+diff -ruN a/kernel/Kconfig.hz b/kernel/Kconfig.hz
+--- a/kernel/Kconfig.hz
++++ b/kernel/Kconfig.hz
+@@ -57,3 +57,20 @@
+ 
+ config SCHED_HRTICK
+ 	def_bool HIGH_RES_TIMERS
++
++config MIN_BASE_SLICE_NS
++	int "Default value for min_base_slice_ns"
++	default 2000000
++	help
++	 The BORE Scheduler automatically calculates the optimal base
++	 slice for the configured HZ using the following equation:
++
++	 base_slice_ns =
++	 	1000000000/HZ * DIV_ROUNDUP(min_base_slice_ns, 1000000000/HZ)
++
++	 This option sets the default lower bound limit of the base slice
++	 to prevent the loss of task throughput due to overscheduling.
++
++	 Setting this value too high can cause the system to boot with
++	 an unnecessarily large base slice, resulting in high scheduling
++	 latency and poor system responsiveness.
+diff -ruN a/kernel/exit.c b/kernel/exit.c
+--- a/kernel/exit.c
++++ b/kernel/exit.c
+@@ -135,7 +135,11 @@
+ 		detach_pid(p, PIDTYPE_SID);
+ 
+ 		list_del_rcu(&p->tasks);
++#ifdef CONFIG_SCHED_BORE
++		list_del_rcu(&p->sibling);
++#else
+ 		list_del_init(&p->sibling);
++#endif
+ 		__this_cpu_dec(process_counts);
+ 	}
+ 	list_del_rcu(&p->thread_group);
+diff -ruN a/kernel/fork.c b/kernel/fork.c
+--- a/kernel/fork.c
++++ b/kernel/fork.c
+@@ -108,6 +108,10 @@
+ #include <asm/cacheflush.h>
+ #include <asm/tlbflush.h>
+ 
++#ifdef CONFIG_SCHED_BORE
++#include <linux/sched/bore.h>
++#endif
++
+ #include <trace/events/sched.h>
+ 
+ #define CREATE_TRACE_POINTS
+@@ -2646,6 +2650,11 @@
+ 	p->start_time = ktime_get_ns();
+ 	p->start_boottime = ktime_get_boottime_ns();
+ 
++#ifdef CONFIG_SCHED_BORE
++	if (likely(p->pid))
++		task_fork_bore(p, current, clone_flags, p->start_time);
++#endif
++
+ 	/*
+ 	 * Make it visible to the rest of the system, but dont wake it up yet.
+ 	 * Need tasklist lock for parent etc handling!
+@@ -2723,7 +2732,11 @@
+ 			 */
+ 			p->signal->has_child_subreaper = p->real_parent->signal->has_child_subreaper ||
+ 							 p->real_parent->signal->is_child_subreaper;
++#ifdef CONFIG_SCHED_BORE
++			list_add_tail_rcu(&p->sibling, &p->real_parent->children);
++#else
+ 			list_add_tail(&p->sibling, &p->real_parent->children);
++#endif
+ 			list_add_tail_rcu(&p->tasks, &init_task.tasks);
+ 			attach_pid(p, PIDTYPE_TGID);
+ 			attach_pid(p, PIDTYPE_PGID);
+diff -ruN a/kernel/futex/waitwake.c b/kernel/futex/waitwake.c
+--- a/kernel/futex/waitwake.c
++++ b/kernel/futex/waitwake.c
+@@ -4,6 +4,10 @@
+ #include <linux/sched/signal.h>
+ #include <linux/freezer.h>
+ 
++#ifdef CONFIG_SCHED_BORE
++#include <linux/sched/bore.h>
++#endif
++
+ #include "futex.h"
+ #include <trace/hooks/futex.h>
+ 
+@@ -358,7 +362,13 @@
+ 		 */
+ 		if (!timeout || timeout->task) {
+ 			trace_android_vh_futex_sleep_start(current);
++#ifdef CONFIG_SCHED_BORE
++			current->rt.bore_ms.futex_waiting = true;
++#endif
+ 			schedule();
++#ifdef CONFIG_SCHED_BORE
++			current->rt.bore_ms.futex_waiting = false;
++#endif
+ 		}
+ 	}
+ 	__set_current_state(TASK_RUNNING);
+diff -ruN a/kernel/sched/Makefile b/kernel/sched/Makefile
+--- a/kernel/sched/Makefile
++++ b/kernel/sched/Makefile
+@@ -33,3 +33,4 @@
+ obj-y += build_policy.o
+ obj-y += build_utility.o
+ obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
++obj-$(CONFIG_SCHED_BORE) += bore.o
+diff -ruN a/kernel/sched/bore.c b/kernel/sched/bore.c
 --- /dev/null
 +++ b/kernel/sched/bore.c
 @@ -0,0 +1,609 @@
@@ -716,217 +932,9 @@ diff '--color=auto' -ru a/include/linux/rbtree_augmented.h b/include/linux/rbtre
 +
 +#endif // CONFIG_SYSCTL
 +#endif /* CONFIG_SCHED_BORE */
-diff '--color=auto' -ru a/include/linux/sched/signal.h b/include/linux/sched/signal.h
---- a/include/linux/sched/signal.h	2026-12-27 15:48:21.669609002 -0700
-+++ b/include/linux/sched/signal.h	2026-12-27 15:51:17.247743320 -0700
-@@ -247,7 +247,12 @@
- 						 * permissions.
- 						 */
- 
-+#ifdef CONFIG_SCHED_BORE
-+	/* BORE thread-group burst cache (accessed via p->signal->bore_group) */
-+	ANDROID_KABI_USE(1, struct bore_bc bore_group);
-+#else
- 	ANDROID_KABI_RESERVE(1);
-+#endif
- 	ANDROID_KABI_RESERVE(2);
- 	ANDROID_KABI_RESERVE(3);
- 	ANDROID_KABI_RESERVE(4);
-diff '--color=auto' -ru a/include/linux/sched.h b/include/linux/sched.h
---- a/include/linux/sched.h	2026-12-27 15:48:21.668714502 -0700
-+++ b/include/linux/sched.h	2026-12-27 15:51:17.247233600 -0700
-@@ -584,12 +584,38 @@
- 	struct sched_avg		avg;
- #endif
- 
--	ANDROID_KABI_RESERVE(1);
--	ANDROID_KABI_RESERVE(2);
--	ANDROID_KABI_RESERVE(3);
--	ANDROID_KABI_RESERVE(4);
-+	/* EEVDF state, kept in the KABI padding so struct layout is unchanged */
-+	ANDROID_KABI_USE(1, u64 deadline);
-+	ANDROID_KABI_USE(2, u64 min_deadline);
-+	ANDROID_KABI_USE(3, s64 vlag);
-+	/* request size (ns) and "deadline is stored relative to vruntime" flag */
-+	/* DELAY_DEQUEUE: a sleeping entity that stays queued until it is eligible */
-+	ANDROID_KABI_USE2(4, u32 slice, u16 rel_deadline; u16 sched_delayed);
- };
- 
-+#ifdef CONFIG_SCHED_BORE
-+#define BORE_BC_TIMESTAMP_SHIFT 16
-+
-+struct bore_bc {
-+	union {
-+		struct {
-+			u64		timestamp:	48;
-+			u64		penalty:	16;
-+		};
-+		u64			value;
-+	};
-+};
-+
-+/* 8 bytes: fits one ANDROID_KABI slot */
-+struct bore_state {
-+	u16		prev_penalty;
-+	u16		curr_penalty;
-+	u16		penalty;
-+	bool		stop_update;
-+	bool		futex_waiting;
-+} __aligned(8);
-+#endif /* CONFIG_SCHED_BORE */
-+
- struct sched_rt_entity {
- 	struct list_head		run_list;
- 	unsigned long			timeout;
-@@ -607,10 +633,19 @@
- 	struct rt_rq			*my_q;
- #endif
- 
-+#ifdef CONFIG_SCHED_BORE
-+	/* bore-kabi: 6.1 EEVDF+BORE state in Android KABI reserves */
-+	/* BORE 7.0 per-task state (accessed as p->rt.bore_*) */
-+	ANDROID_KABI_USE(1, u64 bore_burst_time);
-+	ANDROID_KABI_USE(2, u64 bore_credit_sleep);
-+	ANDROID_KABI_USE(3, struct bore_state bore_ms);
-+	ANDROID_KABI_USE(4, struct bore_bc bore_subtree);
-+#else
- 	ANDROID_KABI_RESERVE(1);
- 	ANDROID_KABI_RESERVE(2);
- 	ANDROID_KABI_RESERVE(3);
- 	ANDROID_KABI_RESERVE(4);
-+#endif
- } __randomize_layout;
- 
- struct sched_dl_entity {
-diff '--color=auto' -ru a/init/Kconfig b/init/Kconfig
---- a/init/Kconfig	2026-12-27 15:48:21.769529263 -0700
-+++ b/init/Kconfig	2026-12-27 15:51:17.247879700 -0700
-@@ -1294,6 +1294,16 @@
- 
- 	  If unsure, say N here.
- 
-+config SCHED_BORE
-+	bool "Burst-Oriented Response Enhancer"
-+	default y
-+	help
-+	  Discriminate tasks by their burst time (runtime since the last
-+	  sleep or yield) and prioritize those that run less bursty.
-+	  Requires the EEVDF scheduler core. Runtime switch: sched_bore.
-+
-+	  If unsure, say Y here.
-+
- config SCHED_AUTOGROUP
- 	bool "Automatic process group scheduling"
- 	select CGROUPS
-diff '--color=auto' -ru a/kernel/exit.c b/kernel/exit.c
---- a/kernel/exit.c	2026-12-27 15:48:21.781540622 -0700
-+++ b/kernel/exit.c	2026-12-27 15:51:17.248242820 -0700
-@@ -135,7 +135,11 @@
- 		detach_pid(p, PIDTYPE_SID);
- 
- 		list_del_rcu(&p->tasks);
-+#ifdef CONFIG_SCHED_BORE
-+		list_del_rcu(&p->sibling);
-+#else
- 		list_del_init(&p->sibling);
-+#endif
- 		__this_cpu_dec(process_counts);
- 	}
- 	list_del_rcu(&p->thread_group);
-diff '--color=auto' -ru a/kernel/fork.c b/kernel/fork.c
---- a/kernel/fork.c	2026-12-27 15:48:21.781540622 -0700
-+++ b/kernel/fork.c	2026-12-27 15:51:17.248619260 -0700
-@@ -108,6 +108,10 @@
- #include <asm/cacheflush.h>
- #include <asm/tlbflush.h>
- 
-+#ifdef CONFIG_SCHED_BORE
-+#include <linux/sched/bore.h>
-+#endif
-+
- #include <trace/events/sched.h>
- 
- #define CREATE_TRACE_POINTS
-@@ -2646,6 +2650,11 @@
- 	p->start_time = ktime_get_ns();
- 	p->start_boottime = ktime_get_boottime_ns();
- 
-+#ifdef CONFIG_SCHED_BORE
-+	if (likely(p->pid))
-+		task_fork_bore(p, current, clone_flags, p->start_time);
-+#endif
-+
- 	/*
- 	 * Make it visible to the rest of the system, but dont wake it up yet.
- 	 * Need tasklist lock for parent etc handling!
-@@ -2723,7 +2732,11 @@
- 			 */
- 			p->signal->has_child_subreaper = p->real_parent->signal->has_child_subreaper ||
- 							 p->real_parent->signal->is_child_subreaper;
-+#ifdef CONFIG_SCHED_BORE
-+			list_add_tail_rcu(&p->sibling, &p->real_parent->children);
-+#else
- 			list_add_tail(&p->sibling, &p->real_parent->children);
-+#endif
- 			list_add_tail_rcu(&p->tasks, &init_task.tasks);
- 			attach_pid(p, PIDTYPE_TGID);
- 			attach_pid(p, PIDTYPE_PGID);
-diff '--color=auto' -ru a/kernel/futex/waitwake.c b/kernel/futex/waitwake.c
---- a/kernel/futex/waitwake.c	2026-12-27 15:48:21.782628021 -0700
-+++ b/kernel/futex/waitwake.c	2026-12-27 15:51:17.248899200 -0700
-@@ -4,6 +4,10 @@
- #include <linux/sched/signal.h>
- #include <linux/freezer.h>
- 
-+#ifdef CONFIG_SCHED_BORE
-+#include <linux/sched/bore.h>
-+#endif
-+
- #include "futex.h"
- #include <trace/hooks/futex.h>
- 
-@@ -358,7 +362,13 @@
- 		 */
- 		if (!timeout || timeout->task) {
- 			trace_android_vh_futex_sleep_start(current);
-+#ifdef CONFIG_SCHED_BORE
-+			current->rt.bore_ms.futex_waiting = true;
-+#endif
- 			schedule();
-+#ifdef CONFIG_SCHED_BORE
-+			current->rt.bore_ms.futex_waiting = false;
-+#endif
- 		}
- 	}
- 	__set_current_state(TASK_RUNNING);
-diff '--color=auto' -ru a/kernel/Kconfig.hz b/kernel/Kconfig.hz
---- a/kernel/Kconfig.hz	2026-12-27 15:48:21.774022713 -0700
-+++ b/kernel/Kconfig.hz	2026-12-27 15:51:17.248008870 -0700
-@@ -57,3 +57,20 @@
- 
- config SCHED_HRTICK
- 	def_bool HIGH_RES_TIMERS
-+
-+config MIN_BASE_SLICE_NS
-+	int "Default value for min_base_slice_ns"
-+	default 2000000
-+	help
-+	 The BORE Scheduler automatically calculates the optimal base
-+	 slice for the configured HZ using the following equation:
-+
-+	 base_slice_ns =
-+	 	1000000000/HZ * DIV_ROUNDUP(min_base_slice_ns, 1000000000/HZ)
-+
-+	 This option sets the default lower bound limit of the base slice
-+	 to prevent the loss of task throughput due to overscheduling.
-+
-+	 Setting this value too high can cause the system to boot with
-+	 an unnecessarily large base slice, resulting in high scheduling
-+	 latency and poor system responsiveness.
-Only in b/kernel/sched: bore.c
-diff '--color=auto' -ru a/kernel/sched/build_utility.c b/kernel/sched/build_utility.c
---- a/kernel/sched/build_utility.c	2026-12-27 15:48:21.792684449 -0700
-+++ b/kernel/sched/build_utility.c	2026-12-27 15:51:17.249178730 -0700
+diff -ruN a/kernel/sched/build_utility.c b/kernel/sched/build_utility.c
+--- a/kernel/sched/build_utility.c
++++ b/kernel/sched/build_utility.c
 @@ -55,6 +55,10 @@
  #include "stats.h"
  #include "autogroup.h"
@@ -938,9 +946,9 @@ diff '--color=auto' -ru a/kernel/sched/build_utility.c b/kernel/sched/build_util
  #include "clock.c"
  
  #ifdef CONFIG_CGROUP_CPUACCT
-diff '--color=auto' -ru a/kernel/sched/core.c b/kernel/sched/core.c
---- a/kernel/sched/core.c	2026-12-27 15:48:21.792684449 -0700
-+++ b/kernel/sched/core.c	2026-12-27 15:51:17.249355784 -0700
+diff -ruN a/kernel/sched/core.c b/kernel/sched/core.c
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
 @@ -95,6 +95,10 @@
  #include "../../io_uring/io-wq.h"
  #include "../smpboot.h"
@@ -1226,9 +1234,9 @@ diff '--color=auto' -ru a/kernel/sched/core.c b/kernel/sched/core.c
  	wait_bit_init();
  
  #ifdef CONFIG_FAIR_GROUP_SCHED
-diff '--color=auto' -ru a/kernel/sched/debug.c b/kernel/sched/debug.c
---- a/kernel/sched/debug.c	2026-12-27 15:48:21.792684449 -0700
-+++ b/kernel/sched/debug.c	2026-12-27 15:51:17.250498600 -0700
+diff -ruN a/kernel/sched/debug.c b/kernel/sched/debug.c
+--- a/kernel/sched/debug.c
++++ b/kernel/sched/debug.c
 @@ -168,6 +168,48 @@
  	.release	= single_release,
  };
@@ -1321,9 +1329,9 @@ diff '--color=auto' -ru a/kernel/sched/debug.c b/kernel/sched/debug.c
  #ifdef CONFIG_SMP
  	P(se.avg.load_sum);
  	P(se.avg.runnable_sum);
-diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
---- a/kernel/sched/fair.c	2026-12-27 15:48:21.793529238 -0700
-+++ b/kernel/sched/fair.c	2026-12-27 16:27:08.432669603 -0700
+diff -ruN a/kernel/sched/fair.c b/kernel/sched/fair.c
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
 @@ -21,6 +21,7 @@
   *  Copyright (C) 2007 Red Hat, Inc., Peter Zijlstra
   */
@@ -1404,44 +1412,45 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
   */
  unsigned int sysctl_sched_child_runs_first __read_mostly;
  
-@@ -264,17 +289,35 @@
+@@ -264,18 +289,36 @@
  	return factor;
  }
  
 +#ifdef CONFIG_SCHED_BORE
-+static void update_sysctl(void)
-+{
-+	unsigned int factor = get_update_sysctl_factor();
-+
+ static void update_sysctl(void)
+ {
+ 	unsigned int factor = get_update_sysctl_factor();
+ 
 +	sysctl_sched_base_slice = nsecs_per_tick *
 +		max_t(unsigned long, 1UL, (unsigned long)DIV_ROUND_UP(sysctl_sched_min_base_slice, nsecs_per_tick));
-+#define SET_SYSCTL(name) \
-+	(sysctl_##name = (factor) * normalized_sysctl_##name)
-+	SET_SYSCTL(sched_wakeup_granularity);
-+#undef SET_SYSCTL
-+}
-+
+ #define SET_SYSCTL(name) \
+ 	(sysctl_##name = (factor) * normalized_sysctl_##name)
+-	SET_SYSCTL(sched_min_granularity);
+-	SET_SYSCTL(sched_latency);
+ 	SET_SYSCTL(sched_wakeup_granularity);
+ #undef SET_SYSCTL
+ }
+ 
 +void sched_update_min_base_slice(void)
 +{
 +	update_sysctl();
 +}
 +#else
- static void update_sysctl(void)
- {
- 	unsigned int factor = get_update_sysctl_factor();
- 
- #define SET_SYSCTL(name) \
- 	(sysctl_##name = (factor) * normalized_sysctl_##name)
--	SET_SYSCTL(sched_min_granularity);
--	SET_SYSCTL(sched_latency);
++static void update_sysctl(void)
++{
++	unsigned int factor = get_update_sysctl_factor();
++
++#define SET_SYSCTL(name) \
++	(sysctl_##name = (factor) * normalized_sysctl_##name)
 +	SET_SYSCTL(sched_base_slice);
- 	SET_SYSCTL(sched_wakeup_granularity);
- #undef SET_SYSCTL
- }
++	SET_SYSCTL(sched_wakeup_granularity);
++#undef SET_SYSCTL
++}
 +#endif /* CONFIG_SCHED_BORE */
- 
++
  void __init sched_init_granularity(void)
  {
+ 	update_sysctl();
 @@ -594,9 +637,139 @@
  	return (s64)(a->vruntime - b->vruntime) < 0;
  }
@@ -1733,8 +1742,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
 +
 +			if (!best_left || deadline_gt(min_deadline, best_left, left))
 +				best_left = left;
- 
--	return __node_2_se(next);
++
 +			/* min_deadline is in the left branch: go to 2nd loop */
 +			if (left->min_deadline == se->min_deadline)
 +				break;
@@ -1796,7 +1804,8 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
 +			return left;
 +		}
 +	}
-+
+ 
+-	return __node_2_se(next);
 +	return se;
  }
  
@@ -2001,7 +2010,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  		trace_sched_stat_runtime(curtask, delta_exec, curr->vruntime);
  		cgroup_account_cputime(curtask, delta_exec);
  		account_group_exec_runtime(curtask, delta_exec);
-@@ -3316,9 +3674,11 @@
+@@ -3316,19 +3674,44 @@
  dequeue_load_avg(struct cfs_rq *cfs_rq, struct sched_entity *se) { }
  #endif
  
@@ -2015,10 +2024,15 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	if (se->on_rq) {
  		/* commit outstanding execution time */
  		if (cfs_rq->curr == se)
-@@ -3328,6 +3688,26 @@
+ 			update_curr(cfs_rq);
++		else
++			avg_vruntime_sub(cfs_rq, se);
+ 		update_load_sub(&cfs_rq->load, se->load.weight);
+ 	}
  	dequeue_load_avg(cfs_rq, se);
  
  	update_load_set(&se->load, weight);
+ 
 +	/*
 +	 * Keep lag (off-rq) and the virtual deadline distance (on-rq)
 +	 * consistent with the new weight.
@@ -2039,7 +2053,8 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
 +		if (cfs_rq->curr != se)
 +			min_deadline_cb_propagate(&se->run_node, NULL);
 +	}
- 
++
+ 	trace_android_vh_reweight_entity(se);
  #ifdef CONFIG_SMP
  	do {
 @@ -3339,9 +3722,11 @@
@@ -2253,7 +2268,8 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  /*
 - * MIGRATION
-- *
++ * MIGRATION / WAKEUP
+  *
 - *	dequeue
 - *	  update_curr()
 - *	    update_min_vruntime()
@@ -2271,8 +2287,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
 - *
 - *	->migrate_task_rq_fair() (p->state == TASK_WAKING)
 - *	  vruntime -= min_vruntime
-+ * MIGRATION / WAKEUP
-  *
+- *
 - *	enqueue
 - *	  update_curr()
 - *	    update_min_vruntime()
@@ -2490,7 +2505,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	/* return excess runtime on last dequeue */
  	return_cfs_rq_runtime(cfs_rq);
  
-@@ -4937,8 +5317,13 @@
+@@ -4937,60 +5317,18 @@
  	if ((flags & (DEQUEUE_SAVE | DEQUEUE_MOVE)) != DEQUEUE_SAVE)
  		update_min_vruntime(cfs_rq);
  
@@ -2504,7 +2519,59 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  }
  
  /*
-@@ -5006,6 +5391,8 @@
+  * Preempt the current task with a newly woken task if needed:
+  */
+-static void
+-check_preempt_tick(struct cfs_rq *cfs_rq, struct sched_entity *curr)
+-{
+-	unsigned long ideal_runtime, delta_exec;
+-	struct sched_entity *se;
+-	s64 delta;
+-	bool skip_preempt = false;
+-
+-	/*
+-	 * When many tasks blow up the sched_period; it is possible that
+-	 * sched_slice() reports unusually large results (when many tasks are
+-	 * very light for example). Therefore impose a maximum.
+-	 */
+-	ideal_runtime = min_t(u64, sched_slice(cfs_rq, curr), sysctl_sched_latency);
+-
+-	delta_exec = curr->sum_exec_runtime - curr->prev_sum_exec_runtime;
+-	trace_android_rvh_check_preempt_tick(current, &ideal_runtime, &skip_preempt,
+-			delta_exec, cfs_rq, curr, sysctl_sched_min_granularity);
+-	if (skip_preempt)
+-		return;
+-	if (delta_exec > ideal_runtime) {
+-		resched_curr(rq_of(cfs_rq));
+-		/*
+-		 * The current task ran long enough, ensure it doesn't get
+-		 * re-elected due to buddy favours.
+-		 */
+-		clear_buddies(cfs_rq, curr);
+-		return;
+-	}
+-
+-	/*
+-	 * Ensure that a task that missed wakeup preemption by a
+-	 * narrow margin doesn't have to wait for a full slice.
+-	 * This also mitigates buddy induced latencies under load.
+-	 */
+-	if (delta_exec < sysctl_sched_min_granularity)
+-		return;
+-
+-	se = __pick_first_entity(cfs_rq);
+-	delta = curr->vruntime - se->vruntime;
+-
+-	if (delta < 0)
+-		return;
+-
+-	if (delta > ideal_runtime)
+-		resched_curr(rq_of(cfs_rq));
+-}
+ 
+ void set_next_entity(struct cfs_rq *cfs_rq, struct sched_entity *se)
+ {
+@@ -5006,6 +5344,8 @@
  		update_stats_wait_end_fair(cfs_rq, se);
  		__dequeue_entity(cfs_rq, se);
  		update_load_avg(cfs_rq, se, UPDATE_TG);
@@ -2513,8 +2580,13 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	}
  
  	update_stats_curr_start(cfs_rq, se);
-@@ -5034,24 +5419,27 @@
+@@ -5030,67 +5370,43 @@
+ }
+ EXPORT_SYMBOL_GPL(set_next_entity);
  
+-static int
+-wakeup_preempt_entity(struct sched_entity *curr, struct sched_entity *se);
+-
  /*
   * Pick the next process, keeping these things in mind, in this order:
 - * 1) keep things fair between processes/task groups
@@ -2522,7 +2594,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
   * 2) pick the "next" process, since someone really wants that to run
 - * 3) pick the "last" process, for cache locality
 - * 4) do not run the "skip" process, if something else is available
-+ */                                                        *
++ */
 +static int dequeue_entities(struct rq *rq, struct sched_entity *se, int flags);
 +
 +/*
@@ -2533,24 +2605,26 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  pick_next_entity(struct cfs_rq *cfs_rq, struct sched_entity *curr)
  {
 -	struct sched_entity *left = __pick_first_entity(cfs_rq);
-+
  	struct sched_entity *se = NULL;
  
  	trace_android_rvh_pick_next_entity(cfs_rq, curr, &se);
  	if (se)
 -		goto done;
+-
+-	/*
+-	 * If curr is set we have to see if its left of the leftmost entity
+-	 * still in the tree, provided there was anything in the tree at all.
+-	 */
+-	if (!left || (curr && entity_before(curr, left)))
+-		left = curr;
+-
+-	se = left; /* ideally we run the leftmost entity */
 +		goto picked;
  
  	/*
--	 * If curr is set we have to see if its left of the leftmost entity
--	 * still in the tree, provided there was anything in the tree at all.
+-	 * Avoid running the skip buddy, if running something else can
+-	 * be done without getting too unfair.
 +	 * Enforce the "next" buddy if it is eligible.
- 	 */
- 	if (!left || (curr && entity_before(curr, left)))
- 		left = curr;
-@@ -5062,34 +5450,20 @@
- 	 * Avoid running the skip buddy, if running something else can
- 	 * be done without getting too unfair.
  	 */
 -	if (cfs_rq->skip && cfs_rq->skip == se) {
 -		struct sched_entity *second;
@@ -2563,7 +2637,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
 -				second = curr;
 -		}
 -
--		if (second && wakeup_preempt_entity(second, left) < 1)
+-		if (second && (!left || wakeup_preempt_entity(second, left) < 1))
 -			se = second;
 +	if (sched_feat(NEXT_BUDDY) &&
 +	    cfs_rq->next && entity_eligible(cfs_rq, cfs_rq->next)) {
@@ -2572,12 +2646,12 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
 +		return cfs_rq->next;
  	}
  
--	if (cfs_rq->next && wakeup_preempt_entity(cfs_rq->next, left) < 1) {
+-	if (cfs_rq->next && (!left || wakeup_preempt_entity(cfs_rq->next, left) < 1)) {
 -		/*
 -		 * Someone really wants this to run. If it's not unfair, run it.
 -		 */
 -		se = cfs_rq->next;
--	} else if (cfs_rq->last && wakeup_preempt_entity(cfs_rq->last, left) < 1) {
+-	} else if (cfs_rq->last && (!left || wakeup_preempt_entity(cfs_rq->last, left) < 1)) {
 -		/*
 -		 * Prefer last buddy, try to return the CPU to a preempted task.
 -		 */
@@ -2594,7 +2668,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	return se;
  }
  
-@@ -5108,7 +5471,6 @@
+@@ -5108,7 +5424,6 @@
  	/* throttle cfs_rqs exceeding runtime */
  	check_cfs_rq_runtime(cfs_rq);
  
@@ -2602,7 +2676,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  	if (prev->on_rq) {
  		update_stats_wait_start_fair(cfs_rq, prev);
-@@ -5151,8 +5513,6 @@
+@@ -5151,8 +5466,6 @@
  		return;
  #endif
  
@@ -2611,7 +2685,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	trace_android_rvh_entity_tick(cfs_rq, curr);
  }
  
-@@ -5402,11 +5762,21 @@
+@@ -5402,11 +5715,21 @@
  	idle_task_delta = cfs_rq->idle_h_nr_running;
  	for_each_sched_entity(se) {
  		struct cfs_rq *qcfs_rq = cfs_rq_of(se);
@@ -2634,7 +2708,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  		if (cfs_rq_is_idle(group_cfs_rq(se)))
  			idle_task_delta = cfs_rq->h_nr_running;
-@@ -5490,7 +5860,12 @@
+@@ -5490,7 +5813,12 @@
  	for_each_sched_entity(se) {
  		struct cfs_rq *qcfs_rq = cfs_rq_of(se);
  
@@ -2648,7 +2722,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  			break;
  		enqueue_entity(qcfs_rq, se, ENQUEUE_WAKEUP);
  
-@@ -6030,12 +6405,11 @@
+@@ -6030,12 +6358,11 @@
  static void hrtick_start_fair(struct rq *rq, struct task_struct *p)
  {
  	struct sched_entity *se = &p->se;
@@ -2662,7 +2736,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  		u64 ran = se->sum_exec_runtime - se->prev_sum_exec_runtime;
  		s64 delta = slice - ran;
  
-@@ -6060,8 +6434,7 @@
+@@ -6060,8 +6387,7 @@
  	if (!hrtick_enabled_fair(rq) || curr->sched_class != &fair_sched_class)
  		return;
  
@@ -2672,7 +2746,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  }
  #else /* !CONFIG_SCHED_HRTICK */
  static inline void
-@@ -6127,17 +6500,6 @@
+@@ -6127,17 +6453,6 @@
  			rq->nr_running);
  }
  
@@ -2690,7 +2764,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  #ifdef CONFIG_SMP
  static int sched_idle_cpu(int cpu)
  {
-@@ -6145,6 +6507,37 @@
+@@ -6145,6 +6460,37 @@
  }
  #endif
  
@@ -2728,7 +2802,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  /*
   * The enqueue_task method is called before nr_running is
   * increased. Here we update the fair scheduling stats and
-@@ -6165,7 +6558,13 @@
+@@ -6165,7 +6511,13 @@
  	 * Let's add the task's estimated utilization to the cfs_rq's
  	 * estimated utilization, before we update schedutil.
  	 */
@@ -2743,7 +2817,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  	/*
  	 * If in_iowait is set, the code below may not trigger any cpufreq
-@@ -6178,8 +6577,11 @@
+@@ -6178,8 +6530,11 @@
  		cpufreq_update_util(rq, SCHED_CPUFREQ_IOWAIT);
  
  	for_each_sched_entity(se) {
@@ -2756,7 +2830,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  		cfs_rq = cfs_rq_of(se);
  		enqueue_entity(cfs_rq, se, flags);
  
-@@ -6248,29 +6650,50 @@
+@@ -6248,29 +6603,50 @@
   * decreased. We remove the task from the rbtree and
   * update the fair scheduling stats:
   */
@@ -2817,7 +2891,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  		/* Don't dequeue parent if it has other entities besides us */
  		if (cfs_rq->load.weight) {
-@@ -6285,9 +6708,11 @@
+@@ -6285,9 +6661,11 @@
  			break;
  		}
  		flags |= DEQUEUE_SLEEP;
@@ -2830,7 +2904,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	for_each_sched_entity(se) {
  		cfs_rq = cfs_rq_of(se);
  
-@@ -6295,27 +6720,82 @@
+@@ -6295,27 +6673,82 @@
  		se_update_runnable(se);
  		update_cfs_group(se);
  
@@ -2920,7 +2994,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	hrtick_update(rq);
  }
  
-@@ -7619,18 +8099,6 @@
+@@ -7619,18 +8052,6 @@
  {
  	struct sched_entity *se = &p->se;
  
@@ -2939,7 +3013,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	if (!task_on_rq_migrating(p)) {
  		remove_entity_load_avg(se);
  
-@@ -7655,7 +8123,21 @@
+@@ -7655,7 +8076,21 @@
  
  static void task_dead_fair(struct task_struct *p)
  {
@@ -2962,7 +3036,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  }
  
  static int
-@@ -7668,66 +8150,6 @@
+@@ -7668,66 +8103,6 @@
  }
  #endif /* CONFIG_SMP */
  
@@ -3029,7 +3103,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  static void set_next_buddy(struct sched_entity *se)
  {
  	for_each_sched_entity(se) {
-@@ -7739,12 +8161,6 @@
+@@ -7739,12 +8114,6 @@
  	}
  }
  
@@ -3042,7 +3116,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  /*
   * Preempt the current task with a newly woken task if needed:
   */
-@@ -7752,8 +8168,7 @@
+@@ -7752,8 +8121,7 @@
  {
  	struct task_struct *curr = rq->curr;
  	struct sched_entity *se = &curr->se, *pse = &p->se;
@@ -3052,7 +3126,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	int next_buddy_marked = 0;
  	int cse_is_idle, pse_is_idle;
  	bool ignore = false;
-@@ -7774,7 +8189,7 @@
+@@ -7774,7 +8142,7 @@
  	if (unlikely(throttled_hierarchy(cfs_rq_of(pse))))
  		return;
  
@@ -3061,7 +3135,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  		set_next_buddy(pse);
  		next_buddy_marked = 1;
  	}
-@@ -7814,8 +8229,11 @@
+@@ -7814,8 +8182,11 @@
  	 * Preempt an idle group in favor of a non-idle group (and don't preempt
  	 * in the inverse case).
  	 */
@@ -3074,7 +3148,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	if (cse_is_idle != pse_is_idle)
  		return;
  
-@@ -7827,7 +8245,22 @@
+@@ -7827,7 +8198,22 @@
  	if (ignore)
  		return;
  
@@ -3098,7 +3172,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  		/*
  		 * Bias pick_next to pick the sched entity that is
  		 * triggering this preemption.
-@@ -7852,9 +8285,6 @@
+@@ -7852,9 +8238,6 @@
  	 */
  	if (unlikely(!se->on_rq || curr == rq->idle))
  		return;
@@ -3108,7 +3182,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  }
  
  #ifdef CONFIG_SMP
-@@ -7902,6 +8332,8 @@
+@@ -7902,6 +8285,8 @@
  	bool repick = false;
  
  again:
@@ -3117,7 +3191,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	if (!sched_fair_runnable(rq))
  		goto idle;
  
-@@ -7994,17 +8426,31 @@
+@@ -7994,17 +8379,31 @@
  	if (repick)
  		goto done;
  
@@ -3158,7 +3232,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  done: __maybe_unused;
  #ifdef CONFIG_SMP
-@@ -8070,8 +8516,6 @@
+@@ -8070,8 +8469,6 @@
  
  /*
   * sched_yield() is very simple
@@ -3167,7 +3241,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
   */
  static void yield_task_fair(struct rq *rq)
  {
-@@ -8079,6 +8523,7 @@
+@@ -8079,6 +8476,7 @@
  	struct cfs_rq *cfs_rq = task_cfs_rq(curr);
  	struct sched_entity *se = &curr->se;
  
@@ -3175,7 +3249,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	/*
  	 * Are we the only task in the tree?
  	 */
-@@ -8086,6 +8531,7 @@
+@@ -8086,6 +8484,7 @@
  		return;
  
  	clear_buddies(cfs_rq, se);
@@ -3183,7 +3257,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  	if (curr->policy != SCHED_BATCH) {
  		update_rq_clock(rq);
-@@ -8101,7 +8547,19 @@
+@@ -8101,7 +8500,19 @@
  		rq_clock_skip_update(rq);
  	}
  
@@ -3204,7 +3278,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  }
  
  static bool yield_to_task_fair(struct rq *rq, struct task_struct *p)
-@@ -8346,8 +8804,7 @@
+@@ -8346,8 +8757,7 @@
  	 * Buddy candidates are cache hot:
  	 */
  	if (sched_feat(CACHE_HOT_BUDDY) && env->dst_rq->nr_running &&
@@ -3214,7 +3288,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  		return 1;
  
  	if (sysctl_sched_migration_cost == -1)
-@@ -11895,7 +12352,7 @@
+@@ -11895,7 +12305,7 @@
  static inline bool
  __entity_slice_used(struct sched_entity *se, int min_nr_tasks)
  {
@@ -3223,7 +3297,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	u64 rtime = se->sum_exec_runtime - se->prev_sum_exec_runtime;
  
  	return (rtime * min_nr_tasks > slice);
-@@ -12052,18 +12509,7 @@
+@@ -12052,18 +12462,7 @@
  		update_curr(cfs_rq);
  		se->vruntime = curr->vruntime;
  	}
@@ -3243,7 +3317,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  	rq_unlock(rq, &rf);
  }
  
-@@ -12092,34 +12538,6 @@
+@@ -12092,34 +12491,6 @@
  		check_preempt_curr(rq, p, 0);
  }
  
@@ -3278,7 +3352,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  #ifdef CONFIG_FAIR_GROUP_SCHED
  /*
   * Propagate the changes of the sched_entity across the tg tree to make it
-@@ -12190,16 +12608,6 @@
+@@ -12190,16 +12561,6 @@
  static void detach_task_cfs_rq(struct task_struct *p)
  {
  	struct sched_entity *se = &p->se;
@@ -3295,7 +3369,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  	detach_entity_cfs_rq(se);
  }
-@@ -12207,12 +12615,8 @@
+@@ -12207,12 +12568,8 @@
  static void attach_task_cfs_rq(struct task_struct *p)
  {
  	struct sched_entity *se = &p->se;
@@ -3308,7 +3382,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  }
  
  static void switched_from_fair(struct rq *rq, struct task_struct *p)
-@@ -12223,6 +12627,9 @@
+@@ -12223,6 +12580,9 @@
  static void switched_to_fair(struct rq *rq, struct task_struct *p)
  {
  	attach_task_cfs_rq(p);
@@ -3318,7 +3392,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  	if (task_on_rq_queued(p)) {
  		/*
-@@ -12377,8 +12784,21 @@
+@@ -12377,8 +12737,21 @@
  	destroy_cfs_bandwidth(tg_cfs_bandwidth(tg));
  
  	for_each_possible_cpu(cpu) {
@@ -3342,7 +3416,7 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  		/*
  		 * Only empty task groups can be destroyed; so we can speculatively
-@@ -12577,7 +12997,7 @@
+@@ -12577,7 +12950,7 @@
  	 * idle runqueue:
  	 */
  	if (rq->cfs.load.weight)
@@ -3351,9 +3425,9 @@ diff '--color=auto' -ru a/kernel/sched/fair.c b/kernel/sched/fair.c
  
  	return rr_interval;
  }
-diff '--color=auto' -ru a/kernel/sched/features.h b/kernel/sched/features.h
---- a/kernel/sched/features.h	2026-12-27 15:48:21.793529238 -0700
-+++ b/kernel/sched/features.h	2026-12-27 15:51:17.252632930 -0700
+diff -ruN a/kernel/sched/features.h b/kernel/sched/features.h
+--- a/kernel/sched/features.h
++++ b/kernel/sched/features.h
 @@ -1,16 +1,10 @@
  /* SPDX-License-Identifier: GPL-2.0 */
  /*
@@ -3412,17 +3486,9 @@ diff '--color=auto' -ru a/kernel/sched/features.h b/kernel/sched/features.h
 + * that is not a sleep (migration, nice change, cgroup move).
 + */
 +SCHED_FEAT(PLACE_REL_DEADLINE, true)
-diff '--color=auto' -ru a/kernel/sched/Makefile b/kernel/sched/Makefile
---- a/kernel/sched/Makefile	2026-12-27 15:48:21.791529240 -0700
-+++ b/kernel/sched/Makefile	2026-12-27 15:51:17.248991500 -0700
-@@ -33,3 +33,4 @@
- obj-y += build_policy.o
- obj-y += build_utility.o
- +obj-$(CONFIG_SCHED_BORE) += bore.o
- obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
-diff '--color=auto' -ru a/kernel/sched/sched.h b/kernel/sched/sched.h
---- a/kernel/sched/sched.h	2026-12-27 15:48:21.793529238 -0700
-+++ b/kernel/sched/sched.h	2026-12-27 15:51:17.252957360 -0700
+diff -ruN a/kernel/sched/sched.h b/kernel/sched/sched.h
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
 @@ -67,6 +67,7 @@
  #include <linux/uaccess.h>
  #include <linux/wait_api.h>
